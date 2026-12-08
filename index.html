@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.4 (demo)</title>
+<title>Spik en Span - worker app v1.4.1 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2169,7 +2169,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.4';
+var APP_VER = '1.4.1';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -2256,6 +2256,73 @@ function bindResetPin() {
     } else if (w) w.remove();
   }, 15000);
 })();
+
+/* Phase 1 fix: real full-resolution job photos */
+Object.assign(TR.en, { nativeCam: 'Camera (best quality)' });
+Object.assign(TR.nl, { nativeCam: 'Camera (beste kwaliteit)' });
+Object.assign(TR.fr, { nativeCam: 'Appareil photo (meilleure qualit\u00e9)' });
+var PHOTO_MAX = 1600, PHOTO_Q = 0.82;
+function compressPhoto(file, cb) {
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function () {
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, s = Math.min(1, PHOTO_MAX / Math.max(w, h));
+    w = Math.max(1, Math.round(w * s)); h = Math.max(1, Math.round(h * s));
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    cb(c.toDataURL('image/jpeg', PHOTO_Q));
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); toast(t('couldNotRead')); };
+  img.src = url;
+}
+var _bCamOrig = bCam, _camHiRes = false;
+(function () {
+  var md = navigator.mediaDevices;
+  if (!md || !md.getUserMedia || md.__hi) return;
+  var orig = md.getUserMedia.bind(md);
+  md.getUserMedia = function (c) {
+    if (_camHiRes && c && c.video && typeof c.video === 'object') {
+      c = { audio: false, video: Object.assign({}, c.video, { width: { ideal: 4032 }, height: { ideal: 3024 } }) };
+    }
+    return orig(c);
+  };
+  md.__hi = 1;
+})();
+bCam = function () {
+  _camHiRes = true;
+  try { _bCamOrig(); } finally { setTimeout(function () { _camHiRes = false; }, 3000); }
+  var shut = document.getElementById('cam-shut'), file = document.getElementById('cam-file');
+  if (!shut || !file) return;
+  var box = document.createElement('div');
+  box.className = 'btn btn-primary'; box.style.cssText = 'position:relative;overflow:hidden;text-align:center';
+  box.innerHTML = t('nativeCam') + '<input type="file" id="cam-native" accept="image/*" capture="environment" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;font-size:40px">';
+  shut.parentNode.insertBefore(box, shut.nextSibling);
+  document.getElementById('cam-native').onchange = function (ev) {
+    var fl = ev.target.files ? Array.prototype.slice.call(ev.target.files) : [];
+    ev.target.value = '';
+    file.onchange({ target: { files: fl, value: '' } });
+  };
+  var fallback = shut.onclick;
+  shut.onclick = function () {
+    var tr = camStream && camStream.getVideoTracks && camStream.getVideoTracks()[0];
+    if (tr && window.ImageCapture) {
+      try {
+        new ImageCapture(tr).takePhoto().then(function (blob) {
+          file.onchange({ target: { files: [blob], value: '' } });
+        }).catch(function () { fallback(); });
+        return;
+      } catch (e) {}
+    }
+    /* iOS Safari: no takePhoto. Grab the frame at the stream's full size. */
+    var v = document.getElementById('cam-video');
+    if (!v.videoWidth) return;
+    var c = document.createElement('canvas'), s = Math.min(1, PHOTO_MAX / Math.max(v.videoWidth, v.videoHeight));
+    c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s);
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    c.toBlob(function (b) { file.onchange({ target: { files: [b], value: '' } }); }, 'image/jpeg', 0.95);
+  };
+};
 
 parseDeep(location.hash);
 render();
