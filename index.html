@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.11.0 (demo)</title>
+<title>Spik en Span - worker app v1.11.2 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -287,6 +287,8 @@ input[type=text], input[type=password], input[type=number], input[type=time], in
 .sk-box{background:#fff;width:100%;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
 .sk-job{border-top:1px solid #e5e7eb;padding:10px 0}.sk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sk-pick.spare,.wspare.on{background:#fef3c7;border-color:#f59e0b}
+.wspare.on,.sk-pick.spare{color:#78350f !important;font-weight:700}
+.wk-row{flex-wrap:wrap}.wk-row .t{flex:1 1 100%;min-width:0}.wk-row .v{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin-top:6px}
 
 </style>
 </head>
@@ -2335,7 +2337,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.11.0';
+var APP_VER = '1.11.2';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -3901,9 +3903,9 @@ var _renderBase26 = render;
 render = function () { _renderBase26.apply(this, arguments); try { enhanceSick(); } catch (e) { console.error(e); } };
 
 /* ===== Phase 5 items 39 + 40: smart defaults (worker and admin) ===== */
-Object.assign(TR.en, { sdNext: 'Next job', sdSick: 'Report sick', sdSupply: 'Request supplies', sdNothing: 'Nothing planned. Enjoy your day.', sdExample: 'Last visit (after photos), as an example', sdStarted: 'started', sdOf: 'of', sdExpected: 'expected today', sdSetup: 'Get started', sdStep1: '1. Add addresses', sdStep2: '2. Add workers', sdStep3: '3. Assign the first job', sdJobsToday: 'jobs today', sdLastIn: 'last check-in', sdNever: 'no check-in yet', sdImport: 'Import addresses' });
-Object.assign(TR.nl, { sdNext: 'Volgende job', sdSick: 'Ziek melden', sdSupply: 'Materiaal aanvragen', sdNothing: 'Niets gepland. Fijne dag.', sdExample: 'Vorig bezoek (na-foto\u2019s), als voorbeeld', sdStarted: 'gestart', sdOf: 'van', sdExpected: 'verwacht vandaag', sdSetup: 'Aan de slag', sdStep1: '1. Voeg adressen toe', sdStep2: '2. Voeg werknemers toe', sdStep3: '3. Wijs de eerste job toe', sdJobsToday: 'jobs vandaag', sdLastIn: 'laatste check-in', sdNever: 'nog geen check-in', sdImport: 'Adressen importeren' });
-Object.assign(TR.fr, { sdNext: 'Prochain job', sdSick: 'Signaler malade', sdSupply: 'Demander du mat\u00e9riel', sdNothing: 'Rien de pr\u00e9vu. Bonne journ\u00e9e.', sdExample: 'Derni\u00e8re visite (photos apr\u00e8s), en exemple', sdStarted: 'commenc\u00e9s', sdOf: 'sur', sdExpected: 'attendus aujourd\u2019hui', sdSetup: 'Pour commencer', sdStep1: '1. Ajoutez des adresses', sdStep2: '2. Ajoutez des travailleurs', sdStep3: '3. Attribuez le premier job', sdJobsToday: 'jobs aujourd\u2019hui', sdLastIn: 'dernier check-in', sdNever: 'pas encore de check-in', sdImport: 'Importer des adresses' });
+Object.assign(TR.en, { sdNext: 'Next job', sdSick: 'Report sick', sdSupply: 'Request supplies', sdNothing: 'Nothing planned. Enjoy your day.', sdExample: 'Last visit (after photos), as an example', sdStarted: 'started', sdOf: 'of', sdExpected: 'expected today', sdSetup: 'Get started', sdStep1: '1. Add addresses', sdStep2: '2. Add workers', sdStep3: '3. Assign the first job', sdJobsToday: 'jobs today', sdJobToday: 'job today', sdLastIn: 'last check-in', sdNever: 'no check-in yet', sdImport: 'Import addresses' });
+Object.assign(TR.nl, { sdNext: 'Volgende job', sdSick: 'Ziek melden', sdSupply: 'Materiaal aanvragen', sdNothing: 'Niets gepland. Fijne dag.', sdExample: 'Vorig bezoek (na-foto\u2019s), als voorbeeld', sdStarted: 'gestart', sdOf: 'van', sdExpected: 'verwacht vandaag', sdSetup: 'Aan de slag', sdStep1: '1. Voeg adressen toe', sdStep2: '2. Voeg werknemers toe', sdStep3: '3. Wijs de eerste job toe', sdJobsToday: 'jobs vandaag', sdJobToday: 'job vandaag', sdLastIn: 'laatste check-in', sdNever: 'nog geen check-in', sdImport: 'Adressen importeren' });
+Object.assign(TR.fr, { sdNext: 'Prochain job', sdSick: 'Signaler malade', sdSupply: 'Demander du mat\u00e9riel', sdNothing: 'Rien de pr\u00e9vu. Bonne journ\u00e9e.', sdExample: 'Derni\u00e8re visite (photos apr\u00e8s), en exemple', sdStarted: 'commenc\u00e9s', sdOf: 'sur', sdExpected: 'attendus aujourd\u2019hui', sdSetup: 'Pour commencer', sdStep1: '1. Ajoutez des adresses', sdStep2: '2. Ajoutez des travailleurs', sdStep3: '3. Attribuez le premier job', sdJobsToday: 'jobs aujourd\u2019hui', sdJobToday: 'job aujourd\u2019hui', sdLastIn: 'dernier check-in', sdNever: 'pas encore de check-in', sdImport: 'Importer des adresses' });
 function enhanceDefaults() {
   if (!session) return;
   var td = todayStr();
@@ -3916,7 +3918,7 @@ function enhanceDefaults() {
         var box = document.createElement('div'); box.className = 'card'; box.id = 'sd-empty';
         box.innerHTML = (nx ? '<div class="muted small">' + t('sdNext') + '</div><div style="font-weight:700">' + esc(nx.site) + '</div><div class="muted">' + esc(fmtDay(nx.date)) + (nx.time ? ' &#128337; ' + esc(nx.time) : '') + '</div>' : '<p class="muted">' + t('sdNothing') + '</p>') +
           '<div class="btnrow" style="margin-top:10px"><button class="btn btn-outline" id="sd-sick">' + t('sdSick') + '</button><button class="btn btn-outline" id="sd-sup">' + t('sdSupply') + '</button></div>';
-        var sub = document.querySelector('.seg'); if (sub) sub.parentNode.insertBefore(box, sub.nextSibling);
+        var sub = document.querySelector('.seg'); if (sub) { sub.parentNode.insertBefore(box, sub.nextSibling); document.querySelectorAll('p.muted').forEach(function (pp) { if (pp.textContent === t('noJobsToday')) { var cd = pp.closest('.card'); if (cd && cd !== box) cd.remove(); } }); }
         document.getElementById('sd-sick').onclick = function () { go('requests'); setTimeout(function () { var i = document.getElementById('rq-sick'); if (i) i.scrollIntoView(); }, 50); };
         document.getElementById('sd-sup').onclick = function () { go('requests'); };
       }
@@ -3947,7 +3949,7 @@ function enhanceDefaults() {
       if (!DB.jobs.length && !document.getElementById('sd-setup')) {
         var host = document.querySelector('.bd') || document.querySelector('.card');
         var sc = document.createElement('div'); sc.className = 'card'; sc.id = 'sd-setup';
-        sc.innerHTML = '<div style="font-weight:700;margin-bottom:6px">' + t('sdSetup') + '</div><div class="btnrow"><button class="btn btn-outline" data-go="addr">' + t('sdStep1') + '</button><button class="btn btn-outline" data-go="workers">' + t('sdStep2') + '</button><button class="btn btn-outline" data-go="jobs">' + t('sdStep3') + '</button></div>';
+        sc.innerHTML = '<div style="font-weight:700;margin-bottom:6px">' + t('sdSetup') + '</div><div class="btnrow"><button class="btn btn-outline" data-go="addr">' + (DB.sites.length ? '\u2714 ' : '') + t('sdStep1') + '</button><button class="btn btn-outline" data-go="workers">' + (Object.keys(DB.workers).length ? '\u2714 ' : '') + t('sdStep2') + '</button><button class="btn btn-outline" data-go="jobs">' + t('sdStep3') + '</button></div>';
         if (host) host.parentNode.insertBefore(sc, host);
         sc.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go('admin', { tab: b.getAttribute('data-go') }); }; });
       }
@@ -3962,8 +3964,8 @@ function enhanceDefaults() {
         var row = b.closest('.row'); if (!row || row.querySelector('.sd-info')) return;
         var w = b.getAttribute('data-w'), n = DB.jobs.filter(function (j) { return j.worker === w && j.date === td; }).length;
         var last = DB.sessions.filter(function (s) { return s.worker === w; }).sort(function (a, c) { return c.inTs - a.inTs; })[0];
-        var d = document.createElement('div'); d.className = 'muted small sd-info';
-        d.textContent = n + ' ' + t('sdJobsToday') + ' \u00b7 ' + (last ? t('sdLastIn') + ' ' + fmtDay(dayStr(last.inTs)) + ' ' + fmtTime(last.inTs) : t('sdNever'));
+        row.classList.add('wk-row'); var d = document.createElement('div'); d.className = 'muted small sd-info';
+        d.textContent = n + ' ' + (n === 1 ? t('sdJobToday') : t('sdJobsToday')) + ' \u00b7 ' + (last ? t('sdLastIn') + ' ' + fmtDay(dayStr(last.inTs)) + ' ' + fmtTime(last.inTs) : t('sdNever'));
         row.querySelector('.t').appendChild(d);
       });
     }
@@ -3971,6 +3973,38 @@ function enhanceDefaults() {
 }
 var _renderBase27 = render;
 render = function () { _renderBase27.apply(this, arguments); try { enhanceDefaults(); } catch (e) { console.error(e); } };
+
+/* ===== items 39/40 leftovers ===== */
+Object.assign(TR.en, { sd2Week: 'This week', sd2Worked: 'worked', sd2Last: 'Last request', sd2Today: 'Today', sd2In: 'check-ins', sd2Done: 'jobs done', sd2Ph: 'photos' });
+Object.assign(TR.nl, { sd2Week: 'Deze week', sd2Worked: 'gewerkt', sd2Last: 'Laatste aanvraag', sd2Today: 'Vandaag', sd2In: 'check-ins', sd2Done: 'jobs klaar', sd2Ph: "foto's" });
+Object.assign(TR.fr, { sd2Week: 'Cette semaine', sd2Worked: 'travaill\u00e9', sd2Last: 'Derni\u00e8re demande', sd2Today: 'Aujourd\u2019hui', sd2In: 'check-ins', sd2Done: 'jobs termin\u00e9s', sd2Ph: 'photos' });
+function enhanceDefaults2() {
+  if (!session) return;
+  var td = todayStr();
+  if (session.role === 'worker') {
+    if (S.screen === 'schedule' && !document.getElementById('sd2-wk')) {
+      var d = new Date(); var mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).getTime();
+      var ms = 0; DB.sessions.forEach(function (s) { if (s.worker === session.name && s.inTs >= mon) ms += (s.outTs || Date.now()) - s.inTs; });
+      var h = Math.floor(ms / 3600000), m = Math.round(ms % 3600000 / 60000), bk = document.getElementById('sc2-back');
+      if (bk) bk.insertAdjacentHTML('afterend', '<div class="card" id="sd2-wk"><b>' + t('sd2Week') + ':</b> ' + h + 'h ' + m + 'm ' + t('sd2Worked') + '</div>');
+    }
+    if (S.screen === 'requests' && !document.getElementById('sd2-last')) {
+      var mine = DB.requests.filter(function (r) { return r.worker === session.name; }).sort(function (a, b) { return b.ts - a.ts; })[0], hd = document.querySelector('.back') || document.querySelector('h1');
+      if (mine && hd) hd.insertAdjacentHTML('afterend', '<div class="card" id="sd2-last"><span class="muted small">' + t('sd2Last') + '</span><div>' + reqLabel(mine, ' - ') + ' &middot; <b>' + (mine.status === 'done' ? t('doneTag') : t('pendingTag')) + '</b></div></div>');
+    }
+    var nav = document.querySelector('.bnav button[data-n="ph"]');
+    if (nav && !nav._sd) { nav._sd = 1; nav.onclick = function () {
+      var os = openSession(session.name);
+      if (os && os.jobId) { var c = jobPhotoCounts(os.site, os.inTs); go('cam', { kind: c.b ? 'after' : 'before', job: os.site }); } else go('photos');
+    }; }
+  } else if (session.role === 'admin' && (S.params.tab) === 'activity' && !document.getElementById('sd2-act')) {
+    var tsd = new Date(td + 'T00:00:00').getTime(), ins = DB.sessions.filter(function (s) { return s.inTs >= tsd; }).length,
+      dn = DB.jobs.filter(function (j) { return j.date === td && j.done; }).length, ph = DB.photos.filter(function (p) { return p.ts >= tsd; }).length;
+    var card = document.querySelector('.card'); if (card) card.insertAdjacentHTML('beforebegin', '<div class="card" id="sd2-act"><b>' + t('sd2Today') + ':</b> ' + ins + ' ' + t('sd2In') + ' &middot; ' + dn + ' ' + t('sd2Done') + ' &middot; ' + ph + ' ' + t('sd2Ph') + '</div>');
+  }
+}
+var _renderBase28 = render;
+render = function () { _renderBase28.apply(this, arguments); try { enhanceDefaults2(); } catch (e) { console.error(e); } };
 
 parseDeep(location.hash);
 render();
