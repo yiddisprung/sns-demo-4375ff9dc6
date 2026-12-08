@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.16.4 (demo)</title>
+<title>Spik en Span - worker app v1.16.5 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2342,7 +2342,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.16.4';
+var APP_VER = '1.16.5';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -4139,8 +4139,9 @@ function enhanceStock() {
     var ch = document.createElement('div'); ch.className = 'card'; ch.id = 'sk-chips'; ch.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="chip" data-k="sick">&#129298; ' + t('sk_qSick') + '</button>' + [['Gloves', t('sk_gloves')], ['Bin bags', t('sk_bags')], ['Cleaner', t('sk_cleaner')]].map(function (x) { return '<button class="chip" data-k="s:' + x[1] + '">' + x[1] + '</button>'; }).join('') + '</div>';
     anchor.parentNode.insertBefore(ch, anchor);
     ch.querySelectorAll('.chip').forEach(function (b) { var lab = b.innerHTML; b.onclick = function () {
-      if (!b._arm) { b._arm = 1; b.innerHTML = t('sureQ'); setTimeout(function () { b._arm = 0; b.innerHTML = lab; }, 2500); return; }
+      if (!b._arm) { b._arm = 1; b.innerHTML = t('sureQ') + ' ' + lab; setTimeout(function () { b._arm = 0; b.innerHTML = lab; }, 2500); return; }
       var k = b.getAttribute('data-k');
+      if (k !== 'sick' && DB.requests.some(function (r) { return r.worker === session.name && r.type === 'supply' && r.text === k.slice(2) && r.status !== 'done'; })) { toast(t('sk_already')); return; }
       if (k === 'sick' && DB.requests.some(function (r) { return r.worker === session.name && r.type === 'sick' && r.status !== 'done' && r.date === todayStr(); })) { toast(t('sk_already')); return; }
       var rq = k === 'sick' ? { id: uid(), ts: Date.now(), worker: session.name, type: 'sick', text: '', date: todayStr(), status: 'open', chip: true } : { id: uid(), ts: Date.now(), worker: session.name, type: 'supply', text: k.slice(2), date: '', status: 'open', chip: true };
       DB.requests.push(rq); save(); toast(t('sk_sent')); go('requests');
@@ -4274,10 +4275,10 @@ new MutationObserver(function () {
     var cl = (DB.complaints || []).filter(function (c) { return c.site === site; }).sort(function (a, b) { return b.ts - a.ts; });
     box.innerHTML = '<div style="font-weight:700">' + t('p6Compl') + ' (' + cl.length + ')</div>' + (cl.length ? cl.map(function (c) { return '<div class="row" style="flex-wrap:wrap"><div class="t">' + esc(fmtDay(dayStr(c.ts))) + '<div class="d">' + esc(c.text) + '</div>' + (c.photos || []).map(function (p) { return '<img src="' + p + '" style="width:80px;border-radius:8px;margin:4px 4px 0 0" alt="">'; }).join('') + '</div><div class="v"><button class="chip p6-cd" data-id="' + c.id + '">&times;</button></div></div>'; }).join('') : '<p class="muted small">' + t('p6NoCompl') + '</p>') +
       '<input type="text" id="p6-ct" placeholder="' + esc(t('p6ComplTxt')) + '" style="margin-top:6px"><label class="btn btn-outline" style="display:block;text-align:center;margin-top:6px">&#128247; ' + t('p6Photo') + '<input type="file" accept="image/*" id="p6-cf" style="display:none"></label><div id="p6-cp"></div><div class="err" id="p6-ce" style="display:block"></div><button class="btn btn-outline" id="p6-cs" style="margin-top:6px">' + t('p6ComplAdd') + '</button>';
-    box.querySelectorAll('.p6-cd').forEach(function (b) { b.onclick = function () { if (!b._arm) { b._arm = 1; b.textContent = t('sureQ'); setTimeout(function () { b._arm = 0; b.innerHTML = '&times;'; }, 2500); return; } DB.complaints = DB.complaints.filter(function (c) { return c.id !== b.getAttribute('data-id'); }); save(); draw(); }; });
+    box.querySelectorAll('.p6-cd').forEach(function (b) { b.onclick = function () { if (!b._arm) { b._arm = 1; b.textContent = t('sureQ') + ' ' + t('p6CompWord'); setTimeout(function () { b._arm = 0; b.innerHTML = '&times;'; }, 2500); return; } DB.complaints = DB.complaints.filter(function (c) { return c.id !== b.getAttribute('data-id'); }); save(); draw(); }; });
     var ph = [];
     box.querySelector('#p6-cf').onchange = function () { var f = this.files[0]; if (f) readPhoto(f, function (d) { if (d) { ph.push(d); box.querySelector('#p6-cp').innerHTML += '<img src="' + d + '" style="width:60px;border-radius:6px;margin:4px 4px 0 0" alt="">'; } }); };
-    box.querySelector('#p6-cs').onclick = function () { var tx = box.querySelector('#p6-ct').value.trim(); if (!tx && !ph.length) { box.querySelector('#p6-ce').textContent = t('p6ErrCompl'); return; } DB.complaints = DB.complaints || []; DB.complaints.push({ id: uid(), ts: Date.now(), site: site, text: tx, photos: ph }); save(); toast(t('p6Saved')); draw(); };
+    box.querySelector('#p6-cs').onclick = function () { var tx = box.querySelector('#p6-ct').value.trim(); if (!tx && !ph.length) { box.querySelector('#p6-ce').textContent = t('p6ErrCompl'); toast(t('p6ErrCompl')); return; } DB.complaints = DB.complaints || []; DB.complaints.push({ id: uid(), ts: Date.now(), site: site, text: tx, photos: ph }); save(); toast(t('p6Saved')); draw(); };
   }
   draw(); host.parentNode.insertBefore(box, host.nextSibling);
 }).observe(document.body, { childList: true, subtree: true });
@@ -4370,7 +4371,7 @@ Object.assign(TR.fr, { anNoRes: 'Aucun r\u00e9sultat. V\u00e9rifiez l\u2019ortho
 function openAddAddress() {
   var d = openSheet(t('anTitle'), '<div class="muted small">' + t('anHint') + '</div><input type="text" id="an-q" autocomplete="off" style="margin-top:8px"><div id="an-sg" style="border:1.5px solid #e2e8f0;border-radius:12px;margin:6px 0;display:none;max-height:240px;overflow:auto;background:#fff"></div><div id="an-st" class="muted" style="margin:8px 0"></div><div class="err" id="an-er"></div><button class="btn btn-outline" id="an-here">&#128205; ' + t('anHere') + '</button><button class="btn btn-primary" id="an-save" style="margin-top:8px">' + t('anSave') + '</button>');
   var q = d.querySelector('#an-q'), sg = d.querySelector('#an-sg'), st = d.querySelector('#an-st'), er = d.querySelector('#an-er'), coords = null, seq = 0, tm = null, locSeq = 0, hereUsed = false;
-  function showEr(m) { er.textContent = m; er.style.display = m ? 'block' : 'none'; }
+  function showEr(m) { if (m) m = t('anFieldLbl') + ': ' + m; er.textContent = m; er.style.display = m ? 'block' : 'none'; }
   function locate(v) {
     var my = ++locSeq; coords = null; hereUsed = false; st.textContent = t('anFinding');
     addrLocate(v).then(function (c) { if (my !== locSeq) return; if (hereUsed) return; coords = c; st.innerHTML = c ? '&#10004; ' + t('anFound') + ' <span class="small">(' + c.lat.toFixed(5) + ', ' + c.lon.toFixed(5) + ') <a href="https://maps.google.com/?q=' + c.lat + ',' + c.lon + '" target="_blank" rel="noopener">Maps</a></span>' : t('anNotFound'); });
@@ -4412,7 +4413,7 @@ function enhanceAddNew() {
   if (!DB.sites.length) { var nm = card.querySelector('p.muted'); if (nm) nm.remove(); card.insertAdjacentHTML('afterbegin', '<p class="muted" style="margin:6px 0 10px">' + t('anEmpty') + '</p>'); }
 }
 var _renderBase35 = render;
-render = function () { if (session && session.role === 'admin' && S.screen === 'login') S.screen = 'admin'; _renderBase35.apply(this, arguments); try { if (!session) closeSheet(); enhanceAddrTab(); enhanceAddNew(); } catch (e) { console.error(e); } setTimeout(function () { try { enhanceAddrTab(); enhanceAddNew(); } catch (e) {} }, 250); };
+render = function () { if (session && session.role === 'admin' && S.screen === 'login') S.screen = 'admin'; if (document.getElementById('an-q') && (S.screen !== 'admin' || S.params.tab !== 'addr')) closeSheet(); _renderBase35.apply(this, arguments); try { if (!session) closeSheet(); enhanceAddrTab(); enhanceAddNew(); } catch (e) { console.error(e); } setTimeout(function () { try { enhanceAddrTab(); enhanceAddNew(); } catch (e) {} }, 250); };
 Object.assign(TR.en, { sk_revLbl: 'reversal of a mistaken take', sk_thrName: 'Low-stock limit' });
 Object.assign(TR.nl, { sk_revLbl: 'terugboeking van een vergissing', sk_thrName: 'Minimumvoorraad' });
 Object.assign(TR.fr, { sk_revLbl: 'annulation d\u2019un retrait par erreur', sk_thrName: 'Stock minimum' });
@@ -4425,6 +4426,9 @@ Object.assign(TR.fr, { kh_noaddr: 'aucune adresse li\u00e9e' });
 Object.assign(TR.en, { anNoLoc: 'Saved without location. Open the address later to add it.' });
 Object.assign(TR.nl, { anNoLoc: 'Opgeslagen zonder locatie. Open het adres later om die toe te voegen.' });
 Object.assign(TR.fr, { anNoLoc: 'Enregistr\u00e9e sans position. Ouvrez l\u2019adresse plus tard pour l\u2019ajouter.' });
+Object.assign(TR.en, { anFieldLbl: 'Address', p6CompWord: 'delete complaint' });
+Object.assign(TR.nl, { anFieldLbl: 'Adres', p6CompWord: 'klacht verwijderen' });
+Object.assign(TR.fr, { anFieldLbl: 'Adresse', p6CompWord: 'supprimer la plainte' });
 
 parseDeep(location.hash);
 render();
