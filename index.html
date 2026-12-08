@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.13.0 (demo)</title>
+<title>Spik en Span - worker app v1.14.1 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2337,7 +2337,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.13.0';
+var APP_VER = '1.14.1';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -3856,11 +3856,11 @@ function sickSheet(r) {
   var date = r.date || todayStr();
   var ov = document.createElement('div'); ov.id = 'sk-ov'; ov.className = 'sk-ov';
   function draw() {
-    var jobs = DB.jobs.filter(function (j) { return j.worker === r.worker && j.date === date && !j.done && jobStatus(j) !== 'progress'; });
-    var h = '<div class="sk-box"><div style="font-weight:700;font-size:18px">' + t('skTitle') + '</div><div class="muted">' + esc(r.worker.replace(/ \(demo\)$/, '')) + ' &middot; ' + t('skJobsFor') + ' ' + esc(fmtDay(date)) + '</div>';
+    var jobs = DB.jobs.filter(function (j) { return j.worker === r.worker && (r.all ? j.date >= todayStr() : j.date === date) && !j.done && jobStatus(j) !== 'progress'; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var h = '<div class="sk-box"><div style="font-weight:700;font-size:18px">' + t('skTitle') + '</div><div class="muted">' + esc(r.worker.replace(/ \(demo\)$/, '')) + (r.all ? '' : ' &middot; ' + t('skJobsFor') + ' ' + esc(fmtDay(date))) + '</div>';
     if (!jobs.length) h += '<p class="muted" style="margin:14px 0">' + (r._moved ? '&#10004; ' + t('skAll') : t('skNoJobs')) + '</p>';
     jobs.forEach(function (j) {
-      h += '<div class="sk-job"><div><b>' + esc(j.site) + '</b>' + (j.time ? ' <span class="muted small">&#128337; ' + esc(j.time) + '</span>' : '') + '</div><div class="sk-chips">' +
+      h += '<div class="sk-job"><div>' + (r.all ? '<span class="muted small">' + esc(fmtDay(j.date)) + '</span> ' : '') + '<b>' + esc(j.site) + '</b>' + (j.time ? ' <span class="muted small">&#128337; ' + esc(j.time) + '</span>' : '') + '</div><div class="sk-chips">' +
         suggestFor(j, r.worker).map(function (s) { return '<button class="chip sk-pick' + (s.spare ? ' spare' : '') + '" data-id="' + j.id + '" data-w="' + esc(s.w) + '">' + (s.spare ? '&#9733; ' : '') + esc(s.w.replace(/ \(demo\)$/, '')) + (s.n ? ' <span class="muted small">' + s.n + '</span>' : '') + '</button>'; }).join('') + '</div></div>';
     });
     h += '<button class="btn btn-outline" id="sk-close" style="margin-top:12px">' + t('skDone') + '</button></div>';
@@ -4028,9 +4028,9 @@ var _renderBase29 = render;
 render = function () { _renderBase29.apply(this, arguments); try { enhanceSmall(); } catch (e) { console.error(e); } };
 
 /* ===== items 23, 25, 27, 28 ===== */
-Object.assign(TR.en, { pplDeact: 'Deactivate', pplAct: 'Activate', pplInactive: 'inactive', pplAddJob: 'Add job here', pplMaps: 'Maps', pplDeactNote: 'Inactive workers keep their history but cannot log in or get new jobs.' });
-Object.assign(TR.nl, { pplDeact: 'Deactiveren', pplAct: 'Activeren', pplInactive: 'inactief', pplAddJob: 'Job hier toevoegen', pplMaps: 'Maps', pplDeactNote: 'Inactieve werknemers behouden hun historiek maar kunnen niet inloggen of nieuwe jobs krijgen.' });
-Object.assign(TR.fr, { pplDeact: 'D\u00e9sactiver', pplAct: 'Activer', pplInactive: 'inactif', pplAddJob: 'Ajouter un job ici', pplMaps: 'Maps', pplDeactNote: 'Les travailleurs inactifs gardent leur historique mais ne peuvent plus se connecter ni recevoir de jobs.' });
+Object.assign(TR.en, { pplStill: 'job(s) still assigned to', pplReass: 'Reassign', pplDeact: 'Deactivate', pplAct: 'Activate', pplInactive: 'inactive', pplAddJob: 'Add job here', pplMaps: 'Maps', pplDeactNote: 'Inactive workers keep their history but cannot log in or get new jobs.' });
+Object.assign(TR.nl, { pplStill: 'job(s) nog toegewezen aan', pplReass: 'Herverdelen', pplDeact: 'Deactiveren', pplAct: 'Activeren', pplInactive: 'inactief', pplAddJob: 'Job hier toevoegen', pplMaps: 'Maps', pplDeactNote: 'Inactieve werknemers behouden hun historiek maar kunnen niet inloggen of nieuwe jobs krijgen.' });
+Object.assign(TR.fr, { pplStill: 'job(s) encore attribu\u00e9(s) \u00e0', pplReass: 'R\u00e9attribuer', pplDeact: 'D\u00e9sactiver', pplAct: 'Activer', pplInactive: 'inactif', pplAddJob: 'Ajouter un job ici', pplMaps: 'Maps', pplDeactNote: 'Les travailleurs inactifs gardent leur historique mais ne peuvent plus se connecter ni recevoir de jobs.' });
 function activeWorkers() { return Object.keys(DB.workers).filter(function (w) { return !DB.workers[w].inactive; }); }
 var _workerSelect30 = workerSelect;
 workerSelect = function (id, cur) { var h = _workerSelect30.apply(this, arguments); Object.keys(DB.workers).forEach(function (w) { if (DB.workers[w].inactive && w !== cur) h = h.replace(new RegExp('<option value="' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*>[^<]*</option>'), ''); }); return h; };
@@ -4039,7 +4039,7 @@ bindPicker = function (id, options, cb) { if ((id === 'pk-ajw' || id === 'pk-li'
 var _setSession30 = setSession;
 setSession = function (s) {
   _setSession30.apply(this, arguments);
-  if (s && s.role === 'worker' && DB.workers[s.name] && DB.workers[s.name].lang && DB.workers[s.name].lang !== LANG) { LANG = DB.workers[s.name].lang; try { localStorage.setItem('sns_lang', LANG); } catch (e) {} }
+  if (s && s.role === 'worker' && DB.workers[s.name]) { var wl = DB.workers[s.name].lang || 'en'; if (wl !== LANG) { LANG = wl; try { localStorage.setItem('sns_lang', LANG); } catch (e) {} } }
 };
 var _setLang30 = setLang;
 setLang = function (l) { if (session && session.role === 'worker' && DB.workers[session.name]) { DB.workers[session.name].lang = l; save(); } return _setLang30.apply(this, arguments); };
@@ -4059,11 +4059,15 @@ function enhancePeople() {
       if (inf2 && (inf2.note || inf2.key) && sb) sb.insertAdjacentHTML('beforebegin', '<div class="note" id="ppl-jinfo">' + (inf2.key ? '&#128273; ' : '') + esc(inf2.note || '') + '</div>');
     }
   } else if (session.role === 'admin') {
+    if (S.params.tab === 'workers' && window._deactHint && !document.getElementById('ppl-hint')) {
+      var hh = window._deactHint, cd = document.querySelector('.card'); window._deactHint = null;
+      if (cd) { cd.insertAdjacentHTML('beforebegin', '<div class="card" id="ppl-hint"><div>' + hh.n + ' ' + t('pplStill') + ' <b>' + esc(hh.w.replace(/ \(demo\)$/, '')) + '</b></div><button class="btn btn-primary" id="ppl-re" style="margin-top:8px">' + t('pplReass') + '</button></div>'); document.getElementById('ppl-re').onclick = function () { sickSheet({ worker: hh.w, all: true }); }; }
+    }
     if (S.params.tab === 'workers') {
       document.querySelectorAll('.wpin').forEach(function (b) {
         var w = b.getAttribute('data-w'), row = b.closest('.row'); if (!row || row.querySelector('.wact')) return;
         var d = document.createElement('button'); d.className = 'chip wact'; d.textContent = DB.workers[w].inactive ? t('pplAct') : t('pplDeact');
-        d.onclick = function () { DB.workers[w].inactive = !DB.workers[w].inactive; save(); render(); }; b.parentNode.insertBefore(d, b);
+        d.onclick = function () { var was = DB.workers[w].inactive; DB.workers[w].inactive = !was; save(); if (!was) { var n = DB.jobs.filter(function (j) { return j.worker === w && j.date >= todayStr() && !j.done; }).length; window._deactHint = n ? { w: w, n: n } : null; } render(); }; b.parentNode.insertBefore(d, b);
         if (DB.workers[w].inactive) { var nm = row.querySelector('.t'); if (nm) nm.insertAdjacentHTML('afterbegin', '<span class="tag tag-low">' + t('pplInactive').toUpperCase() + '</span> '); row.style.opacity = '.65'; }
       });
     }
@@ -4079,6 +4083,91 @@ new MutationObserver(function () {
   b.onclick = function () { var c = document.querySelector('.sheet-bg, .sheet-back, .ov'); try { closeSheet(); } catch (e) {} window._ajSite = site; go('admin', { tab: 'jobs' }); };
   var k = document.getElementById('ap-key'); (k || nm).parentNode.insertBefore(b, k ? k.nextSibling : null);
 }).observe(document.body, { childList: true, subtree: true });
+
+/* ===== items 22, 24, 29, 30 ===== */
+Object.assign(TR.en, { sk_low: 'Low at (units)', sk_taken: 'You took today', sk_undo: 'Undo last move', sk_undone: 'Move undone', sk_starter: 'Add starter products', sk_starterN: 'Starter products added', sk_pl: 'Purchase list', sk_plNone: 'Nothing to buy', sk_copy: 'Copy list', sk_copied: 'Copied', sk_week: 'used this week', sk_qSick: 'Sick today', sk_qOther: 'Other', sk_filter: 'Filter', sk_all: 'All', sk_today: 'Today', sk_keys: 'Key log', sk_keyAdd: 'Add key', sk_keyNo: 'Key number', sk_keyFor: 'Address', sk_office: 'Office', sk_since: 'since', sk_holder: 'Holder', sk_noKeys: 'No keys yet', sk_sent: 'Sent' });
+Object.assign(TR.nl, { sk_low: 'Laag bij (stuks)', sk_taken: 'Vandaag genomen', sk_undo: 'Laatste actie ongedaan maken', sk_undone: 'Actie ongedaan gemaakt', sk_starter: 'Startproducten toevoegen', sk_starterN: 'Startproducten toegevoegd', sk_pl: 'Aankooplijst', sk_plNone: 'Niets te kopen', sk_copy: 'Lijst kopi\u00ebren', sk_copied: 'Gekopieerd', sk_week: 'gebruikt deze week', sk_qSick: 'Ziek vandaag', sk_qOther: 'Andere', sk_filter: 'Filter', sk_all: 'Alles', sk_today: 'Vandaag', sk_keys: 'Sleutellijst', sk_keyAdd: 'Sleutel toevoegen', sk_keyNo: 'Sleutelnummer', sk_keyFor: 'Adres', sk_office: 'Kantoor', sk_since: 'sinds', sk_holder: 'Bij', sk_noKeys: 'Nog geen sleutels', sk_sent: 'Verstuurd' });
+Object.assign(TR.fr, { sk_low: 'Bas \u00e0 (pi\u00e8ces)', sk_taken: 'Pris aujourd\u2019hui', sk_undo: 'Annuler le dernier mouvement', sk_undone: 'Mouvement annul\u00e9', sk_starter: 'Ajouter des produits de d\u00e9part', sk_starterN: 'Produits de d\u00e9part ajout\u00e9s', sk_pl: 'Liste d\u2019achats', sk_plNone: 'Rien \u00e0 acheter', sk_copy: 'Copier la liste', sk_copied: 'Copi\u00e9', sk_week: 'utilis\u00e9 cette semaine', sk_qSick: 'Malade aujourd\u2019hui', sk_qOther: 'Autre', sk_filter: 'Filtre', sk_all: 'Tout', sk_today: 'Aujourd\u2019hui', sk_keys: 'Registre des cl\u00e9s', sk_keyAdd: 'Ajouter une cl\u00e9', sk_keyNo: 'Num\u00e9ro de cl\u00e9', sk_keyFor: 'Adresse', sk_office: 'Bureau', sk_since: 'depuis', sk_holder: 'Chez', sk_noKeys: 'Pas encore de cl\u00e9s', sk_sent: 'Envoy\u00e9' });
+var STARTER = [['Gloves (box)', 100], ['Bin bags 60L (roll)', 10], ['All-purpose cleaner', 1], ['Sponges (pack)', 10], ['Toilet paper (pack)', 8], ['Hand soap', 1]];
+function lowAt(b) { var p = DB.products[b]; return typeof p.minUnits === 'number' && p.minUnits >= 0 ? p.minUnits : p.packSize; }
+function isLow(b) { return stockShown(b) < lowAt(b); }
+function toBuy(b) { var p = DB.products[b], target = Math.max(lowAt(b) * 2, p.packSize * 2), need = target - stockShown(b); return Math.max(1, Math.ceil(need / p.packSize)); }
+function usedWeek(b) { var from = Date.now() - 7 * 86400000, n = 0; DB.stockMoves.forEach(function (m) { if (m.barcode === b && m.dir === 'out' && m.ts >= from) n += m.units; }); return n; }
+function enhanceStock() {
+  if (!session) return;
+  if (session.role === 'admin' && S.params.tab === 'stock' && !document.getElementById('sk-pl')) {
+    var codes = Object.keys(DB.products);
+    document.querySelectorAll('.ep[data-code]').forEach(function (b) {
+      var code = b.getAttribute('data-code'), p = DB.products[code]; if (!p) return;
+      var row = b.closest('.row'), tg = row.querySelector('.tag-low'); if (tg) tg.remove();
+      if (isLow(code)) row.querySelector('.t').insertAdjacentHTML('beforeend', ' <span class="tag tag-low">' + t('lowLong') + '</span>');
+      var d = row.querySelector('.d'); if (d && !d.querySelector('.sk-low')) {
+        var inp = document.createElement('input'); inp.type = 'number'; inp.min = 0; inp.className = 'sk-low'; inp.style.cssText = 'width:70px;margin-left:6px;padding:4px'; inp.value = lowAt(code); inp.title = t('sk_low');
+        inp.onchange = function () { var v = parseInt(inp.value, 10); if (v >= 0 && v <= 99999) { p.minUnits = v; save(); render(); } else inp.value = lowAt(code); };
+        d.appendChild(document.createElement('br')); d.insertAdjacentHTML('beforeend', '<span class="muted small">' + t('sk_low') + '</span>'); d.appendChild(inp);
+      }
+    });
+    var low = codes.filter(isLow), card = document.createElement('div'); card.className = 'card'; card.id = 'sk-pl';
+    var lines = low.map(function (b) { return toBuy(b) + ' x ' + DB.products[b].name; });
+    card.innerHTML = '<div style="font-weight:700;margin-bottom:4px">' + t('sk_pl') + ' (' + low.length + ')</div>' +
+      (low.length ? low.map(function (b) { return '<div class="row"><div class="t">' + esc(DB.products[b].name) + '</div><div class="v"><b>' + toBuy(b) + ' &times;</b> <span class="muted small">' + usedWeek(b) + ' ' + t('sk_week') + '</span></div></div>'; }).join('') + '<button class="btn btn-outline" id="sk-copy" style="margin-top:8px">' + t('sk_copy') + '</button>' : '<p class="muted">' + t('sk_plNone') + '</p>') +
+      (!codes.length ? '<button class="btn btn-primary" id="sk-starter" style="margin-top:8px">' + t('sk_starter') + '</button>' : '');
+    var cs = document.querySelectorAll('.card'), host = cs[cs.length - 1]; host.parentNode.insertBefore(card, host);
+    var cp = document.getElementById('sk-copy'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(lines.join('\n')); } catch (e) {} toast(t('sk_copied')); };
+    var st = document.getElementById('sk-starter'); if (st) st.onclick = function () { STARTER.forEach(function (x, i) { var c = 'STARTER-' + (i + 1); DB.products[c] = { name: x[0], packSize: x[1], box: c, single: '' }; }); save(); toast(t('sk_starterN')); render(); };
+  }
+  if (session.role === 'worker' && S.screen === 'home' && !document.getElementById('sk-taken')) {
+    var td = new Date(todayStr() + 'T00:00:00').getTime();
+    var mine = DB.stockMoves.filter(function (m) { return m.worker === session.name && m.ts >= td && m.dir === 'out'; });
+    var seg = document.querySelector('.seg');
+    if (mine.length && seg) {
+      var tot = {}; mine.forEach(function (m) { tot[m.barcode] = (tot[m.barcode] || 0) + m.units; });
+      var last = mine[mine.length - 1], lp = DB.products[last.barcode];
+      var w = document.createElement('div'); w.id = 'sk-taken'; w.className = 'card';
+      w.innerHTML = '<div class="muted small">' + t('sk_taken') + '</div>' + Object.keys(tot).map(function (b) { return '<div>' + tot[b] + ' &times; ' + esc(DB.products[b] ? DB.products[b].name : b) + '</div>'; }).join('') + '<button class="linklike" id="sk-undo" style="margin-top:6px">' + t('sk_undo') + ' (' + last.units + ' &times; ' + esc(lp ? lp.name : last.barcode) + ')</button>';
+      seg.parentNode.insertBefore(w, seg.nextSibling);
+      document.getElementById('sk-undo').onclick = function () { var i = DB.stockMoves.lastIndexOf(last); if (i >= 0) { DB.stockMoves.splice(i, 1); save(); toast(t('sk_undone')); render(); } };
+    }
+  }
+  if (session.role === 'worker' && S.screen === 'requests' && !document.getElementById('sk-chips')) {
+    var anchor = document.querySelector('.card'); if (!anchor) return;
+    var ch = document.createElement('div'); ch.className = 'card'; ch.id = 'sk-chips'; ch.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="chip" data-k="sick">&#129298; ' + t('sk_qSick') + '</button>' + ['Gloves', 'Bin bags', 'Cleaner'].map(function (x) { return '<button class="chip" data-k="s:' + x + '">' + x + '</button>'; }).join('') + '</div>';
+    anchor.parentNode.insertBefore(ch, anchor);
+    ch.querySelectorAll('.chip').forEach(function (b) { b.onclick = function () {
+      var k = b.getAttribute('data-k');
+      DB.requests.push(k === 'sick' ? { id: uid(), ts: Date.now(), worker: session.name, type: 'sick', text: '', date: todayStr(), status: 'open' } : { id: uid(), ts: Date.now(), worker: session.name, type: 'supply', text: k.slice(2), date: '', status: 'open' });
+      save(); toast(t('sk_sent')); go('requests');
+    }; });
+  }
+  if (session.role === 'admin' && S.params.tab === 'activity' && !document.getElementById('sk-filt')) {
+    var ev = [];
+    DB.sessions.forEach(function (s) { ev.push({ ts: s.inTs, w: s.worker, html: '<b>' + esc(s.worker) + '</b>' + t('evCheckedIn') + esc(s.site) + locLink(s.inLoc) }); if (s.outTs) ev.push({ ts: s.outTs, w: s.worker, html: '<b>' + esc(s.worker) + '</b>' + t('evCheckedOut') + esc(s.site) + locLink(s.outLoc) }); });
+    DB.stockMoves.forEach(function (x) { var p = DB.products[x.barcode]; ev.push({ ts: x.ts, w: x.worker, html: '<b>' + esc(x.worker) + '</b> ' + (x.dir === 'in' ? '+' : x.dir === 'count' ? '=' : '-') + x.units + ' ' + esc(p ? p.name : x.barcode) }); });
+    ev.sort(function (a, b) { return b.ts - a.ts; });
+    var rows = document.querySelectorAll('.card .row'), card3 = rows.length ? rows[0].closest('.card') : null; if (!card3) return;
+    var fw = window._skW || '', fd = window._skD || '';
+    var sel = '<div id="sk-filt" style="display:flex;gap:8px;margin:6px 0"><select id="sk-w" class="sel"><option value="">' + t('sk_all') + '</option>' + Object.keys(DB.workers).map(function (w) { return '<option' + (w === fw ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join('') + '</select><select id="sk-d" class="sel"><option value="">' + t('sk_all') + '</option><option value="today"' + (fd ? ' selected' : '') + '>' + t('sk_today') + '</option></select></div>';
+    var td2 = new Date(todayStr() + 'T00:00:00').getTime();
+    var list = ev.filter(function (e) { return (!fw || e.w === fw) && (!fd || e.ts >= td2); }).slice(0, 80);
+    card3.querySelectorAll('.row').forEach(function (r) { r.remove(); }); var pm = card3.querySelector('p.muted'); if (pm) pm.remove();
+    card3.insertAdjacentHTML('beforeend', sel + list.map(function (e) { return '<div class="row"><div><div class="d" style="margin:0;color:#334155">' + e.html + '</div></div><div class="v">' + fmtDT(e.ts) + '</div></div>'; }).join(''));
+    document.getElementById('sk-w').onchange = function () { window._skW = this.value; render(); }; document.getElementById('sk-d').onchange = function () { window._skD = this.value; render(); };
+  }
+  if (session.role === 'admin' && S.params.tab === 'workers' && !document.getElementById('sk-keys')) {
+    DB.keys = DB.keys || [];
+    var kc = document.createElement('div'); kc.className = 'card'; kc.id = 'sk-keys';
+    var holders = ['', ].concat(Object.keys(DB.workers));
+    kc.innerHTML = '<div style="font-weight:700;margin-bottom:4px">&#128273; ' + t('sk_keys') + ' (' + DB.keys.length + ')</div>' +
+      (DB.keys.length ? DB.keys.map(function (k) { return '<div class="row" style="flex-wrap:wrap"><div class="t">#' + esc(k.no) + ' &middot; ' + esc(k.site || '') + '<div class="d">' + t('sk_holder') + ': <b>' + esc(k.holder || t('sk_office')) + '</b> ' + t('sk_since') + ' ' + esc(fmtDay(dayStr(k.ts))) + '</div></div><div class="v"><select class="sel sk-h" data-id="' + k.id + '">' + holders.map(function (h) { return '<option value="' + esc(h) + '"' + (h === (k.holder || '') ? ' selected' : '') + '>' + esc(h || t('sk_office')) + '</option>'; }).join('') + '</select> <button class="chip sk-kd" data-id="' + k.id + '">&times;</button></div></div>'; }).join('') : '<p class="muted">' + t('sk_noKeys') + '</p>') +
+      '<label class="f">' + t('sk_keyNo') + '</label><input type="text" id="sk-kn"><label class="f">' + t('sk_keyFor') + '</label><select class="sel" id="sk-ks"><option value="">-</option>' + DB.sites.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '</select><button class="btn btn-outline" id="sk-kadd" style="margin-top:8px">' + t('sk_keyAdd') + '</button>';
+    var cs2 = document.querySelectorAll('.card'); cs2[cs2.length - 1].parentNode.appendChild(kc);
+    kc.querySelectorAll('.sk-h').forEach(function (s) { s.onchange = function () { var k = DB.keys.find(function (x) { return x.id === s.getAttribute('data-id'); }); k.holder = s.value; k.ts = Date.now(); save(); render(); }; });
+    kc.querySelectorAll('.sk-kd').forEach(function (b) { b.onclick = function () { DB.keys = DB.keys.filter(function (x) { return x.id !== b.getAttribute('data-id'); }); save(); render(); }; });
+    document.getElementById('sk-kadd').onclick = function () { var n = document.getElementById('sk-kn').value.trim(); if (!n) return; DB.keys.push({ id: uid(), no: n, site: document.getElementById('sk-ks').value, holder: '', ts: Date.now() }); save(); render(); };
+  }
+}
+var _renderBase31 = render;
+render = function () { _renderBase31.apply(this, arguments); try { enhanceStock(); } catch (e) { console.error(e); } };
 
 parseDeep(location.hash);
 render();
