@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.12.1 (demo)</title>
+<title>Spik en Span - worker app v1.13.0 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2337,7 +2337,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.12.1';
+var APP_VER = '1.13.0';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -3256,7 +3256,7 @@ function rLogin() {
     '<p class="muted small center">' + t('footerNote') + '</p>');
 }
 function bLogin() {
-  var names = Object.keys(DB.workers), pin = '', name = lastWorker() || names.slice().sort()[0];
+  var names = activeWorkers(), pin = '', name = lastWorker() || names.slice().sort()[0];
   function showErr(id, msg) { var e = document.getElementById(id); e.textContent = msg; e.style.display = 'block'; }
   var wh = Wheel.mount(document.getElementById('li-wheel'), { items: names.map(function (n) { return { v: n, label: n }; }), value: name, onChange: function (v) { name = v; } });
   var dots = document.querySelectorAll('#pin-dots i');
@@ -3446,14 +3446,14 @@ function enhanceWheels() {
     btn.onclick = function () {
       var td = todayStr(), cnt = {};
       DB.jobs.forEach(function (j) { if (j.date === td) cnt[j.worker] = (cnt[j.worker] || 0) + 1; });
-      var ws = Object.keys(DB.workers).sort(function (a, b) { return (cnt[b] || 0) - (cnt[a] || 0) || a.localeCompare(b); });
+      var ws = activeWorkers().sort(function (a, b) { return (cnt[b] || 0) - (cnt[a] || 0) || a.localeCompare(b); });
       var wi = ws.map(function (w) { return { v: w, label: w.replace(/ \(demo\)$/, ''), sub: cnt[w] ? cnt[w] + '' : '' }; });
       var sh = Wheel.sheet({
         title: t('assignJob'),
         wheels: [
           { key: 'w', label: t('workerLbl'), items: wi, noSort: true, rail: false, search: false, half: true, value: ws[0] },
           { key: 'd', label: t('dayLbl'), items: dayItems(28), noSort: true, rail: false, search: false, half: true, value: td },
-          { key: 'a', label: t('addressLbl') + ' (' + DB.sites.length + ')', items: addrItems(), value: DB.sites[0] }
+          { key: 'a', label: t('addressLbl') + ' (' + DB.sites.length + ')', items: addrItems(), value: (window._ajSite && DB.sites.indexOf(window._ajSite) >= 0) ? window._ajSite : DB.sites[0] }
         ],
         okLabel: function (st) { return t('jobSaveBtn') + ' \u00b7 ' + (st['_l_w'] || '').replace(/ \(demo\)$/, '') + ' \u00b7 ' + (st['_l_d'] || '') + ' \u00b7 ' + (st['_l_a'] || ''); },
         onOk: function (st) {
@@ -3521,7 +3521,7 @@ function enhanceBoard() {
       b.onclick = function () {
         var j = DB.jobs.find(function (x) { return x.id === b.getAttribute('data-id'); }); if (!j) return;
         var cnt = {}; DB.jobs.forEach(function (x) { if (x.date === todayStr()) cnt[x.worker] = (cnt[x.worker] || 0) + 1; });
-        var ws = Object.keys(DB.workers).filter(function (w) { return w !== j.worker; }).sort(function (a, c) { return ((DB.workers[c]||{}).spare?1:0) - ((DB.workers[a]||{}).spare?1:0) || (cnt[a] || 0) - (cnt[c] || 0) || a.localeCompare(c); });
+        var ws = activeWorkers().filter(function (w) { return w !== j.worker; }).sort(function (a, c) { return ((DB.workers[c]||{}).spare?1:0) - ((DB.workers[a]||{}).spare?1:0) || (cnt[a] || 0) - (cnt[c] || 0) || a.localeCompare(c); });
         Wheel.sheet({ title: t('bdReassign') + ' - ' + j.site, wheels: [{ key: 'w', items: ws.map(function (w) { return { v: w, label: w.replace(/ \(demo\)$/, ''), sub: cnt[w] ? cnt[w] + '' : '' }; }), noSort: true, rail: false, value: ws[0] }],
           okLabel: function (st) { return t('bdReassign') + ' \u2192 ' + (st['_l_w'] || ''); },
           onOk: function (st) { if (st.w) { j.worker = st.w; save(); render(); } } });
@@ -3842,7 +3842,7 @@ Object.assign(TR.fr, { skReassign: 'R\u00e9attribuer', skTitle: 'Malade : r\u00e
 function isSpare(w) { return !!(DB.workers[w] || {}).spare; }
 function suggestFor(j, excl) {
   var cnt = {}; DB.jobs.forEach(function (x) { if (x.date === j.date) cnt[x.worker] = (cnt[x.worker] || 0) + 1; });
-  return Object.keys(DB.workers).filter(function (w) { return w !== excl && w !== j.worker; }).sort(function (a, b) {
+  return activeWorkers().filter(function (w) { return w !== excl && w !== j.worker; }).sort(function (a, b) {
     return (isSpare(b) ? 1 : 0) - (isSpare(a) ? 1 : 0) || (cnt[a] || 0) - (cnt[b] || 0) || a.localeCompare(b);
   }).map(function (w) { return { w: w, n: cnt[w] || 0, spare: isSpare(w) }; });
 }
@@ -4026,6 +4026,59 @@ function enhanceSmall() {
 }
 var _renderBase29 = render;
 render = function () { _renderBase29.apply(this, arguments); try { enhanceSmall(); } catch (e) { console.error(e); } };
+
+/* ===== items 23, 25, 27, 28 ===== */
+Object.assign(TR.en, { pplDeact: 'Deactivate', pplAct: 'Activate', pplInactive: 'inactive', pplAddJob: 'Add job here', pplMaps: 'Maps', pplDeactNote: 'Inactive workers keep their history but cannot log in or get new jobs.' });
+Object.assign(TR.nl, { pplDeact: 'Deactiveren', pplAct: 'Activeren', pplInactive: 'inactief', pplAddJob: 'Job hier toevoegen', pplMaps: 'Maps', pplDeactNote: 'Inactieve werknemers behouden hun historiek maar kunnen niet inloggen of nieuwe jobs krijgen.' });
+Object.assign(TR.fr, { pplDeact: 'D\u00e9sactiver', pplAct: 'Activer', pplInactive: 'inactif', pplAddJob: 'Ajouter un job ici', pplMaps: 'Maps', pplDeactNote: 'Les travailleurs inactifs gardent leur historique mais ne peuvent plus se connecter ni recevoir de jobs.' });
+function activeWorkers() { return Object.keys(DB.workers).filter(function (w) { return !DB.workers[w].inactive; }); }
+var _workerSelect30 = workerSelect;
+workerSelect = function (id, cur) { var h = _workerSelect30.apply(this, arguments); Object.keys(DB.workers).forEach(function (w) { if (DB.workers[w].inactive && w !== cur) h = h.replace(new RegExp('<option value="' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*>[^<]*</option>'), ''); }); return h; };
+var _bindPicker30 = bindPicker;
+bindPicker = function (id, options, cb) { if ((id === 'pk-ajw' || id === 'pk-li') && Array.isArray(options)) options = options.filter(function (w) { return !(DB.workers[w] || {}).inactive; }); return _bindPicker30.call(this, id, options, cb); };
+var _setSession30 = setSession;
+setSession = function (s) {
+  _setSession30.apply(this, arguments);
+  if (s && s.role === 'worker' && DB.workers[s.name] && DB.workers[s.name].lang && DB.workers[s.name].lang !== LANG) { LANG = DB.workers[s.name].lang; try { localStorage.setItem('sns_lang', LANG); } catch (e) {} }
+};
+var _setLang30 = setLang;
+setLang = function (l) { if (session && session.role === 'worker' && DB.workers[session.name]) { DB.workers[session.name].lang = l; save(); } return _setLang30.apply(this, arguments); };
+function enhancePeople() {
+  if (!session) return;
+  if (session.role === 'worker' && DB.workers[session.name] && DB.workers[session.name].inactive) { setSession(null); go('login'); return; }
+  if (session.role === 'worker') {
+    document.querySelectorAll('.jaddr[data-job]').forEach(function (b) {
+      var card = b.parentNode; if (card.querySelector('.ppl-info')) return;
+      var j = DB.jobs.find(function (x) { return x.id === b.getAttribute('data-job'); }); if (!j) return;
+      var inf = (DB.siteInfo || {})[j.site] || {};
+      b.insertAdjacentHTML('afterend', '<div class="ppl-info muted small">' + (inf.key ? '&#128273; ' : '') + (inf.note ? esc(inf.note) + ' &middot; ' : '') + '<a href="https://maps.google.com/?q=' + encodeURIComponent(j.site) + '" target="_blank" rel="noopener">&#128205; ' + t('pplMaps') + '</a></div>');
+    });
+    if (S.screen === 'job' && !document.getElementById('ppl-jinfo')) {
+      var j2 = DB.jobs.find(function (x) { return x.id === S.params.jobId; }), inf2 = j2 && (DB.siteInfo || {})[j2.site];
+      var sb = document.querySelector('.stepbar');
+      if (inf2 && (inf2.note || inf2.key) && sb) sb.insertAdjacentHTML('beforebegin', '<div class="note" id="ppl-jinfo">' + (inf2.key ? '&#128273; ' : '') + esc(inf2.note || '') + '</div>');
+    }
+  } else if (session.role === 'admin') {
+    if (S.params.tab === 'workers') {
+      document.querySelectorAll('.wpin').forEach(function (b) {
+        var w = b.getAttribute('data-w'), row = b.closest('.row'); if (!row || row.querySelector('.wact')) return;
+        var d = document.createElement('button'); d.className = 'chip wact'; d.textContent = DB.workers[w].inactive ? t('pplAct') : t('pplDeact');
+        d.onclick = function () { DB.workers[w].inactive = !DB.workers[w].inactive; save(); render(); }; b.parentNode.insertBefore(d, b);
+        if (DB.workers[w].inactive) { var nm = row.querySelector('.t'); if (nm) nm.insertAdjacentHTML('afterbegin', '<span class="tag tag-low">' + t('pplInactive').toUpperCase() + '</span> '); row.style.opacity = '.65'; }
+      });
+    }
+    if (S.params.tab === 'jobs' && window._ajSite) { var wb = document.getElementById('aj-wheels'); if (wb) { var site = window._ajSite; wb.click(); window._ajSite = null; } }
+  }
+}
+var _renderBase30 = render;
+render = function () { _renderBase30.apply(this, arguments); try { enhancePeople(); } catch (e) { console.error(e); } };
+/* "Add job here" in the address panel */
+new MutationObserver(function () {
+  var nm = document.getElementById('ap-name'); if (!nm || document.getElementById('ap-addjob')) return;
+  var site = nm.value, host = nm.parentNode, b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-outline'; b.id = 'ap-addjob'; b.style.marginTop = '8px'; b.textContent = '+ ' + t('pplAddJob');
+  b.onclick = function () { var c = document.querySelector('.sheet-bg, .sheet-back, .ov'); try { closeSheet(); } catch (e) {} window._ajSite = site; go('admin', { tab: 'jobs' }); };
+  var k = document.getElementById('ap-key'); (k || nm).parentNode.insertBefore(b, k ? k.nextSibling : null);
+}).observe(document.body, { childList: true, subtree: true });
 
 parseDeep(location.hash);
 render();
