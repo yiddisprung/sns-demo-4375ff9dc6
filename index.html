@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.7.0 (demo)</title>
+<title>Spik en Span - worker app v1.8.0 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -227,6 +227,60 @@ input[type=text], input[type=password], input[type=number], input[type=time], in
 .pinpad > div { display:flex; justify-content:center; gap:6px; margin-bottom:6px; }
 .pinpad .pk { margin:0; flex:0 0 56px; }
 .stickyact { background:linear-gradient(to bottom, rgba(241,245,249,0), var(--bg) 14px); }
+.wh-half { display:flex; gap:10px; } .wh-half .wh-cell { flex:1; min-width:0; }
+.wh-compact .wh-main, .wh-compact .wh-scroll { height:168px; }
+.wh-compact .wh-pad { height:56px; } .wh-compact .wh-band { top:56px; }
+.wh-compact .wh-row { font-size:20px; }
+.wh-compact .wh-half .wh-scroll { padding-right:0; }
+.addrpick { margin:8px 0; }
+.addrpick .chip { display:block; width:100%; text-align:left; margin:6px 0; padding:12px 16px; font-size:18px; border-radius:16px; }
+.addrpick .chip.on::before { content:"\2713  "; }
+.addrpick .other { border:3px solid var(--teal); background:#fff; color:var(--teal); font-weight:800; text-align:center; }
+/* admin board (36) */
+.bd-h { display:flex; justify-content:space-between; align-items:center; font-size:20px; margin-bottom:8px; }
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+.kpi { border:3px solid transparent; border-radius:16px; padding:10px 4px; font-family:inherit; text-align:center; min-height:72px; }
+.kpi b { display:block; font-size:28px; } .kpi span { font-size:14px; font-weight:700; }
+.kpi.st-missed { background:#fee2e2; color:#7f1d1d; } .kpi.st-prog { background:#dbeafe; color:#1e3a8a; } .kpi.st-done { background:#dcfce7; color:#14532d; } .kpi.st-todo { background:#e2e8f0; color:#334155; }
+.kpi.sel { border-color:var(--ink); }
+.kpi.st-missed::before, .kpi.st-prog::before, .kpi.st-done::before, .kpi.st-todo::before { content:none !important; }
+.bd-set input { min-height:44px; width:120px; font-size:16px; }
+.bd-w { font-weight:800; font-size:18px; margin:14px 0 6px; }
+.bd-r { border:1.5px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:8px; background:#fff; }
+.bd-r.missed { background:#fef2f2; border-color:#fca5a5; }
+.bd-r.done { background:#f0fdf4; }
+.bd-act { display:flex; gap:8px; margin-top:8px; } .bd-act .chip { flex:1; text-align:center; text-decoration:none; display:flex; align-items:center; justify-content:center; }
+.bd-main .linklike { font-size:18px; font-weight:700; text-align:left; }
+/* photo feed (37) */
+.fd-filters input[type=text], .fd-filters select { margin-bottom:8px; }
+.fd-dates { display:flex; gap:8px; } .fd-dates label { flex:1; font-size:14px; color:var(--muted); } .fd-dates input { margin-top:2px; }
+.fd-chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; } .fd-chips .chip { min-height:48px; padding:0 14px; }
+.fd-day { font-weight:800; color:var(--muted); margin:16px 0 6px; font-size:16px; text-transform:capitalize; }
+.fd-b { border:1.5px solid var(--line); border-radius:16px; padding:12px; margin-bottom:10px; background:#fff; }
+.fd-a { font-size:20px; font-weight:800; } .fd-badges { margin:6px 0; }
+.fd-th { display:flex; gap:6px; overflow-x:auto; }
+.fdt { position:relative; flex:0 0 92px; width:92px; height:92px; border:0; border-radius:12px; background:#cbd5e1; padding:0; overflow:hidden; font-weight:800; font-size:20px; }
+.fdt img { width:100%; height:100%; object-fit:cover; display:block; }
+.fdt i { position:absolute; left:4px; bottom:4px; font-style:normal; font-size:13px; font-weight:800; color:#fff; padding:1px 6px; border-radius:6px; }
+.fdt i.k-before { background:#3730a3; } .fdt i.k-after { background:#115e59; }
+.fd-view { position:fixed; inset:0; background:#000; z-index:300; display:flex; align-items:center; justify-content:center; }
+.fd-view img { max-width:100%; max-height:80vh; }
+.fv-x { position:absolute; top:8px; right:8px; width:56px; height:56px; font-size:36px; background:rgba(255,255,255,.2); color:#fff; border:0; border-radius:50%; }
+.fv-cap { position:absolute; left:0; right:0; bottom:0; padding:14px; color:#fff; background:rgba(0,0,0,.6); font-size:16px; }
+.fv-n { position:absolute; top:50%; width:56px; height:72px; margin-top:-36px; font-size:44px; background:rgba(255,255,255,.2); color:#fff; border:0; } .fv-p { left:0; border-radius:0 16px 16px 0; } .fv-nx { right:0; border-radius:16px 0 0 16px; }
+#li-err { min-height:28px; }
+.startsnote { font-size:18px; font-weight:700; padding:12px 0 2px; }
+/* addresses table (38) */
+.ad-top { display:flex; gap:8px; flex-wrap:wrap; } .ad-top input { flex:1; min-width:180px; } .ad-imp { width:auto !important; margin:0 !important; padding:0 16px; }
+.ad-wrap { overflow-x:auto; margin-top:8px; }
+.adt { width:100%; border-collapse:collapse; font-size:16px; }
+.adt th { text-align:left; font-size:14px; color:var(--muted); padding:8px 6px; border-bottom:2px solid var(--line); white-space:nowrap; cursor:pointer; }
+.adt td { padding:12px 6px; border-bottom:1px solid var(--line); vertical-align:middle; }
+.adt td.adn { font-weight:700; min-width:150px; }
+.adt tr.adr { cursor:pointer; } .adt tr.adr:active { background:#ccfbf1; }
+.nogps { color:var(--red); }
+@media (min-width:900px) { .sheet-bg.side { justify-content:flex-end; align-items:stretch; } .sheet-bg.side .sheet { max-width:420px; height:100%; border-radius:0; max-height:100vh; } }
+.fd-dates input { min-width:0; width:100%; font-size:16px; padding:10px 6px; } .fd-dates label { min-width:0; }
 
 </style>
 </head>
@@ -2275,7 +2329,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.7.0';
+var APP_VER = '1.8.0';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -2932,9 +2986,9 @@ function reqLabel(r, sep) {
   if (r.type === 'hours') return t('hoursReq') + (r.date ? sep + esc(fmtDay(r.date)) : '');
   return t('supplyWord');
 }
-function photoMonths() { var m = DB.settings && DB.settings.photoMonths; return (m > 0 && m <= 120) ? m : 12; }
+function photoMonths() { var m = DB.settings && DB.settings.photoMonths; return (m > 0 && m <= 120) ? m : 0; } /* 0 = automatic purge OFF (default until the owner confirms retention) */
 function purgeOldPhotos() {
-  if (!DB.photos || !DB.photos.length) return;
+  if (!DB.photos || !DB.photos.length || !photoMonths()) return;
   var cut = Date.now() - photoMonths() * 30.44 * 86400000, n = DB.photos.length;
   DB.photos = DB.photos.filter(function (p) { return p.ts >= cut; });
   if (DB.photos.length !== n) save();
@@ -2986,7 +3040,7 @@ function enhanceWorker() {
   if (S.screen === 'checkin') note(t('locStmt'), document.getElementById('ci-go'));
   else if (S.screen === 'home') { var sub = app.querySelector('.sub'); if (sub) note(t('locStmt'), null, sub); }
   else if (S.screen === 'job') { var c = app.querySelector('.card'); if (c) c.insertAdjacentHTML('beforeend', '<div class="note wnote" style="margin-top:8px">' + esc(t('locStmt')) + '</div>'); }
-  else if (S.screen === 'photos' || S.screen === 'cam') { var c2 = app.querySelector('.card'); if (c2) c2.insertAdjacentHTML('beforeend', '<div class="note wnote" style="margin-top:8px">' + esc(t('retStmt').replace('{m}', photoMonths())) + '</div>'); }
+  else if ((S.screen === 'photos' || S.screen === 'cam') && photoMonths() > 0) { var c2 = app.querySelector('.card'); if (c2) c2.insertAdjacentHTML('beforeend', '<div class="note wnote" style="margin-top:8px">' + esc(t('retStmt').replace('{m}', photoMonths())) + '</div>'); }
 }
 purgeOldPhotos();
 var _renderBase4 = render;
@@ -3074,11 +3128,11 @@ var Wheel = (function () {
     }
     function idxNow() { return Math.max(0, Math.min(items.length - 1, Math.round(sc.scrollTop / ROW))); }
     function paint() {
-      raf = 0; var f = sc.scrollTop / ROW, rows = sc.querySelectorAll('.wh-row');
+      raf = 0; var big = el.closest('.wh-compact') ? 21 : 28, f = sc.scrollTop / ROW, rows = sc.querySelectorAll('.wh-row');
       for (var i = 0; i < rows.length; i++) {
         var d = Math.abs(i - f), r = rows[i];
         if (d > 3) { if (r._z !== 9) { r.style.opacity = 0; r._z = 9; } continue; }
-        r.style.opacity = Math.max(.25, 1 - d * .28).toFixed(2); r.style.fontSize = (d < .5 ? 28 : Math.max(20, 26 - d * 2)).toFixed(0) + 'px'; r.style.fontWeight = d < .5 ? 800 : 500; r._z = 0;
+        r.style.opacity = Math.max(.25, 1 - d * .28).toFixed(2); r.style.fontSize = (d < .5 ? big : Math.max(16, big - 2 - d * 2)).toFixed(0) + 'px'; r.style.fontWeight = d < .5 ? 800 : 500; r._z = 0;
         r.setAttribute('aria-selected', d < .5 ? 'true' : 'false');
       }
     }
@@ -3112,11 +3166,14 @@ var Wheel = (function () {
   }
   /* sheet with one or more wheels + a confirm button whose label states the result */
   function sheet(o) {
-    var d = openSheet(o.title || '', '<div class="wh-hold"></div><button class="btn btn-primary wh-ok"></button>');
+    var d = openSheet(o.title || '', '<div class="wh-hold wh-compact"></div><button class="btn btn-primary wh-ok"></button>');
     var hold = d.querySelector('.wh-hold'), ok = d.querySelector('.wh-ok'), ctr = [], state = {};
     (o.wheels || []).forEach(function (w, i) {
-      var box = document.createElement('div'); box.className = 'wh-one'; if (w.label) { var l = document.createElement('div'); l.className = 'wh-lbl'; l.textContent = w.label; hold.appendChild(l); } hold.appendChild(box);
-      state[w.key] = w.value;
+      var box = document.createElement('div'); box.className = 'wh-one';
+      var host = hold;
+      if (w.half) { host = hold.querySelector('.wh-half'); if (!host) { host = document.createElement('div'); host.className = 'wh-half'; hold.appendChild(host); } }
+      var cell = document.createElement('div'); cell.className = 'wh-cell'; if (w.label) { var l = document.createElement('div'); l.className = 'wh-lbl'; l.textContent = w.label; cell.appendChild(l); } cell.appendChild(box); host.appendChild(cell);
+      state[w.key] = w.value; (w.items || []).forEach(function (it) { if (it.v === w.value) state['_l_' + w.key] = it.label; });
       ctr.push(mount(box, { items: w.items, value: w.value, search: w.search, rail: w.rail, noSort: w.noSort, searchPh: w.searchPh, onChange: function (v, it) { state[w.key] = v; state['_l_' + w.key] = it.label; upd(); } }));
     });
     function upd() { ok.textContent = o.okLabel ? o.okLabel(state) : 'OK'; }
@@ -3178,8 +3235,7 @@ function rLogin() {
     '<div class="pin-dots" id="pin-dots" aria-label="' + t('pinDots') + '"><i></i><i></i><i></i><i></i></div>' +
     '<div class="err" id="li-err" style="text-align:center"></div>' +
     '<div class="pinpad"><div>' + keys.slice(0, 6).join('') + '</div><div>' + keys.slice(6).join('') + '</div></div>' +
-    '<div class="muted small center" style="margin-top:8px">' + t('keepMe') + ' &#10003;</div>' +
-    (SHOW_DEMO_HINTS ? '<div class="muted small center">' + t('newWorkerNote') + '</div>' : '') +
+        (SHOW_DEMO_HINTS ? '<div class="muted small center">' + t('newWorkerNote') + '</div>' : '') +
     '<p class="center"><button class="linklike" id="ad-link">' + t('adminLogin') + '</button></p>' +
     '<div class="card hidden" id="ad-card">' +
       '<div style="font-weight:700;margin-bottom:6px">Admin (Avi)</div>' +
@@ -3222,9 +3278,9 @@ function bLogin() {
 }
 
 /* ===== Phase 4 item 35: worker Today + job step bar + 4 tabs ===== */
-Object.assign(TR.en, { tabToday: 'Today', tabTomorrow: 'Tomorrow', tabStock2: 'Stock', tabReq: 'Request', goOn: 'Continue', stBefore: 'Before photo', stWork: 'Work', stAfter: 'After photo', stOut: 'Out', takeBefore: 'Take before photos', takeAfter: 'Take after photos', nPh: 'photo(s)', noJobsTomorrow: 'No jobs tomorrow.', doneLine: 'done', runningFor: 'Running' });
-Object.assign(TR.nl, { tabToday: 'Vandaag', tabTomorrow: 'Morgen', tabStock2: 'Voorraad', tabReq: 'Aanvraag', goOn: 'Verder', stBefore: 'Voor-foto', stWork: 'Werk', stAfter: 'Na-foto', stOut: 'Uit', takeBefore: "Voor-foto's nemen", takeAfter: "Na-foto's nemen", nPh: "foto('s)", noJobsTomorrow: 'Geen jobs morgen.', doneLine: 'klaar', runningFor: 'Bezig sinds' });
-Object.assign(TR.fr, { tabToday: "Aujourd'hui", tabTomorrow: 'Demain', tabStock2: 'Stock', tabReq: 'Demande', goOn: 'Continuer', stBefore: 'Photo avant', stWork: 'Travail', stAfter: 'Photo apr\u00e8s', stOut: 'Sortie', takeBefore: 'Prendre les photos avant', takeAfter: 'Prendre les photos apr\u00e8s', nPh: 'photo(s)', noJobsTomorrow: 'Pas de jobs demain.', doneLine: 'termin\u00e9', runningFor: 'En cours depuis' });
+Object.assign(TR.en, { startsTom: 'Starts tomorrow', tabToday: 'Today', tabTomorrow: 'Tomorrow', tabStock2: 'Stock', tabReq: 'Request', goOn: 'Continue', skipOut: 'Check out without photos', stBefore: 'Before photo', stWork: 'Work', stAfter: 'After photo', stOut: 'Out', takeBefore: 'Take before photos', takeAfter: 'Take after photos', nPh: 'photo(s)', noJobsTomorrow: 'No jobs tomorrow.', doneLine: 'done', runningFor: 'Running' });
+Object.assign(TR.nl, { startsTom: 'Begint morgen', tabToday: 'Vandaag', tabTomorrow: 'Morgen', tabStock2: 'Voorraad', tabReq: 'Aanvraag', goOn: 'Verder', skipOut: 'Uitchecken zonder foto\'s', stBefore: 'Voor-foto', stWork: 'Werk', stAfter: 'Na-foto', stOut: 'Uit', takeBefore: "Voor-foto's nemen", takeAfter: "Na-foto's nemen", nPh: "foto('s)", noJobsTomorrow: 'Geen jobs morgen.', doneLine: 'klaar', runningFor: 'Bezig sinds' });
+Object.assign(TR.fr, { startsTom: 'Commence demain', tabToday: "Aujourd'hui", tabTomorrow: 'Demain', tabStock2: 'Stock', tabReq: 'Demande', goOn: 'Continuer', skipOut: 'Sortir sans photos', stBefore: 'Photo avant', stWork: 'Travail', stAfter: 'Photo apr\u00e8s', stOut: 'Sortie', takeBefore: 'Prendre les photos avant', takeAfter: 'Prendre les photos apr\u00e8s', nPh: 'photo(s)', noJobsTomorrow: 'Pas de jobs demain.', doneLine: 'termin\u00e9', runningFor: 'En cours depuis' });
 function jobPhotoCounts(site, since) {
   var b = 0, a = 0; DB.photos.forEach(function (p) { if (p.worker === session.name && p.job === site && p.ts >= since) { if (p.kind === 'before') b++; else if (p.kind === 'after') a++; } });
   return { b: b, a: a };
@@ -3232,7 +3288,8 @@ function jobPhotoCounts(site, since) {
 function jobCard(j, os) {
   var st = jobStatus(j), active = os && os.jobId === j.id, cls = 'jcard' + (active ? ' active' : '') + (st === 'done' ? ' isdone' : '');
   if (st === 'done') return '<div class="' + cls + '"><span class="tag st-done">' + t('doneTag').toUpperCase() + '</span> <button class="linklike jopen" data-job="' + j.id + '">' + esc(j.site) + '</button></div>';
-  var btn = active ? '<button class="btn btn-primary btn-big jopen" data-job="' + j.id + '">' + t('goOn') + '</button>'
+  var future = j.date > todayStr();
+  var btn = future ? '<div class="muted startsnote">&#128337; ' + t('startsTom') + '</div>' : active ? '<button class="btn btn-primary btn-big jopen" data-job="' + j.id + '">' + t('goOn') + '</button>'
     : os ? '' : '<button class="btn btn-primary btn-big h-in2" data-job="' + j.id + '" data-site="' + esc(j.site) + '">' + t('checkIn') + '</button>';
   return '<div class="' + cls + '"><div>' + statusTag(j) + '</div><button class="jaddr jopen" data-job="' + j.id + '">' + esc(j.site) + '</button>' +
     (j.note ? '<div class="muted">&#128221; ' + esc(j.note) + '</div>' : '') + alsoLine(j) + btn + '</div>';
@@ -3248,14 +3305,14 @@ function rHome() {
   if (day === 'today' && !os && !jobs.some(function (j) { return !j.done; })) hero = '<div class="card hero"><div class="muted" style="margin-bottom:8px">' + t('notCheckedIn') + '</div><button class="btn btn-primary btn-big" id="h-in">' + t('checkIn') + '</button></div>';
   var outBar = (os && !DB.jobs.some(function (j) { return j.id === os.jobId; })) ? '<div class="card status-ok"><div class="big">' + t('checkedIn') + esc(os.site) + '</div><div class="muted">' + t('since') + ' ' + fmtTime(os.inTs) + '</div><button class="btn btn-amber" id="h-out">' + t('checkOut') + '</button></div>' : '';
   return page('', name,
-    '<h1 class="today-h">' + t('tabToday') + '</h1><p class="sub">' + esc(fmtDay(date)) + '</p>' +
+    '<h1 class="today-h">' + t(day === 'tom' ? 'tabTomorrow' : 'tabToday') + '</h1><p class="sub">' + esc(fmtDay(date)) + '</p>' +
     '<div class="seg"><button id="hd-today" class="' + (day === 'today' ? 'on' : '') + '">' + t('tabToday') + '</button><button id="hd-tom" class="' + (day === 'tom' ? 'on' : '') + '">' + t('tabTomorrow') + '</button></div>' +
     outBar + hero + (typeof quickPhotos === 'function' && os && !DB.jobs.some(function (j) { return j.id === os.jobId; }) ? quickPhotos(os) : '') + cards +
     '<div class="btnrow"><button class="btn btn-outline" id="h-sched">' + t('scheduleLink') + '</button><button class="btn btn-outline" id="h-hours">' + t('myHoursLink') + '</button></div><button id="h-req" class="hidden"></button>');
 }
 function bHome() {
   var os = openSession(session.name);
-  document.querySelectorAll('.h-in2').forEach(function (b) { b.onclick = function () { go('checkin', { site: b.getAttribute('data-site'), jobId: b.getAttribute('data-job') }); }; });
+  document.querySelectorAll('.h-in2').forEach(function (b) { b.onclick = function () { checkInNow(b.getAttribute('data-site'), b.getAttribute('data-job'), b); }; });
   document.querySelectorAll('.jopen').forEach(function (b) { b.onclick = function () { go('job', { jobId: b.getAttribute('data-job') }); }; });
   var bOut = document.getElementById('h-out'); if (bOut) bOut.onclick = function () { doCheckout(os, bOut); };
   document.querySelectorAll('.qp').forEach(function (b) { b.onclick = function () { go('cam', { kind: b.getAttribute('data-kind'), job: b.getAttribute('data-job') }); }; });
@@ -3278,11 +3335,11 @@ function rJob() {
     return '<div class="stp ' + st + '"><b>' + (st === 'ok' ? '\u2714' : k) + '</b><span>' + n + '</span></div>';
   }).join('') + '</div>';
   var primary = done ? '<div class="note">' + t('doneTag').toUpperCase() + '</div>'
-    : !active ? (os ? '' : '<button class="btn btn-primary btn-big" id="jb-in">' + t('checkIn') + '</button>')
+    : !active ? (os ? '' : j.date > todayStr() ? '<div class="muted startsnote">&#128337; ' + t('startsTom') + '</div>' : '<button class="btn btn-primary btn-big" id="jb-in">' + t('checkIn') + '</button>')
     : cur === 1 ? '<button class="btn btn-primary btn-big" id="jb-before">&#128247; ' + t('takeBefore') + '</button>'
     : cur === 2 ? '<button class="btn btn-primary btn-big" id="jb-after">&#128247; ' + t('takeAfter') + '</button>'
     : '<button class="btn btn-amber btn-big" id="jb-out">' + t('checkOut') + '</button>';
-  var sec = active && cur === 2 ? '<button class="btn btn-outline" id="jb-out">' + t('checkOut') + '</button>' : active && cur === 1 ? '<button class="btn btn-outline" id="jb-after">' + t('takeAfter') + '</button>' : '';
+  var sec = active && (cur === 1 || cur === 2) ? '<div class="center"><button class="linklike" id="jb-out">' + t('skipOut') + '</button></div>' : '';
   var timer = active ? '<div class="jtimer" id="jb-timer" data-t="' + os.inTs + '"></div>' : '';
   var mapsUrl = 'https://maps.google.com/?q=' + encodeURIComponent(j.site);
   return page('', session.name,
@@ -3290,10 +3347,11 @@ function rJob() {
     '<div class="card"><div class="jaddr2">' + esc(j.site) + '</div><div>' + statusTag(j) + '</div>' + timer +
     (j.note ? '<div class="note" id="jb-note"><b>' + t('jobNote') + ':</b> ' + esc(j.note) + '</div>' : '') +
     (j.sub ? '<div class="note" id="jb-sub"><b>' + (j.date === todayStr() ? t('alsoToday') : t('alsoWord')) + '</b> ' + esc(j.sub) + '</div>' : '') +
-    (active ? bar + '<div class="muted center">' + c.b + ' ' + t('before').toLowerCase() + ' &middot; ' + c.a + ' ' + t('after').toLowerCase() + '</div>' : '') +
+    (active ? bar : '') + primary + sec + (active ? '<div class="muted center">' + c.b + ' ' + t('before').toLowerCase() + ' &middot; ' + c.a + ' ' + t('after').toLowerCase() + '</div>' : '') +
+    (active ? '' : primary) +
     '<a class="btn btn-outline" href="' + mapsUrl + '" target="_blank" rel="noopener">&#128205; ' + t('directions') + '</a>' +
     '<button class="btn btn-outline" id="jb-photos">' + t('photosBtn') + '</button></div>' +
-    '<div class="stickyact">' + primary + sec + '</div>');
+    '');
 }
 function bJob() {
   var j = DB.jobs.find(function (x) { return x.id === S.params.jobId; });
@@ -3301,7 +3359,7 @@ function bJob() {
   if (!j) return;
   var os = openSession(session.name);
   document.getElementById('jb-photos').onclick = function () { go('photos', { job: j.site }); };
-  var bi = document.getElementById('jb-in'); if (bi) bi.onclick = function () { go('checkin', { site: j.site, jobId: j.id }); };
+  var bi = document.getElementById('jb-in'); if (bi) bi.onclick = function () { checkInNow(j.site, j.id, bi); };
   var bo = document.getElementById('jb-out'); if (bo) bo.onclick = function () { doCheckout(openSession(session.name), bo); };
   var bb = document.getElementById('jb-before'); if (bb) bb.onclick = function () { go('cam', { kind: 'before', job: j.site, jobId: j.id }); };
   var ba = document.getElementById('jb-after'); if (ba) ba.onclick = function () { go('cam', { kind: 'after', job: j.site, jobId: j.id }); };
@@ -3317,6 +3375,347 @@ function fixWorkerNav() {
 }
 var _renderBase6 = render;
 render = function () { _renderBase6.apply(this, arguments); try { fixWorkerNav(); } catch (e) { console.error(e); } };
+
+/* one-tap check in from a job (no second screen, address not editable) */
+function checkInNow(site, jobId, btn) {
+  var j = DB.jobs.find(function (x) { return x.id === jobId; });
+  if (j && j.date > todayStr()) return;
+  var label = btn.textContent; btn.disabled = true; btn.textContent = t('savingLoc');
+  var holder = btn.parentNode, er = holder.querySelector('.ci-err');
+  if (!er) { er = document.createElement('div'); er.className = 'err ci-err'; holder.appendChild(er); }
+  er.style.display = 'none';
+  var np = askNotif();
+  getLoc().then(function (loc) {
+    var g = geoCheck(site, loc);
+    if (!g.ok) { btn.disabled = false; btn.textContent = label; er.textContent = g.reason === 'noloc' ? t('noGeo') : t('tooFar') + ': ' + g.dist + ' m (' + t('max') + ' ' + g.radius + ' m)'; er.style.display = 'block'; return; }
+    if (g.nocoords) toast(t('geoNoCoords'));
+    DB.sessions.push({ id: uid(), worker: session.name, site: site, jobId: jobId || null, inTs: Date.now(), inLoc: loc, outTs: null, outLoc: null, flagged: !!g.flagged, noLoc: !loc });
+    save(); np.then(function () { notifyJob('before', site); }); toast(t('checkedInToast') + locText(loc));
+    if (jobId) go('job', { jobId: jobId }); else go('home');
+  });
+}
+
+/* ===== Phase 4 items 42, 43: worker address pick + admin job sheet (wheels) ===== */
+Object.assign(TR.en, { otherAddr: 'Other address', pickTitle: 'Pick an address', wsPick: 'Pick', myJobsToday: 'My jobs today', jobSaveBtn: 'Save job', wheelsBtn: 'Pick with wheels', dayLbl: 'Day', jobsTodayN: 'job(s) today' });
+Object.assign(TR.nl, { otherAddr: 'Ander adres', pickTitle: 'Kies een adres', wsPick: 'Kies', myJobsToday: 'Mijn jobs vandaag', jobSaveBtn: 'Job opslaan', wheelsBtn: 'Kies met wielen', dayLbl: 'Dag', jobsTodayN: 'job(s) vandaag' });
+Object.assign(TR.fr, { otherAddr: 'Autre adresse', pickTitle: 'Choisir une adresse', wsPick: 'Choisir', myJobsToday: "Mes jobs aujourd'hui", jobSaveBtn: 'Enregistrer', wheelsBtn: 'Choisir avec les roues', dayLbl: 'Jour', jobsTodayN: "job(s) aujourd'hui" });
+function addrItems() { return DB.sites.map(function (s) { return { v: s, label: s }; }); }
+/* worker: chips for today's jobs + "Other address (N)" wheel; keeps the original picker input as the value holder */
+function workerAddrPick(rootId, current, onPick) {
+  var root = document.getElementById(rootId); if (!root || root.getAttribute('data-ap')) return; root.setAttribute('data-ap', '1');
+  var td = todayStr(), mine = [];
+  DB.jobs.forEach(function (j) { if (j.worker === session.name && j.date === td && !j.done && mine.indexOf(j.site) < 0) mine.push(j.site); });
+  var box = document.createElement('div'); box.className = 'addrpick';
+  var inMine = mine.indexOf(current) >= 0;
+  box.innerHTML = (mine.length ? '<div class="wh-lbl">' + t('myJobsToday') + '</div>' + mine.map(function (s, i) { return '<button type="button" class="chip ap-c' + (s === current ? ' on' : '') + '" data-i="' + i + '">' + esc(s) + '</button>'; }).join('') : '') +
+    '<button type="button" class="chip other ap-o">' + t('otherAddr') + ' (' + DB.sites.length + ')' + (current && !inMine ? ' &middot; ' + esc(current) : '') + '</button>';
+  root.style.display = 'none'; root.parentNode.insertBefore(box, root);
+  box.querySelectorAll('.ap-c').forEach(function (b) { b.onclick = function () { onPick(mine[+b.getAttribute('data-i')]); }; });
+  box.querySelector('.ap-o').onclick = function () {
+    Wheel.sheet({ title: t('pickTitle') + ' (' + DB.sites.length + ')', wheels: [{ key: 'a', items: addrItems(), value: current || (DB.sites[0]) }], okLabel: function (st) { return t('wsPick') + ' ' + (st['_l_a'] || st.a || ''); }, onOk: function (st) { if (st.a) onPick(st.a); } });
+  };
+}
+function dayItems(n) {
+  var out = [], td = todayStr();
+  for (var i = 0; i < n; i++) { var d = addDays(td, i); out.push({ v: d, label: fmtDay(d) }); }
+  return out;
+}
+function enhanceWheels() {
+  if (!session || typeof S === 'undefined') return;
+  if (session.role === 'worker' && S.screen === 'photos') {
+    var kind = S.params.kind || 'before';
+    var cur = ((document.querySelector('#pk-phjob .pk-in') || {}).value || '').trim();
+    workerAddrPick('pk-phjob', cur, function (v) { go('photos', { kind: kind, job: v }); });
+  }
+  if (session.role === 'worker' && S.screen === 'checkin') {
+    var cur2 = ((document.querySelector('#pk-ci .pk-in') || {}).value || '').trim();
+    workerAddrPick('pk-ci', cur2, function (v) { go('checkin', { site: v, jobId: S.params.jobId && v === S.params.site ? S.params.jobId : undefined }); });
+  }
+  if (session.role === 'admin' && document.getElementById('aj-go') && !document.getElementById('aj-wheels')) {
+    var go1 = document.getElementById('aj-go'), card = go1.closest('.card'); if (!card) return;
+    var btn = document.createElement('button'); btn.className = 'btn btn-primary'; btn.id = 'aj-wheels'; btn.textContent = '\u2630 ' + t('wheelsBtn');
+    var first = card.querySelector('label.f'); card.insertBefore(btn, first);
+    btn.onclick = function () {
+      var td = todayStr(), cnt = {};
+      DB.jobs.forEach(function (j) { if (j.date === td) cnt[j.worker] = (cnt[j.worker] || 0) + 1; });
+      var ws = Object.keys(DB.workers).sort(function (a, b) { return (cnt[b] || 0) - (cnt[a] || 0) || a.localeCompare(b); });
+      var wi = ws.map(function (w) { return { v: w, label: w.replace(/ \(demo\)$/, ''), sub: cnt[w] ? cnt[w] + '' : '' }; });
+      var sh = Wheel.sheet({
+        title: t('assignJob'),
+        wheels: [
+          { key: 'w', label: t('workerLbl'), items: wi, noSort: true, rail: false, search: false, half: true, value: ws[0] },
+          { key: 'd', label: t('dayLbl'), items: dayItems(28), noSort: true, rail: false, search: false, half: true, value: td },
+          { key: 'a', label: t('addressLbl') + ' (' + DB.sites.length + ')', items: addrItems(), value: DB.sites[0] }
+        ],
+        okLabel: function (st) { return t('jobSaveBtn') + ' \u00b7 ' + (st['_l_w'] || '').replace(/ \(demo\)$/, '') + ' \u00b7 ' + (st['_l_d'] || '') + ' \u00b7 ' + (st['_l_a'] || ''); },
+        onOk: function (st) {
+          var wi2 = document.querySelector('#pk-ajw .pk-in'), si = document.querySelector('#pk-ajs .pk-in'), di = document.getElementById('aj-date');
+          if (wi2) wi2.value = st.w; if (si) si.value = st.a; if (di) di.value = st.d; go1.click();
+        }
+      });
+    };
+  }
+}
+var _renderBase7 = render;
+render = function () { _renderBase7.apply(this, arguments); try { enhanceWheels(); } catch (e) { console.error(e); } };
+
+/* ===== Phase 4 item 36: admin status board (Now tab) ===== */
+Object.assign(TR.en, { bdMissed: 'Missed', bdProg: 'In progress', bdDone: 'Done', bdTodo: 'To do', bdAll: 'All', bdMissedAfter: 'Missed if not started by', bdReassign: 'Reassign', bdCall: 'Call', bdAuto: 'Auto-refresh 60 s', bdNoJobs: 'No jobs today.', bdTitle: 'Today', bdOpen: 'Open' });
+Object.assign(TR.nl, { bdMissed: 'Gemist', bdProg: 'Bezig', bdDone: 'Klaar', bdTodo: 'Te doen', bdAll: 'Alles', bdMissedAfter: 'Gemist als niet gestart om', bdReassign: 'Herplannen', bdCall: 'Bel', bdAuto: 'Ververst elke 60 s', bdNoJobs: 'Geen jobs vandaag.', bdTitle: 'Vandaag', bdOpen: 'Open' });
+Object.assign(TR.fr, { bdMissed: 'Manqu\u00e9', bdProg: 'En cours', bdDone: 'Termin\u00e9', bdTodo: '\u00c0 faire', bdAll: 'Tout', bdMissedAfter: 'Manqu\u00e9 si pas commenc\u00e9 \u00e0', bdReassign: 'R\u00e9assigner', bdCall: 'Appeler', bdAuto: 'Actualisation 60 s', bdNoJobs: "Pas de jobs aujourd'hui.", bdTitle: "Aujourd'hui", bdOpen: 'Ouvrir' });
+function missedHour() { var s = (DB.settings || {}).missedAt; return /^\d\d:\d\d$/.test(s || '') ? s : '17:00'; }
+function boardStatus(j) {
+  var s = jobStatus(j); if (s !== 'todo') return s;
+  if (j.date < todayStr()) return 'missed';
+  if (j.date === todayStr()) { var d = new Date(), hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); if (hm >= missedHour()) return 'missed'; }
+  return 'todo';
+}
+function boardJobs() {
+  var td = todayStr(), from = addDays(td, -3);
+  return DB.jobs.filter(function (j) { return j.date === td || (j.date >= from && j.date < td && !j.done); });
+}
+function boardHTML(filter) {
+  var jobs = boardJobs(), cnt = { missed: 0, progress: 0, done: 0, todo: 0 };
+  jobs.forEach(function (j) { cnt[boardStatus(j)]++; });
+  var order = { missed: 0, progress: 1, todo: 2, done: 3 };
+  var kp = [['missed', t('bdMissed'), 'st-missed', '\u2716'], ['progress', t('bdProg'), 'st-prog', '\u25B6'], ['done', t('bdDone'), 'st-done', '\u2714'], ['todo', t('bdTodo'), 'st-todo', '\u25CF']];
+  var h = '<div class="card bd"><div class="bd-h"><b>' + t('bdTitle') + '</b><span class="muted small">' + t('bdAuto') + '</span></div>' +
+    '<div class="kpis">' + kp.map(function (k) { return '<button class="kpi ' + k[2] + (filter === k[0] ? ' sel' : '') + '" data-f="' + k[0] + '"><b>' + cnt[k[0]] + '</b><span>' + k[3] + ' ' + k[1] + '</span></button>'; }).join('') + '</div>' +
+    '<div class="bd-set muted small">' + t('bdMissedAfter') + ' <input type="time" id="bd-missed" value="' + missedHour() + '"></div>' +
+    '<div class="bd-chips"><button class="chip' + (!filter ? ' on' : '') + '" data-f="">' + t('bdAll') + '</button></div>';
+  var shown = jobs.filter(function (j) { return !filter || boardStatus(j) === filter; });
+  if (!shown.length) h += '<p class="muted">' + t('bdNoJobs') + '</p>';
+  var byW = {}; shown.forEach(function (j) { (byW[j.worker] = byW[j.worker] || []).push(j); });
+  Object.keys(byW).sort(function (a, b) {
+    var wa = Math.min.apply(null, byW[a].map(function (j) { return order[boardStatus(j)]; })), wb = Math.min.apply(null, byW[b].map(function (j) { return order[boardStatus(j)]; }));
+    return wa - wb || a.localeCompare(b);
+  }).forEach(function (w) {
+    h += '<div class="bd-w">' + esc(w) + ' <span class="muted small">(' + byW[w].length + ')</span></div>';
+    byW[w].sort(function (a, b) { return order[boardStatus(a)] - order[boardStatus(b)]; }).forEach(function (j) {
+      var st = boardStatus(j), tag = { missed: ['st-missed', t('bdMissed')], progress: ['st-prog', t('progTag')], done: ['st-done', t('doneTag')], todo: ['st-todo', t('pendingTag')] }[st];
+      var ph = (DB.workers[w] || {}).phone;
+      h += '<div class="bd-r ' + st + '"><div class="bd-main"><span class="tag ' + tag[0] + '">' + esc(tag[1]).toUpperCase() + '</span> <button class="linklike bd-open" data-id="' + j.id + '">' + esc(j.site) + '</button>' + (j.date !== todayStr() ? ' <span class="muted small">' + esc(fmtDay(j.date)) + '</span>' : '') + '</div>' +
+        (st === 'missed' ? '<div class="bd-act">' + (ph ? '<a class="chip" href="tel:' + esc(ph) + '">\u260E ' + t('bdCall') + '</a>' : '') + '<button class="chip bd-re" data-id="' + j.id + '">' + t('bdReassign') + '</button></div>' : '') + '</div>';
+    });
+  });
+  return h + '</div>';
+}
+var _bdFilter = '';
+function enhanceBoard() {
+  if (!session || session.role !== 'admin' || S.screen !== 'admin' || (S.params.tab || 'now') !== 'now') return;
+  var anchor = document.getElementById('adm-req') || document.querySelector('.admmain .card, #app .card'); if (!anchor || document.getElementById('bd-wrap')) return;
+  var wrap = document.createElement('div'); wrap.id = 'bd-wrap'; anchor.parentNode.insertBefore(wrap, anchor);
+  function draw() {
+    wrap.innerHTML = boardHTML(_bdFilter);
+    wrap.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { _bdFilter = b.getAttribute('data-f') === _bdFilter ? '' : b.getAttribute('data-f'); draw(); }; });
+    wrap.querySelectorAll('.bd-open').forEach(function (b) { b.onclick = function () { go('jobedit', { jobId: b.getAttribute('data-id') }); }; });
+    wrap.querySelectorAll('.bd-re').forEach(function (b) {
+      b.onclick = function () {
+        var j = DB.jobs.find(function (x) { return x.id === b.getAttribute('data-id'); }); if (!j) return;
+        var cnt = {}; DB.jobs.forEach(function (x) { if (x.date === todayStr()) cnt[x.worker] = (cnt[x.worker] || 0) + 1; });
+        var ws = Object.keys(DB.workers).filter(function (w) { return w !== j.worker; }).sort(function (a, c) { return (cnt[c] || 0) - (cnt[a] || 0) || a.localeCompare(c); });
+        Wheel.sheet({ title: t('bdReassign') + ' - ' + j.site, wheels: [{ key: 'w', items: ws.map(function (w) { return { v: w, label: w.replace(/ \(demo\)$/, ''), sub: cnt[w] ? cnt[w] + '' : '' }; }), noSort: true, rail: false, value: ws[0] }],
+          okLabel: function (st) { return t('bdReassign') + ' \u2192 ' + (st['_l_w'] || ''); },
+          onOk: function (st) { if (st.w) { j.worker = st.w; save(); render(); } } });
+      };
+    });
+    var mi = document.getElementById('bd-missed'); if (mi) mi.onchange = function () { DB.settings = DB.settings || {}; if (/^\d\d:\d\d$/.test(mi.value)) { DB.settings.missedAt = mi.value; save(); draw(); } };
+  }
+  draw();
+}
+setInterval(function () {
+  try {
+    if (!session || session.role !== 'admin' || S.screen !== 'admin' || (S.params.tab || 'now') !== 'now') return;
+    if (document.getElementById('sheet') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
+    render();
+  } catch (e) {}
+}, 60000);
+var _renderBase8 = render;
+render = function () { _renderBase8.apply(this, arguments); try { enhanceBoard(); } catch (e) { console.error(e); } };
+
+/* ===== Phase 4 item 37: admin Photos feed ===== */
+Object.assign(TR.en, { fdSearch: 'Search address or worker', fdAllW: 'All workers', fdFrom: 'From', fdTo: 'To', fdAll: 'All', fdBefore: 'Before', fdAfter: 'After', fdNoBefore: 'No before photo', fdNoAfter: 'No after photo', fdMore: 'Load more', fdToday: 'Today', fdYest: 'Yesterday', fdEmpty: 'No photos for this filter.', fdWarnB: 'no before photo', fdWarnA: 'no after photo', fdClose: 'Close', fdShowing: 'addresses' });
+Object.assign(TR.nl, { fdSearch: 'Zoek adres of werknemer', fdAllW: 'Alle werknemers', fdFrom: 'Van', fdTo: 'Tot', fdAll: 'Alles', fdBefore: 'Voor', fdAfter: 'Na', fdNoBefore: 'Zonder voor-foto', fdNoAfter: 'Zonder na-foto', fdMore: 'Laad meer', fdToday: 'Vandaag', fdYest: 'Gisteren', fdEmpty: "Geen foto's voor deze filter.", fdWarnB: 'geen voor-foto', fdWarnA: 'geen na-foto', fdClose: 'Sluiten', fdShowing: 'adressen' });
+Object.assign(TR.fr, { fdSearch: 'Chercher adresse ou employ\u00e9', fdAllW: 'Tous les employ\u00e9s', fdFrom: 'Du', fdTo: 'Au', fdAll: 'Tout', fdBefore: 'Avant', fdAfter: 'Apr\u00e8s', fdNoBefore: 'Sans photo avant', fdNoAfter: 'Sans photo apr\u00e8s', fdMore: 'Charger plus', fdToday: "Aujourd'hui", fdYest: 'Hier', fdEmpty: 'Aucune photo pour ce filtre.', fdWarnB: 'pas de photo avant', fdWarnA: 'pas de photo apr\u00e8s', fdClose: 'Fermer', fdShowing: 'adresses' });
+var FD = { q: '', w: '', from: '', to: '', chip: '', page: 1 };
+function fdDefaults() { if (!FD.from) FD.from = addDays(todayStr(), -6); if (!FD.to) FD.to = todayStr(); }
+function dayKey(ts) { return dstr(new Date(ts)); }
+function dayLabel(k) { var td = todayStr(); return k === td ? t('fdToday') : k === addDays(td, -1) ? t('fdYest') : fmtDay(k); }
+function fdData() {
+  fdDefaults();
+  var lo = new Date(FD.from + 'T00:00:00').getTime(), hi = new Date(FD.to + 'T23:59:59').getTime(), q = FD.q.toLowerCase();
+  var inR = function (ts) { return ts >= lo && ts <= hi; };
+  var blocks = {};
+  function blk(site) { return blocks[site] || (blocks[site] = { site: site, ph: [], warnB: false, warnA: false }); }
+  DB.photos.forEach(function (p) {
+    if (!inR(p.ts)) return; if (FD.w && p.worker !== FD.w) return;
+    if (FD.chip === 'before' && p.kind !== 'before') return; if (FD.chip === 'after' && p.kind !== 'after') return;
+    blk(p.job).ph.push(p);
+  });
+  /* warnings from check-ins */
+  var warn = {};
+  DB.sessions.forEach(function (s) {
+    if (!inR(s.inTs) || (FD.w && s.worker !== FD.w)) return;
+    var end = s.outTs || (s.inTs + 86400000);
+    var mine = DB.photos.filter(function (p) { return p.worker === s.worker && p.job === s.site && p.ts >= s.inTs - 60000 && p.ts <= end + 3600000; });
+    var nb = !mine.some(function (p) { return p.kind === 'before'; });
+    var na = !!(s.outTs || (s.jobId && (DB.jobs.find(function (j) { return j.id === s.jobId; }) || {}).done)) && !mine.some(function (p) { return p.kind === 'after'; });
+    if (nb || na) { var w = warn[s.site] = warn[s.site] || { b: false, a: false, ts: s.inTs }; if (nb) w.b = true; if (na) w.a = true; }
+  });
+  if (FD.chip === 'nobefore' || FD.chip === 'noafter') {
+    blocks = {};
+    Object.keys(warn).forEach(function (s) { if ((FD.chip === 'nobefore' && warn[s].b) || (FD.chip === 'noafter' && warn[s].a)) { var b = blk(s); b.ph = DB.photos.filter(function (p) { return p.job === s && inR(p.ts) && (!FD.w || p.worker === FD.w); }); b.ts0 = warn[s].ts; } });
+  }
+  var list = Object.keys(blocks).map(function (s) { var b = blocks[s]; b.ph.sort(function (a, c) { return c.ts - a.ts; }); b.warnB = !!(warn[s] && warn[s].b); b.warnA = !!(warn[s] && warn[s].a); b.last = b.ph.length ? b.ph[0].ts : (b.ts0 || 0); return b; });
+  if (q) list = list.filter(function (b) { return b.site.toLowerCase().indexOf(q) >= 0 || b.ph.some(function (p) { return p.worker.toLowerCase().indexOf(q) >= 0; }); });
+  list.sort(function (a, c) { return c.last - a.last; });
+  return list;
+}
+function fdHTML() {
+  var list = fdData(), shown = list.slice(0, FD.page * 20), workers = Object.keys(DB.workers);
+  var chips = [['', t('fdAll')], ['before', t('fdBefore')], ['after', t('fdAfter')], ['nobefore', '\u26A0 ' + t('fdNoBefore')], ['noafter', '\u26A0 ' + t('fdNoAfter')]];
+  var h = '<div class="card fd"><div class="fd-filters"><input type="text" id="fd-q" placeholder="' + esc(t('fdSearch')) + '" value="' + esc(FD.q) + '">' +
+    '<select id="fd-w"><option value="">' + t('fdAllW') + '</option>' + workers.map(function (w) { return '<option' + (FD.w === w ? ' selected' : '') + ' value="' + esc(w) + '">' + esc(w) + '</option>'; }).join('') + '</select>' +
+    '<div class="fd-dates"><label>' + t('fdFrom') + '<input type="date" id="fd-from" value="' + FD.from + '"></label><label>' + t('fdTo') + '<input type="date" id="fd-to" value="' + FD.to + '"></label></div>' +
+    '<div class="fd-chips">' + chips.map(function (c) { return '<button class="chip fdc' + (FD.chip === c[0] ? ' on' : '') + '" data-c="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="muted small">' + list.length + ' ' + t('fdShowing') + '</div></div>';
+  if (!shown.length) h += '<p class="muted">' + t('fdEmpty') + '</p>';
+  var lastDay = '';
+  shown.forEach(function (b, bi) {
+    var dk = dayKey(b.last); if (dk !== lastDay) { lastDay = dk; h += '<div class="fd-day">' + esc(dayLabel(dk)) + '</div>'; }
+    var nb = b.ph.filter(function (p) { return p.kind === 'before'; }).length, na = b.ph.length - nb, lp = b.ph[0];
+    var gi = list.indexOf(b);
+    h += '<div class="fd-b"><div class="fd-a">' + esc(b.site) + '</div>' + (lp ? '<div class="muted small">' + esc(lp.worker) + ' &middot; ' + esc(fmtDT(lp.ts)) + '</div>' : '') +
+      '<div class="fd-badges"><span class="tag tag-before">' + t('fdBefore') + ' ' + nb + '</span> <span class="tag tag-after">' + t('fdAfter') + ' ' + na + '</span>' +
+      (b.warnB ? ' <span class="tag st-missed">' + t('fdWarnB') + '</span>' : '') + (b.warnA ? ' <span class="tag st-late">' + t('fdWarnA') + '</span>' : '') + '</div>' +
+      '<div class="fd-th">' + b.ph.slice(0, 6).map(function (p, i) { return '<button class="fdt" data-b="' + gi + '" data-i="' + i + '">' + (p.dataUrl ? '<img src="' + p.dataUrl + '" alt="">' : '') + '<i class="k-' + p.kind + '">' + (p.kind === 'before' ? 'V' : 'N') + '</i></button>'; }).join('') +
+      (b.ph.length > 6 ? '<button class="fdt more" data-b="' + gi + '" data-i="6">+' + (b.ph.length - 6) + '</button>' : '') + '</div></div>';
+  });
+  if (list.length > shown.length) h += '<button class="btn btn-outline" id="fd-more">' + t('fdMore') + ' (' + (list.length - shown.length) + ')</button>';
+  return h + '</div>';
+}
+function fdViewer(ph, i) {
+  var d = document.createElement('div'); d.className = 'fd-view'; d.id = 'fd-view';
+  function draw() { var p = ph[i]; d.innerHTML = '<button class="fv-x" aria-label="' + t('fdClose') + '">&times;</button>' + (p.dataUrl ? '<img src="' + p.dataUrl + '" alt="">' : '') + '<div class="fv-cap"><span class="tag tag-' + p.kind + '">' + t(p.kind).toUpperCase() + '</span> <b>' + esc(p.worker) + '</b> &middot; ' + esc(fmtDT(p.ts)) + ' &middot; ' + (i + 1) + '/' + ph.length + '<div>' + esc(p.job) + '</div></div><button class="fv-n fv-p">&lsaquo;</button><button class="fv-n fv-nx">&rsaquo;</button>';
+    d.querySelector('.fv-x').onclick = function () { d.remove(); }; d.querySelector('.fv-p').onclick = function () { i = (i + ph.length - 1) % ph.length; draw(); }; d.querySelector('.fv-nx').onclick = function () { i = (i + 1) % ph.length; draw(); }; }
+  var x0 = null; d.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  d.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) { i = (i + (dx < 0 ? 1 : ph.length - 1)) % ph.length; draw(); } }, { passive: true });
+  document.addEventListener('keydown', function kd(e) { if (!document.getElementById('fd-view')) { document.removeEventListener('keydown', kd); return; } if (e.key === 'Escape') d.remove(); else if (e.key === 'ArrowRight') { i = (i + 1) % ph.length; draw(); } else if (e.key === 'ArrowLeft') { i = (i + ph.length - 1) % ph.length; draw(); } });
+  draw(); document.body.appendChild(d);
+}
+function enhanceFeed() {
+  if (!session || session.role !== 'admin' || S.screen !== 'admin' || S.params.tab !== 'photos') return;
+  var app = document.getElementById('app'); if (!app || document.getElementById('fd-wrap')) return;
+  var tabs = app.querySelector('.tabs'); if (!tabs) return;
+  var bar = tabs.parentNode, n = bar.nextSibling;
+  while (n) { var nx = n.nextSibling; if (n.nodeType === 1 && !n.classList.contains('bnav')) n.remove(); n = nx; }
+  var wrap = document.createElement('div'); wrap.id = 'fd-wrap'; bar.parentNode.insertBefore(wrap, bar.nextSibling);
+  var qt = 0;
+  function draw(keepFocus) {
+    var act = document.activeElement && document.activeElement.id, pos = act === 'fd-q' ? document.activeElement.selectionStart : 0;
+    wrap.innerHTML = fdHTML();
+    var q = document.getElementById('fd-q'); if (keepFocus && q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} }
+    q.oninput = function () { FD.q = q.value; FD.page = 1; clearTimeout(qt); qt = setTimeout(function () { draw(true); }, 250); };
+    document.getElementById('fd-w').onchange = function (e) { FD.w = e.target.value; FD.page = 1; draw(); };
+    document.getElementById('fd-from').onchange = function (e) { if (e.target.value) { FD.from = e.target.value; FD.page = 1; draw(); } };
+    document.getElementById('fd-to').onchange = function (e) { if (e.target.value) { FD.to = e.target.value; FD.page = 1; draw(); } };
+    wrap.querySelectorAll('.fdc').forEach(function (b) { b.onclick = function () { FD.chip = b.getAttribute('data-c'); FD.page = 1; draw(); }; });
+    var mo = document.getElementById('fd-more'); if (mo) mo.onclick = function () { FD.page++; draw(); };
+    var lst = fdData();
+    wrap.querySelectorAll('.fdt').forEach(function (b) { b.onclick = function () { var bl = lst[+b.getAttribute('data-b')]; if (bl && bl.ph.length) fdViewer(bl.ph, +b.getAttribute('data-i') % bl.ph.length); }; });
+    if (mo && 'IntersectionObserver' in window) { var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); FD.page++; draw(); } }, { rootMargin: '200px' }); io.observe(mo); }
+  }
+  draw(false);
+}
+var _renderBase9 = render;
+render = function () { _renderBase9.apply(this, arguments); try { enhanceFeed(); } catch (e) { console.error(e); } };
+
+/* ===== Phase 4 item 38: admin Addresses table (search, filters, sort, side panel) ===== */
+Object.assign(TR.en, { tabAddr: 'Addresses', adSearch: 'Search address', adAddress: 'Address', adJobs: 'Jobs', adFreq: 'Frequency', adKey: 'Key', adGps: 'GPS', adAll: 'All', adKeyOnly: 'Key needed', adNoGps: 'No GPS', adFNone: 'No repeat', adPanelNote: 'Access note', adNotePh: 'e.g. key at the neighbour, code 1234', adKeyNeeded: 'Key needed', adSave: 'Save', adDelete: 'Delete address', adFindGps: 'Find coordinates', adImportGo: 'Import from Excel / paste', adNext: 'Next job', adCount: 'addresses', adSortBy: 'Sorted by street', adSaved: 'Saved', adDelBlocked: '{n} upcoming job(s) use this address' });
+Object.assign(TR.nl, { tabAddr: 'Adressen', adSearch: 'Zoek adres', adAddress: 'Adres', adJobs: 'Jobs', adFreq: 'Frequentie', adKey: 'Sleutel', adGps: 'GPS', adAll: 'Alles', adKeyOnly: 'Sleutel nodig', adNoGps: 'Zonder GPS', adFNone: 'Geen herhaling', adPanelNote: 'Toegangsnotitie', adNotePh: 'bv. sleutel bij de buren, code 1234', adKeyNeeded: 'Sleutel nodig', adSave: 'Opslaan', adDelete: 'Adres verwijderen', adFindGps: 'Co\u00f6rdinaten zoeken', adImportGo: 'Importeren uit Excel / plakken', adNext: 'Volgende job', adCount: 'adressen', adSortBy: 'Gesorteerd op straat', adSaved: 'Opgeslagen', adDelBlocked: '{n} komende job(s) gebruiken dit adres' });
+Object.assign(TR.fr, { tabAddr: 'Adresses', adSearch: 'Chercher une adresse', adAddress: 'Adresse', adJobs: 'Jobs', adFreq: 'Fr\u00e9quence', adKey: 'Cl\u00e9', adGps: 'GPS', adAll: 'Tout', adKeyOnly: 'Cl\u00e9 n\u00e9cessaire', adNoGps: 'Sans GPS', adFNone: 'Sans r\u00e9p\u00e9tition', adPanelNote: "Note d'acc\u00e8s", adNotePh: 'ex. cl\u00e9 chez le voisin, code 1234', adKeyNeeded: 'Cl\u00e9 n\u00e9cessaire', adSave: 'Enregistrer', adDelete: "Supprimer l'adresse", adFindGps: 'Chercher les coordonn\u00e9es', adImportGo: 'Importer depuis Excel / coller', adNext: 'Prochain job', adCount: 'adresses', adSortBy: 'Tri par rue', adSaved: 'Enregistr\u00e9', adDelBlocked: '{n} job(s) \u00e0 venir utilisent cette adresse' });
+var AD = { q: '', f: '', key: false, nogps: false, dir: 1 };
+function siteFreq(s) {
+  var f = {}; (DB.series || []).forEach(function (x) { if (x.site === s && !x.end) f[x.freq] = 1; });
+  var k = Object.keys(f); return k.length ? k[0] : '';
+}
+function freqName(f) { return { weekly: t('freqWeekly'), biweekly: t('freqBi'), monthly: t('freqMonthly') }[f] || '\u2014'; }
+function streetKey(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function natCmp(a, b) { return streetKey(a).localeCompare(streetKey(b), undefined, { numeric: true }); }
+function nextJob(s) { var td = todayStr(), n = DB.jobs.filter(function (j) { return j.site === s && !j.done && j.date >= td; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; })[0]; return n ? n.date : ''; }
+function adRows() {
+  var q = AD.q.toLowerCase();
+  return DB.sites.filter(function (s) {
+    var inf = (DB.siteInfo || {})[s] || {};
+    if (q && s.toLowerCase().indexOf(q) < 0) return false;
+    if (AD.f === 'none' ? siteFreq(s) : AD.f && siteFreq(s) !== AD.f) return false;
+    if (AD.key && !inf.key) return false;
+    if (AD.nogps && siteCoords(s)) return false;
+    return true;
+  }).sort(function (a, b) { return AD.dir * natCmp(a, b); });
+}
+function adHTML() {
+  var rows = adRows(), chips = [['', t('adAll')], ['weekly', t('freqWeekly')], ['biweekly', t('freqBi')], ['monthly', t('freqMonthly')], ['none', t('adFNone')]];
+  return '<div class="card ad"><div class="ad-top"><input type="text" id="ad-q" placeholder="' + esc(t('adSearch')) + '" value="' + esc(AD.q) + '"><button class="btn btn-outline ad-imp" id="ad-imp">' + t('adImportGo') + '</button></div>' +
+    '<div class="fd-chips">' + chips.map(function (c) { return '<button class="chip adf' + (AD.f === c[0] ? ' on' : '') + '" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') +
+    '<button class="chip adk' + (AD.key ? ' on' : '') + '" id="ad-k">&#128273; ' + t('adKeyOnly') + '</button><button class="chip adk' + (AD.nogps ? ' on' : '') + '" id="ad-g">' + t('adNoGps') + '</button></div>' +
+    '<div class="muted small">' + rows.length + ' / ' + DB.sites.length + ' ' + t('adCount') + ' &middot; ' + t('adSortBy') + '</div>' +
+    '<div class="ad-wrap"><table class="adt"><thead><tr><th id="ad-sort">' + t('adAddress') + ' ' + (AD.dir > 0 ? '\u25B2' : '\u25BC') + '</th><th>' + t('adJobs') + '</th><th>' + t('adFreq') + '</th><th>' + t('adKey') + '</th><th>' + t('adGps') + '</th></tr></thead><tbody>' +
+    rows.slice(0, 300).map(function (s) {
+      var inf = (DB.siteInfo || {})[s] || {}, n = DB.jobs.filter(function (j) { return j.site === s && !j.done && j.date >= todayStr(); }).length;
+      return '<tr class="adr" data-s="' + esc(s) + '"><td class="adn">' + esc(s) + '</td><td>' + n + '</td><td>' + esc(freqName(siteFreq(s))) + '</td><td>' + (inf.key ? '&#128273;' : '') + '</td><td>' + (siteCoords(s) ? '\u2714' : '<span class="nogps">\u2716</span>') + '</td></tr>';
+    }).join('') + '</tbody></table></div></div>';
+}
+function adPanel(s) {
+  var inf = siteInfo(s), d = openSheet(s, '<label class="f">' + t('adAddress') + '</label><input type="text" id="ap-name" value="' + esc(s) + '"><label class="f">' + t('adPanelNote') + '</label><input type="text" id="ap-note" placeholder="' + esc(t('adNotePh')) + '" value="' + esc(inf.note || '') + '">' +
+    '<button type="button" class="chip' + (inf.key ? ' on' : '') + '" id="ap-key" style="margin:10px 0">&#128273; ' + t('adKeyNeeded') + '</button>' +
+    '<div class="muted small">' + t('adNext') + ': ' + esc(nextJob(s) ? fmtDay(nextJob(s)) : '\u2014') + ' &middot; ' + t('adFreq') + ': ' + esc(freqName(siteFreq(s))) + ' &middot; GPS: ' + (siteCoords(s) ? '\u2714' : '\u2716') + '</div>' +
+    '<div class="err" id="ap-err"></div>' +
+    '<button class="btn btn-primary" id="ap-save">' + t('adSave') + '</button><button class="btn btn-outline" id="ap-gps">' + t('adFindGps') + '</button><button class="btn btn-red" id="ap-del">' + t('adDelete') + '</button>');
+  d.classList.add('side');
+  var key = !!inf.key, er = d.querySelector('#ap-err');
+  d.querySelector('#ap-key').onclick = function () { key = !key; this.classList.toggle('on', key); };
+  d.querySelector('#ap-save').onclick = function () {
+    var nn = d.querySelector('#ap-name').value.trim(), cur = s;
+    if (!nn) { er.textContent = t('enterAddress'); er.style.display = 'block'; return; }
+    if (nn !== s) { var ex = findSite(nn); if (ex && ex !== s) { er.textContent = t('dupAddress'); er.style.display = 'block'; return; } renameSite(s, nn); cur = nn; }
+    var i2 = siteInfo(cur); i2.key = key; i2.note = d.querySelector('#ap-note').value.trim(); save(); closeSheet(); toast(t('adSaved')); render();
+  };
+  d.querySelector('#ap-gps').onclick = function () { var b = this; busy(b, true); addrLocate(s).then(function (c) { busy(b, false); if (c) { setCoords(s, c); toast(t('coordsOk')); closeSheet(); render(); } else { er.textContent = t('noCoords'); er.style.display = 'block'; } }); };
+  d.querySelector('#ap-del').onclick = function () {
+    var n = jobsUsingSite(s); if (n) { er.textContent = t('adDelBlocked').replace('{n}', n); er.style.display = 'block'; return; }
+    if (this.textContent !== t('sureQ')) { var b = this; b.textContent = t('sureQ'); setTimeout(function () { b.textContent = t('adDelete'); }, 2500); return; }
+    DB.sites.splice(DB.sites.indexOf(s), 1); if (DB.siteInfo) delete DB.siteInfo[s]; save(); closeSheet(); render();
+  };
+}
+function enhanceAddrTab() {
+  if (!session || session.role !== 'admin' || S.screen !== 'admin') return;
+  var app = document.getElementById('app'), tabs = app && app.querySelector('.tabs'); if (!tabs) return;
+  var tab = S.params.tab || 'now';
+  if (!tabs.querySelector('[data-tab=addr]')) {
+    var b = document.createElement('button'); b.className = 'tab' + (tab === 'addr' ? ' on' : ''); b.setAttribute('data-tab', 'addr'); b.textContent = t('tabAddr');
+    var ref = tabs.querySelector('[data-tab=workers]'); tabs.insertBefore(b, ref ? ref.nextSibling : null);
+    b.onclick = function () { go('admin', { tab: 'addr' }); };
+  }
+  if (tab !== 'addr' || document.getElementById('ad-wrap')) return;
+  var bar = tabs.parentNode, n = bar.nextSibling;
+  while (n) { var nx = n.nextSibling; if (n.nodeType === 1) n.remove(); n = nx; }
+  var wrap = document.createElement('div'); wrap.id = 'ad-wrap'; bar.parentNode.insertBefore(wrap, bar.nextSibling);
+  var qt = 0;
+  function draw(foc) {
+    wrap.innerHTML = adHTML(); var q = document.getElementById('ad-q'); if (foc) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) {} }
+    q.oninput = function () { AD.q = q.value; clearTimeout(qt); qt = setTimeout(function () { draw(true); }, 200); };
+    wrap.querySelectorAll('.adf').forEach(function (c) { c.onclick = function () { AD.f = c.getAttribute('data-f'); draw(); }; });
+    document.getElementById('ad-k').onclick = function () { AD.key = !AD.key; draw(); };
+    document.getElementById('ad-g').onclick = function () { AD.nogps = !AD.nogps; draw(); };
+    document.getElementById('ad-sort').onclick = function () { AD.dir = -AD.dir; draw(); };
+    document.getElementById('ad-imp').onclick = function () { go('admin', { tab: 'jobs' }); setTimeout(function () { var h = document.getElementById('imp-file') || document.querySelector('[id^=imp]'); if (h && h.scrollIntoView) h.scrollIntoView(); }, 300); };
+    wrap.querySelectorAll('.adr').forEach(function (r) { r.onclick = function () { adPanel(r.getAttribute('data-s')); }; });
+  }
+  draw(false);
+}
+var _renderBase10 = render;
+render = function () { _renderBase10.apply(this, arguments); try { enhanceAddrTab(); } catch (e) { console.error(e); } };
 
 parseDeep(location.hash);
 render();
