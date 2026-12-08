@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.8.0 (demo)</title>
+<title>Spik en Span - worker app v1.9.0 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -281,6 +281,8 @@ input[type=text], input[type=password], input[type=number], input[type=time], in
 .nogps { color:var(--red); }
 @media (min-width:900px) { .sheet-bg.side { justify-content:flex-end; align-items:stretch; } .sheet-bg.side .sheet { max-width:420px; height:100%; border-radius:0; max-height:100vh; } }
 .fd-dates input { min-width:0; width:100%; font-size:16px; padding:10px 6px; } .fd-dates label { min-width:0; }
+.adt th { font-size:12px; padding:8px 3px; } .adt td { padding:10px 3px; font-size:15px; } .adt td.adn { min-width:110px; } .adt { table-layout:auto; }
+.adt th:nth-child(2), .adt td:nth-child(2), .adt th:nth-child(4), .adt td:nth-child(4), .adt th:nth-child(5), .adt td:nth-child(5) { text-align:center; width:1%; }
 
 </style>
 </head>
@@ -2329,7 +2331,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.8.0';
+var APP_VER = '1.9.0';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -3460,9 +3462,9 @@ var _renderBase7 = render;
 render = function () { _renderBase7.apply(this, arguments); try { enhanceWheels(); } catch (e) { console.error(e); } };
 
 /* ===== Phase 4 item 36: admin status board (Now tab) ===== */
-Object.assign(TR.en, { bdMissed: 'Missed', bdProg: 'In progress', bdDone: 'Done', bdTodo: 'To do', bdAll: 'All', bdMissedAfter: 'Missed if not started by', bdReassign: 'Reassign', bdCall: 'Call', bdAuto: 'Auto-refresh 60 s', bdNoJobs: 'No jobs today.', bdTitle: 'Today', bdOpen: 'Open' });
-Object.assign(TR.nl, { bdMissed: 'Gemist', bdProg: 'Bezig', bdDone: 'Klaar', bdTodo: 'Te doen', bdAll: 'Alles', bdMissedAfter: 'Gemist als niet gestart om', bdReassign: 'Herplannen', bdCall: 'Bel', bdAuto: 'Ververst elke 60 s', bdNoJobs: 'Geen jobs vandaag.', bdTitle: 'Vandaag', bdOpen: 'Open' });
-Object.assign(TR.fr, { bdMissed: 'Manqu\u00e9', bdProg: 'En cours', bdDone: 'Termin\u00e9', bdTodo: '\u00c0 faire', bdAll: 'Tout', bdMissedAfter: 'Manqu\u00e9 si pas commenc\u00e9 \u00e0', bdReassign: 'R\u00e9assigner', bdCall: 'Appeler', bdAuto: 'Actualisation 60 s', bdNoJobs: "Pas de jobs aujourd'hui.", bdTitle: "Aujourd'hui", bdOpen: 'Ouvrir' });
+Object.assign(TR.en, { bdNoneProg: 'None in progress', bdMissed: 'Missed', bdProg: 'In progress', bdDone: 'Done', bdTodo: 'To do', bdAll: 'All', bdMissedAfter: 'Missed if not started by', bdReassign: 'Reassign', bdCall: 'Call', bdAuto: 'Auto-refresh 60 s', bdNoJobs: 'No jobs today.', bdTitle: 'Today', bdOpen: 'Open' });
+Object.assign(TR.nl, { bdNoneProg: 'Niemand bezig', bdMissed: 'Gemist', bdProg: 'Bezig', bdDone: 'Klaar', bdTodo: 'Te doen', bdAll: 'Alles', bdMissedAfter: 'Gemist als niet gestart om', bdReassign: 'Herplannen', bdCall: 'Bel', bdAuto: 'Ververst elke 60 s', bdNoJobs: 'Geen jobs vandaag.', bdTitle: 'Vandaag', bdOpen: 'Open' });
+Object.assign(TR.fr, { bdNoneProg: 'Aucun en cours', bdMissed: 'Manqu\u00e9', bdProg: 'En cours', bdDone: 'Termin\u00e9', bdTodo: '\u00c0 faire', bdAll: 'Tout', bdMissedAfter: 'Manqu\u00e9 si pas commenc\u00e9 \u00e0', bdReassign: 'R\u00e9assigner', bdCall: 'Appeler', bdAuto: 'Actualisation 60 s', bdNoJobs: "Pas de jobs aujourd'hui.", bdTitle: "Aujourd'hui", bdOpen: 'Ouvrir' });
 function missedHour() { var s = (DB.settings || {}).missedAt; return /^\d\d:\d\d$/.test(s || '') ? s : '17:00'; }
 function boardStatus(j) {
   var s = jobStatus(j); if (s !== 'todo') return s;
@@ -3480,7 +3482,7 @@ function boardHTML(filter) {
   var order = { missed: 0, progress: 1, todo: 2, done: 3 };
   var kp = [['missed', t('bdMissed'), 'st-missed', '\u2716'], ['progress', t('bdProg'), 'st-prog', '\u25B6'], ['done', t('bdDone'), 'st-done', '\u2714'], ['todo', t('bdTodo'), 'st-todo', '\u25CF']];
   var h = '<div class="card bd"><div class="bd-h"><b>' + t('bdTitle') + '</b><span class="muted small">' + t('bdAuto') + '</span></div>' +
-    '<div class="kpis">' + kp.map(function (k) { return '<button class="kpi ' + k[2] + (filter === k[0] ? ' sel' : '') + '" data-f="' + k[0] + '"><b>' + cnt[k[0]] + '</b><span>' + k[3] + ' ' + k[1] + '</span></button>'; }).join('') + '</div>' +
+    '<div class="kpis">' + kp.map(function (k) { return '<button class="kpi ' + k[2] + (filter === k[0] ? ' sel' : '') + '" data-f="' + k[0] + '"><b>' + cnt[k[0]] + '</b><span>' + k[3] + ' ' + (k[0] === 'progress' && !cnt.progress ? t('bdNoneProg') : k[1]) + '</span></button>'; }).join('') + '</div>' +
     '<div class="bd-set muted small">' + t('bdMissedAfter') + ' <input type="time" id="bd-missed" value="' + missedHour() + '"></div>' +
     '<div class="bd-chips"><button class="chip' + (!filter ? ' on' : '') + '" data-f="">' + t('bdAll') + '</button></div>';
   var shown = jobs.filter(function (j) { return !filter || boardStatus(j) === filter; });
@@ -3631,9 +3633,9 @@ var _renderBase9 = render;
 render = function () { _renderBase9.apply(this, arguments); try { enhanceFeed(); } catch (e) { console.error(e); } };
 
 /* ===== Phase 4 item 38: admin Addresses table (search, filters, sort, side panel) ===== */
-Object.assign(TR.en, { tabAddr: 'Addresses', adSearch: 'Search address', adAddress: 'Address', adJobs: 'Jobs', adFreq: 'Frequency', adKey: 'Key', adGps: 'GPS', adAll: 'All', adKeyOnly: 'Key needed', adNoGps: 'No GPS', adFNone: 'No repeat', adPanelNote: 'Access note', adNotePh: 'e.g. key at the neighbour, code 1234', adKeyNeeded: 'Key needed', adSave: 'Save', adDelete: 'Delete address', adFindGps: 'Find coordinates', adImportGo: 'Import from Excel / paste', adNext: 'Next job', adCount: 'addresses', adSortBy: 'Sorted by street', adSaved: 'Saved', adDelBlocked: '{n} upcoming job(s) use this address' });
-Object.assign(TR.nl, { tabAddr: 'Adressen', adSearch: 'Zoek adres', adAddress: 'Adres', adJobs: 'Jobs', adFreq: 'Frequentie', adKey: 'Sleutel', adGps: 'GPS', adAll: 'Alles', adKeyOnly: 'Sleutel nodig', adNoGps: 'Zonder GPS', adFNone: 'Geen herhaling', adPanelNote: 'Toegangsnotitie', adNotePh: 'bv. sleutel bij de buren, code 1234', adKeyNeeded: 'Sleutel nodig', adSave: 'Opslaan', adDelete: 'Adres verwijderen', adFindGps: 'Co\u00f6rdinaten zoeken', adImportGo: 'Importeren uit Excel / plakken', adNext: 'Volgende job', adCount: 'adressen', adSortBy: 'Gesorteerd op straat', adSaved: 'Opgeslagen', adDelBlocked: '{n} komende job(s) gebruiken dit adres' });
-Object.assign(TR.fr, { tabAddr: 'Adresses', adSearch: 'Chercher une adresse', adAddress: 'Adresse', adJobs: 'Jobs', adFreq: 'Fr\u00e9quence', adKey: 'Cl\u00e9', adGps: 'GPS', adAll: 'Tout', adKeyOnly: 'Cl\u00e9 n\u00e9cessaire', adNoGps: 'Sans GPS', adFNone: 'Sans r\u00e9p\u00e9tition', adPanelNote: "Note d'acc\u00e8s", adNotePh: 'ex. cl\u00e9 chez le voisin, code 1234', adKeyNeeded: 'Cl\u00e9 n\u00e9cessaire', adSave: 'Enregistrer', adDelete: "Supprimer l'adresse", adFindGps: 'Chercher les coordonn\u00e9es', adImportGo: 'Importer depuis Excel / coller', adNext: 'Prochain job', adCount: 'adresses', adSortBy: 'Tri par rue', adSaved: 'Enregistr\u00e9', adDelBlocked: '{n} job(s) \u00e0 venir utilisent cette adresse' });
+Object.assign(TR.en, { tabAddr: 'Addresses', adSearch: 'Search address', adAddress: 'Address', adJobs: 'Jobs', adFreq: 'Frequency', adKey: 'Key', adGps: 'GPS', adAll: 'All', adKeyOnly: 'Key needed', adNoGps: 'No GPS', adFNone: 'No repeat', adPanelNote: 'Access note', adNotePh: 'e.g. key at the neighbour, code 1234', adKeyNeeded: 'Key needed', adSave: 'Save', adDelete: 'Delete address', adFindGps: 'Find coordinates', adImportGo: 'Import from Excel / paste', adNext: 'Next job', adCount: 'addresses', adSortBy: 'Sorted by street', adSaved: 'Saved', adNoMatch: 'No addresses match', adDelBlocked: '{n} upcoming job(s) use this address' });
+Object.assign(TR.nl, { tabAddr: 'Adressen', adSearch: 'Zoek adres', adAddress: 'Adres', adJobs: 'Jobs', adFreq: 'Frequentie', adKey: 'Sleutel', adGps: 'GPS', adAll: 'Alles', adKeyOnly: 'Sleutel nodig', adNoGps: 'Zonder GPS', adFNone: 'Geen herhaling', adPanelNote: 'Toegangsnotitie', adNotePh: 'bv. sleutel bij de buren, code 1234', adKeyNeeded: 'Sleutel nodig', adSave: 'Opslaan', adDelete: 'Adres verwijderen', adFindGps: 'Co\u00f6rdinaten zoeken', adImportGo: 'Importeren uit Excel / plakken', adNext: 'Volgende job', adCount: 'adressen', adSortBy: 'Gesorteerd op straat', adSaved: 'Opgeslagen', adNoMatch: 'Geen adressen gevonden', adDelBlocked: '{n} komende job(s) gebruiken dit adres' });
+Object.assign(TR.fr, { tabAddr: 'Adresses', adSearch: 'Chercher une adresse', adAddress: 'Adresse', adJobs: 'Jobs', adFreq: 'Fr\u00e9quence', adKey: 'Cl\u00e9', adGps: 'GPS', adAll: 'Tout', adKeyOnly: 'Cl\u00e9 n\u00e9cessaire', adNoGps: 'Sans GPS', adFNone: 'Sans r\u00e9p\u00e9tition', adPanelNote: "Note d'acc\u00e8s", adNotePh: 'ex. cl\u00e9 chez le voisin, code 1234', adKeyNeeded: 'Cl\u00e9 n\u00e9cessaire', adSave: 'Enregistrer', adDelete: "Supprimer l'adresse", adFindGps: 'Chercher les coordonn\u00e9es', adImportGo: 'Importer depuis Excel / coller', adNext: 'Prochain job', adCount: 'adresses', adSortBy: 'Tri par rue', adSaved: 'Enregistr\u00e9', adNoMatch: 'Aucune adresse trouv\u00e9e', adDelBlocked: '{n} job(s) \u00e0 venir utilisent cette adresse' });
 var AD = { q: '', f: '', key: false, nogps: false, dir: 1 };
 function siteFreq(s) {
   var f = {}; (DB.series || []).forEach(function (x) { if (x.site === s && !x.end) f[x.freq] = 1; });
@@ -3664,7 +3666,7 @@ function adHTML() {
     rows.slice(0, 300).map(function (s) {
       var inf = (DB.siteInfo || {})[s] || {}, n = DB.jobs.filter(function (j) { return j.site === s && !j.done && j.date >= todayStr(); }).length;
       return '<tr class="adr" data-s="' + esc(s) + '"><td class="adn">' + esc(s) + '</td><td>' + n + '</td><td>' + esc(freqName(siteFreq(s))) + '</td><td>' + (inf.key ? '&#128273;' : '') + '</td><td>' + (siteCoords(s) ? '\u2714' : '<span class="nogps">\u2716</span>') + '</td></tr>';
-    }).join('') + '</tbody></table></div></div>';
+    }).join('') + '</tbody></table>' + (rows.length ? '' : '<p class="muted">' + t('adNoMatch') + '</p>') + '</div></div>';
 }
 function adPanel(s) {
   var inf = siteInfo(s), d = openSheet(s, '<label class="f">' + t('adAddress') + '</label><input type="text" id="ap-name" value="' + esc(s) + '"><label class="f">' + t('adPanelNote') + '</label><input type="text" id="ap-note" placeholder="' + esc(t('adNotePh')) + '" value="' + esc(inf.note || '') + '">' +
@@ -3705,7 +3707,7 @@ function enhanceAddrTab() {
   function draw(foc) {
     wrap.innerHTML = adHTML(); var q = document.getElementById('ad-q'); if (foc) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) {} }
     q.oninput = function () { AD.q = q.value; clearTimeout(qt); qt = setTimeout(function () { draw(true); }, 200); };
-    wrap.querySelectorAll('.adf').forEach(function (c) { c.onclick = function () { AD.f = c.getAttribute('data-f'); draw(); }; });
+    wrap.querySelectorAll('.adf').forEach(function (c) { c.onclick = function () { AD.f = c.getAttribute('data-f'); if (!AD.f) { AD.key = false; AD.nogps = false; AD.q = ''; } draw(); }; });
     document.getElementById('ad-k').onclick = function () { AD.key = !AD.key; draw(); };
     document.getElementById('ad-g').onclick = function () { AD.nogps = !AD.nogps; draw(); };
     document.getElementById('ad-sort').onclick = function () { AD.dir = -AD.dir; draw(); };
@@ -3716,6 +3718,86 @@ function enhanceAddrTab() {
 }
 var _renderBase10 = render;
 render = function () { _renderBase10.apply(this, arguments); try { enhanceAddrTab(); } catch (e) { console.error(e); } };
+
+/* ===== Phase 5 items 17 (start time + missed flag) and 19 (photos required at check-out) ===== */
+Object.assign(TR.en, { startTime: 'Start time (optional)', reqPhotosLbl: 'Photos required (before and after) before check-out', reqDefault: 'Default', reqYes: 'Required', reqNo: 'Not required', needBefore: 'Take the BEFORE photos first.', needAfter: 'Take the AFTER photos first.', needBoth: 'Take the BEFORE and AFTER photos first.', rulesSec: 'Job rules', reqPhotosDef: 'Photos required by default (before and after)', missedMin: 'Missed after (minutes after start time)', rulesSaved: 'Saved' });
+Object.assign(TR.nl, { startTime: 'Starttijd (optioneel)', reqPhotosLbl: "Foto's verplicht (voor en na) v\u00f3\u00f3r uitchecken", reqDefault: 'Standaard', reqYes: 'Verplicht', reqNo: 'Niet verplicht', needBefore: "Maak eerst de VOOR-foto's.", needAfter: "Maak eerst de NA-foto's.", needBoth: "Maak eerst de VOOR- en NA-foto's.", rulesSec: 'Jobregels', reqPhotosDef: "Foto's standaard verplicht (voor en na)", missedMin: 'Gemist na (minuten na starttijd)', rulesSaved: 'Opgeslagen' });
+Object.assign(TR.fr, { startTime: 'Heure de d\u00e9but (facultatif)', reqPhotosLbl: 'Photos obligatoires (avant et apr\u00e8s) avant de sortir', reqDefault: 'Par d\u00e9faut', reqYes: 'Obligatoire', reqNo: 'Non obligatoire', needBefore: "Prenez d'abord les photos AVANT.", needAfter: "Prenez d'abord les photos APR\u00c8S.", needBoth: "Prenez d'abord les photos AVANT et APR\u00c8S.", rulesSec: 'R\u00e8gles des jobs', reqPhotosDef: 'Photos obligatoires par d\u00e9faut (avant et apr\u00e8s)', missedMin: 'Manqu\u00e9 apr\u00e8s (minutes apr\u00e8s le d\u00e9but)', rulesSaved: 'Enregistr\u00e9' });
+function missedMinutes() { var m = (DB.settings || {}).missedMin; return m >= 0 && m <= 600 ? m : 30; }
+function photoReq(j) { if (!j) return false; if (j.reqPhotos === true || j.reqPhotos === false) return j.reqPhotos; return !!(DB.settings || {}).reqPhotosDefault; }
+function photosMissing(os) {
+  var b = 0, a = 0; DB.photos.forEach(function (p) { if (p.worker === os.worker && p.job === os.site && p.ts >= os.inTs - 60000) { if (p.kind === 'before') b++; else if (p.kind === 'after') a++; } });
+  return { b: !b, a: !a };
+}
+var _doCheckout0 = doCheckout;
+doCheckout = function (os, btn) {
+  if (os && os.jobId && session && session.role === 'worker') {
+    var j = DB.jobs.find(function (x) { return x.id === os.jobId; });
+    if (photoReq(j)) { var m = photosMissing(os); if (m.b || m.a) { toast(t(m.b && m.a ? 'needBoth' : m.b ? 'needBefore' : 'needAfter')); return; } }
+  }
+  return _doCheckout0(os, btn);
+};
+function boardStatus(j) {
+  var s = jobStatus(j); if (s !== 'todo') return s;
+  if (j.date < todayStr()) return 'missed';
+  if (j.date === todayStr()) {
+    var d = new Date(), nowM = d.getHours() * 60 + d.getMinutes();
+    if (/^\d\d:\d\d$/.test(j.time || '')) { var p = j.time.split(':'); return nowM >= (+p[0]) * 60 + (+p[1]) + missedMinutes() ? 'missed' : 'todo'; }
+    var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); if (hm >= missedHour()) return 'missed';
+  }
+  return 'todo';
+}
+var _statusTag0 = statusTag;
+statusTag = function (j) { var h = _statusTag0(j); return j.time && /^\d\d:\d\d$/.test(j.time) ? h + ' <span class="muted small">&#128337; ' + j.time + '</span>' : h; };
+var _materialize0 = materialize;
+materialize = function () {
+  _materialize0.apply(this, arguments);
+  (DB.jobs || []).forEach(function (j) { if (j.seriesId) { var se = seriesOf(j); if (se) { if (se.reqPhotos === true || se.reqPhotos === false) j.reqPhotos = se.reqPhotos; if (se.time) j.time = se.time; } } });
+};
+function rulesFieldsHTML(idp, time, req) {
+  return '<label class="f">' + t('startTime') + '</label><input type="time" id="' + idp + '-time" value="' + esc(time || '') + '">' +
+    '<label class="f">' + t('reqPhotosLbl') + '</label><select id="' + idp + '-req"><option value="">' + t('reqDefault') + (photoReq({}) ? ' (' + t('reqYes') + ')' : ' (' + t('reqNo') + ')') + '</option><option value="1"' + (req === true ? ' selected' : '') + '>' + t('reqYes') + '</option><option value="0"' + (req === false ? ' selected' : '') + '>' + t('reqNo') + '</option></select>';
+}
+function readRules(idp) { var tm = (document.getElementById(idp + '-time') || {}).value || '', rq = (document.getElementById(idp + '-req') || {}).value; return { time: tm, req: rq === '1' ? true : rq === '0' ? false : undefined }; }
+function enhanceRules() {
+  if (!session || typeof S === 'undefined') return;
+  if (session.role === 'worker' && S.screen === 'job') {
+    var j = DB.jobs.find(function (x) { return x.id === S.params.jobId; });
+    if (j && photoReq(j)) { var sk = document.querySelector('.center #jb-out'); if (sk) sk.parentNode.remove(); }
+  }
+  if (session.role !== 'admin') return;
+  var aj = document.getElementById('aj-go');
+  if (aj && !document.getElementById('ajr-time')) {
+    aj.insertAdjacentHTML('beforebegin', rulesFieldsHTML('ajr', '', undefined));
+    var h0 = aj.onclick;
+    aj.onclick = function () {
+      var n0 = DB.jobs.length, s0 = (DB.series || []).length, r = readRules('ajr');
+      h0.apply(this, arguments);
+      DB.jobs.slice(n0).forEach(function (j) { if (r.time) j.time = r.time; if (r.req !== undefined) j.reqPhotos = r.req; });
+      (DB.series || []).slice(s0).forEach(function (se) { if (r.time) se.time = r.time; if (r.req !== undefined) se.reqPhotos = r.req; });
+      materialize(); save();
+    };
+  }
+  var js = document.getElementById('je-save');
+  if (js && !document.getElementById('jer-time')) {
+    var j2 = DB.jobs.find(function (x) { return x.id === S.params.jobId; }); if (!j2) return;
+    js.insertAdjacentHTML('beforebegin', rulesFieldsHTML('jer', j2.time, j2.reqPhotos));
+    var h1 = js.onclick;
+    js.onclick = function () { var r = readRules('jer'); if (r.time) j2.time = r.time; else delete j2.time; if (r.req === undefined) delete j2.reqPhotos; else j2.reqPhotos = r.req; save(); h1.apply(this, arguments); };
+  }
+  var rs = document.getElementById('sp-reset');
+  if (rs && !document.getElementById('rl-card')) {
+    var c = document.createElement('div'); c.className = 'card'; c.id = 'rl-card';
+    c.innerHTML = '<div style="font-weight:700;margin-bottom:4px">' + t('rulesSec') + '</div>' +
+      '<label class="muted" style="display:flex;gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="rl-req" style="width:28px;height:28px"' + ((DB.settings || {}).reqPhotosDefault ? ' checked' : '') + '> ' + t('reqPhotosDef') + '</label>' +
+      '<label class="f">' + t('missedMin') + '</label><input type="number" id="rl-min" min="0" max="600" value="' + missedMinutes() + '">';
+    rs.closest('.card').parentNode.insertBefore(c, rs.closest('.card'));
+    var sv = function () { DB.settings = DB.settings || {}; DB.settings.reqPhotosDefault = document.getElementById('rl-req').checked; var m = parseInt(document.getElementById('rl-min').value, 10); if (m >= 0 && m <= 600) DB.settings.missedMin = m; save(); toast(t('rulesSaved')); };
+    document.getElementById('rl-req').onchange = sv; document.getElementById('rl-min').onchange = sv;
+  }
+}
+var _renderBase11 = render;
+render = function () { _renderBase11.apply(this, arguments); try { enhanceRules(); } catch (e) { console.error(e); } };
 
 parseDeep(location.hash);
 render();
