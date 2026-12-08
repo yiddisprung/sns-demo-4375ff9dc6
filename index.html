@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.16.5 (demo)</title>
+<title>Spik en Span - worker app v1.16.6 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2342,7 +2342,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.16.5';
+var APP_VER = '1.16.6';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -3834,7 +3834,7 @@ enhanceRules = function () {
   if (mi && !mi._v) {
     mi._v = 1; mi.onchange = function () {
       var raw = mi.value.trim(), m = /^\d+$/.test(raw) ? parseInt(raw, 10) : -1;
-      if (m < 0 || m > 600) { toast(t('badMissed')); mi.value = missedMinutes(); return; }
+      if (m < 0 || m > 600) { toast(t('lblMissed') + ': ' + t('badMissed')); mi.value = missedMinutes(); return; }
       DB.settings = DB.settings || {}; DB.settings.missedMin = m; save(); toast(t('rulesSaved'));
     };
   }
@@ -4141,7 +4141,7 @@ function enhanceStock() {
     ch.querySelectorAll('.chip').forEach(function (b) { var lab = b.innerHTML; b.onclick = function () {
       if (!b._arm) { b._arm = 1; b.innerHTML = t('sureQ') + ' ' + lab; setTimeout(function () { b._arm = 0; b.innerHTML = lab; }, 2500); return; }
       var k = b.getAttribute('data-k');
-      if (k !== 'sick' && DB.requests.some(function (r) { return r.worker === session.name && r.type === 'supply' && r.text === k.slice(2) && r.status !== 'done'; })) { toast(t('sk_already')); return; }
+      if (k !== 'sick' && DB.requests.some(function (r) { return r.worker === session.name && r.type === 'supply' && r.text === k.slice(2) && r.status !== 'done'; })) { toast(t('sk_supAlready').replace('{x}', k.slice(2))); return; }
       if (k === 'sick' && DB.requests.some(function (r) { return r.worker === session.name && r.type === 'sick' && r.status !== 'done' && r.date === todayStr(); })) { toast(t('sk_already')); return; }
       var rq = k === 'sick' ? { id: uid(), ts: Date.now(), worker: session.name, type: 'sick', text: '', date: todayStr(), status: 'open', chip: true } : { id: uid(), ts: Date.now(), worker: session.name, type: 'supply', text: k.slice(2), date: '', status: 'open', chip: true };
       DB.requests.push(rq); save(); toast(t('sk_sent')); go('requests');
@@ -4253,9 +4253,9 @@ function enhancePhase6() {
         ov.querySelector('#p6-file').onchange = function () { var f = this.files[0]; if (f) readPhoto(f, function (d) { photo = d; ov.querySelector('#p6-prev').innerHTML = d ? '<img src="' + d + '" style="width:100px;border-radius:8px;margin-top:6px" alt="">' : ''; }); };
         ov.querySelector('#p6-ok').onclick = function () {
           var er = ov.querySelector('#p6-err'), raw = ov.querySelector('#p6-min').value.trim(), note = ov.querySelector('#p6-note').value.trim(), mn = 0;
-          if (raw !== '') { if (!/^\d+$/.test(raw) || parseInt(raw, 10) > 600) { er.textContent = t('p6ErrMin'); return; } mn = parseInt(raw, 10); }
+          if (raw !== '') { if (!/^\d+$/.test(raw) || parseInt(raw, 10) > 600) { er.textContent = t('lblExtra') + ': ' + t('p6ErrMin'); return; } mn = parseInt(raw, 10); }
           if (kind === 'hrs' && mn < 1) { er.textContent = t('p6ErrHrs'); return; }
-          if (kind !== 'hrs' && !note && !photo) { er.textContent = t('p6ErrNote'); return; }
+          if (kind !== 'hrs' && !note && !photo) { er.textContent = t('lblExtra') + ': ' + t('p6ErrNote'); return; }
           DB.extras = DB.extras || [];
           DB.extras.push({ id: uid(), ts: Date.now(), worker: session.name, jobId: j.id, site: j.site, kind: kind, min: mn, note: note, photo: photo });
           save(); ov.remove(); toast(t('p6Saved')); render();
@@ -4278,7 +4278,7 @@ new MutationObserver(function () {
     box.querySelectorAll('.p6-cd').forEach(function (b) { b.onclick = function () { if (!b._arm) { b._arm = 1; b.textContent = t('sureQ') + ' ' + t('p6CompWord'); setTimeout(function () { b._arm = 0; b.innerHTML = '&times;'; }, 2500); return; } DB.complaints = DB.complaints.filter(function (c) { return c.id !== b.getAttribute('data-id'); }); save(); draw(); }; });
     var ph = [];
     box.querySelector('#p6-cf').onchange = function () { var f = this.files[0]; if (f) readPhoto(f, function (d) { if (d) { ph.push(d); box.querySelector('#p6-cp').innerHTML += '<img src="' + d + '" style="width:60px;border-radius:6px;margin:4px 4px 0 0" alt="">'; } }); };
-    box.querySelector('#p6-cs').onclick = function () { var tx = box.querySelector('#p6-ct').value.trim(); if (!tx && !ph.length) { box.querySelector('#p6-ce').textContent = t('p6ErrCompl'); toast(t('p6ErrCompl')); return; } DB.complaints = DB.complaints || []; DB.complaints.push({ id: uid(), ts: Date.now(), site: site, text: tx, photos: ph }); save(); toast(t('p6Saved')); draw(); };
+    box.querySelector('#p6-cs').onclick = function () { var tx = box.querySelector('#p6-ct').value.trim(); if (!tx && !ph.length) { box.querySelector('#p6-ce').textContent = t('lblCompl') + ': ' + t('p6ErrCompl'); toast(t('lblCompl') + ': ' + t('p6ErrCompl')); return; } DB.complaints = DB.complaints || []; DB.complaints.push({ id: uid(), ts: Date.now(), site: site, text: tx, photos: ph }); save(); toast(t('p6Saved')); draw(); };
   }
   draw(); host.parentNode.insertBefore(box, host.nextSibling);
 }).observe(document.body, { childList: true, subtree: true });
@@ -4429,6 +4429,9 @@ Object.assign(TR.fr, { anNoLoc: 'Enregistr\u00e9e sans position. Ouvrez l\u2019a
 Object.assign(TR.en, { anFieldLbl: 'Address', p6CompWord: 'delete complaint' });
 Object.assign(TR.nl, { anFieldLbl: 'Adres', p6CompWord: 'klacht verwijderen' });
 Object.assign(TR.fr, { anFieldLbl: 'Adresse', p6CompWord: 'supprimer la plainte' });
+Object.assign(TR.en, { sk_supAlready: '{x} already requested', lblMissed: 'Missed after', lblExtra: 'Extra', lblCompl: 'Complaint' });
+Object.assign(TR.nl, { sk_supAlready: '{x} al aangevraagd', lblMissed: 'Gemist na', lblExtra: 'Extra', lblCompl: 'Klacht' });
+Object.assign(TR.fr, { sk_supAlready: '{x} d\u00e9j\u00e0 demand\u00e9', lblMissed: 'Manqu\u00e9 apr\u00e8s', lblExtra: 'Extra', lblCompl: 'Plainte' });
 
 parseDeep(location.hash);
 render();
