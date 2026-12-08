@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.5.0 (demo)</title>
+<title>Spik en Span - worker app v1.5.1 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2188,7 +2188,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.5.0';
+var APP_VER = '1.5.1';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -2503,6 +2503,121 @@ function enhanceAddr() {
 }
 var _renderBase = render;
 render = function () { _renderBase.apply(this, arguments); try { enhanceAddr(); } catch (e) { console.error(e); } };
+
+/* Phase 2 item 7: forgotten check-out */
+Object.assign(TR.en, { adminClose: 'Check out', closeAt: 'Out time', closeOk: 'Confirm', closeNo: 'Cancel', autoSec: 'Not checked out (closed at midnight)', autoTag: 'not checked out', closedByAdmin: 'closed by admin', setTime: 'Set time', closedToast: 'Check-out saved', errTimeBefore: 'Out time must be after the check-in time', errTimeFuture: 'Out time cannot be in the future' });
+Object.assign(TR.nl, { adminClose: 'Uitchecken', closeAt: 'Uitchecktijd', closeOk: 'Bevestig', closeNo: 'Annuleer', autoSec: 'Niet uitgecheckt (om middernacht afgesloten)', autoTag: 'niet uitgecheckt', closedByAdmin: 'afgesloten door admin', setTime: 'Tijd instellen', closedToast: 'Uitchecken opgeslagen', errTimeBefore: 'Uitchecktijd moet na de incheck-tijd liggen', errTimeFuture: 'Uitchecktijd kan niet in de toekomst liggen' });
+Object.assign(TR.fr, { adminClose: 'Pointer la sortie', closeAt: 'Heure de sortie', closeOk: 'Confirmer', closeNo: 'Annuler', autoSec: 'Sortie non pointée (clôturé à minuit)', autoTag: 'sortie non pointée', closedByAdmin: 'clôturé par l’admin', setTime: 'Régler l’heure', closedToast: 'Sortie enregistrée', errTimeBefore: 'L’heure de sortie doit être après l’arrivée', errTimeFuture: 'L’heure de sortie ne peut pas être dans le futur' });
+function autoCloseStale() {
+  var ch = false;
+  (DB.sessions || []).forEach(function (s) {
+    if (!s.outTs && s.inTs && !isToday(s.inTs) && s.worker !== '__st__') {
+      var d = new Date(s.inTs); d.setHours(23, 59, 0, 0);
+      s.outTs = d.getTime(); s.outLoc = null; s.autoClosed = true; ch = true;
+    }
+  });
+  if (ch) save();
+}
+function hhmm(ts) { var d = new Date(ts); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function closeControl(row, s, auto) {
+  var v = row.querySelector('.v') || row; var btn = document.createElement('button'); btn.className = 'chip'; btn.textContent = auto ? t('setTime') : t('adminClose'); btn.style.marginTop = '6px';
+  v.appendChild(btn);
+  btn.onclick = function () {
+    var box = document.createElement('div'); box.style.cssText = 'margin-top:8px;width:100%';
+    var def = auto ? hhmm(s.inTs + 3600000) : hhmm(Date.now());
+    box.innerHTML = '<label class="f">' + t('closeAt') + '</label><input type="time" class="ct-in" value="' + def + '"><div class="err ct-err"></div><button class="btn btn-primary ct-ok" style="margin-top:6px">' + t('closeOk') + '</button> <button class="btn btn-outline ct-no" style="margin-top:6px">' + t('closeNo') + '</button>';
+    row.appendChild(box); btn.style.display = 'none';
+    box.querySelector('.ct-no').onclick = function () { box.remove(); btn.style.display = ''; };
+    box.querySelector('.ct-ok').onclick = function () {
+      var v2 = box.querySelector('.ct-in').value, er = box.querySelector('.ct-err'); if (!v2) return;
+      var p = v2.split(':'), d = new Date(s.inTs); d.setHours(+p[0], +p[1], 0, 0); var ts = d.getTime();
+      if (ts <= s.inTs) { er.textContent = t('errTimeBefore'); er.style.display = 'block'; return; }
+      if (ts > Date.now()) { er.textContent = t('errTimeFuture'); er.style.display = 'block'; return; }
+      s.outTs = ts; s.outLoc = null; s.adminClosed = true; delete s.autoClosed; save(); toast(t('closedToast')); window.go('admin', { tab: 'now' });
+    };
+  };
+}
+function enhanceClose() {
+  if (typeof S === 'undefined' || S.screen !== 'admin') return;
+  var card = null; document.querySelectorAll('.card').forEach(function (c) { var f = c.firstElementChild; if (!card && f && f.textContent.indexOf(t('checkedInNow')) === 0) card = c; });
+  if (!card || card.getAttribute('data-cl')) return; card.setAttribute('data-cl', '1');
+  var open = DB.sessions.filter(function (s) { return !s.outTs && isToday(s.inTs); });
+  var rows = Array.prototype.filter.call(card.children, function (e) { return e.classList.contains('row'); });
+  var openRows = rows.slice(0, open.length);
+  open.forEach(function (s, i) { if (openRows[i]) closeControl(openRows[i], s, false); });
+  var wk = Date.now() - 7 * 86400000;
+  var auto = DB.sessions.filter(function (s) { return s.autoClosed && s.inTs > wk; }).sort(function (a, b) { return b.inTs - a.inTs; });
+  if (auto.length) {
+    var h = document.createElement('div'); h.style.cssText = 'font-weight:700;margin:10px 0 4px'; h.textContent = t('autoSec') + ' (' + auto.length + ')'; card.appendChild(h);
+    auto.forEach(function (s) {
+      var r = document.createElement('div'); r.className = 'row'; r.style.flexWrap = 'wrap';
+      r.innerHTML = '<div><div class="t">' + esc(s.worker) + ' <span class="tag tag-low">' + t('autoTag') + '</span></div><div class="d">' + esc(s.site) + ' - ' + fmtDT(s.inTs) + '</div></div><div class="v"></div>';
+      card.appendChild(r); closeControl(r, s, true);
+    });
+  }
+}
+autoCloseStale();
+var _renderBase2 = render;
+render = function () { try { autoCloseStale(); } catch (e) {} _renderBase2.apply(this, arguments); try { enhanceClose(); } catch (e) { console.error(e); } };
+
+/* Phase 2 D1: photo images live in IndexedDB, not in the 5 MB localStorage */
+var IDBP = { db: null, ok: {}, pending: {}, ready: false };
+(function () {
+  try {
+    var rq = indexedDB.open('sns_photos', 1);
+    rq.onupgradeneeded = function () { rq.result.createObjectStore('p'); };
+    rq.onsuccess = function () { IDBP.db = rq.result; IDBP.ready = true; idbInit(); };
+    rq.onerror = function () { IDBP.ready = false; };
+  } catch (e) {}
+})();
+function idbTx(mode) { return IDBP.db.transaction('p', mode).objectStore('p'); }
+function idbInit() {
+  var st = idbTx('readonly'), keys = {}, req = st.openCursor();
+  req.onsuccess = function () {
+    var c = req.result;
+    if (c) { keys[c.key] = c.value; c.continue(); return; }
+    var changed = false, known = {};
+    (DB.photos || []).forEach(function (p) {
+      known[p.id] = 1;
+      if (keys[p.id] !== undefined) { IDBP.ok[p.id] = 1; if (!p.dataUrl) { p.dataUrl = keys[p.id]; changed = true; } p.inIDB = true; }
+    });
+    /* remove orphans */
+    try { var w = idbTx('readwrite'); Object.keys(keys).forEach(function (k) { if (!known[k]) w.delete(k); }); } catch (e) {}
+    save();
+    if (changed) render();
+  };
+}
+function syncPhotos() {
+  if (!IDBP.ready) return;
+  (DB.photos || []).forEach(function (p) {
+    if (!p.dataUrl || IDBP.ok[p.id] || IDBP.pending[p.id]) return;
+    IDBP.pending[p.id] = 1;
+    try {
+      var r = idbTx('readwrite').put(p.dataUrl, p.id);
+      r.onsuccess = function () { IDBP.ok[p.id] = 1; delete IDBP.pending[p.id]; p.inIDB = true; saveLS(); };
+      r.onerror = function () { delete IDBP.pending[p.id]; };
+    } catch (e) { delete IDBP.pending[p.id]; }
+  });
+  /* deleted photos */
+  try {
+    var have = {}; (DB.photos || []).forEach(function (p) { have[p.id] = 1; });
+    Object.keys(IDBP.ok).forEach(function (id) { if (!have[id]) { delete IDBP.ok[id]; idbTx('readwrite').delete(id); } });
+  } catch (e) {}
+}
+function serializeDB() {
+  return JSON.stringify(DB, function (k, v) { if (k === 'dataUrl' && this && this.inIDB && IDBP.ok[this.id]) return undefined; return v; });
+}
+function saveLS() {
+  try { localStorage.setItem(DB_KEY, serializeDB()); }
+  catch (e) { storeOK = false; toast(t('storageFull')); }
+}
+save = function () { saveLS(); syncPhotos(); };
+var _loadBase = load;
+load = function () {
+  var d = _loadBase.apply(this, arguments);
+  try { (d.photos || []).forEach(function (p) { if (!p.dataUrl && DB && DB.photos) { var o = DB.photos.find(function (x) { return x.id === p.id; }); if (o && o.dataUrl) p.dataUrl = o.dataUrl; } }); } catch (e) {}
+  return d;
+};
 
 parseDeep(location.hash);
 render();
