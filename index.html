@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.5.3 (demo)</title>
+<title>Spik en Span - worker app v1.6.0 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -143,6 +143,61 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function () 
 .chip { color:var(--ink,#0f172a); -webkit-appearance:none; appearance:none; min-height:44px; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 .chip.on { background:var(--teal,#0f766e); border-color:var(--teal,#0f766e); color:#fff; font-weight:700; }
 .chip.on::before { content:"\2713 "; }
+/* ===== Phase 3 tokens (items 32-33) ===== */
+:root { --teal:#0f766e; --teal-dark:#115e59; --bg:#f1f5f9; --muted:#475569; --line:#cbd5e1; --red:#b91c1c; --green:#15803d; --amber:#b45309; --blue:#1d4ed8; }
+body { font-size:18px; line-height:1.35; }
+.btn { min-height:56px; border-radius:16px; font-size:18px; padding:16px; }
+.btn-big { min-height:64px; font-size:22px; }
+.hero .btn-big { min-height:88px; }
+.btn-outline { border-width:3px; }
+.chip, .seg button { min-height:56px; font-size:16px; }
+input[type=text], input[type=password], input[type=number], input[type=time], input[type=date], select, textarea { font-size:18px; min-height:56px; border-radius:14px; }
+.card { border-radius:18px; padding:16px; }
+.muted, .small, .sub { color:var(--muted); }
+.small { font-size:15px; }
+.tag { font-size:15px; padding:4px 10px; }
+.tag-in { background:#dcfce7; color:#14532d; } .tag-out { background:#fee2e2; color:#7f1d1d; } .tag-low { background:#fef3c7; color:#78350f; }
+.tag.st-todo { background:#e2e8f0; color:#334155; } .tag.st-todo::before { content:"\25CF  "; }
+.tag.st-prog { background:#dbeafe; color:#1e3a8a; } .tag.st-prog::before { content:"\25B6  "; }
+.tag.st-done { background:#dcfce7; color:#14532d; } .tag.st-done::before { content:"\2714  "; }
+.tag.st-late { background:#fef3c7; color:#78350f; } .tag.st-late::before { content:"\23F1  "; }
+.tag.st-missed { background:#fee2e2; color:#7f1d1d; } .tag.st-missed::before { content:"\2716  "; }
+.bnav button { font-size:15px; font-weight:700; min-height:64px; }
+.bnav button .ic { font-size:28px; }
+.topbar button, .topbar .langbtn { min-height:44px; }
+.langbtn { background:rgba(255,255,255,.2); border:0; color:#fff; font-size:16px; font-weight:700; padding:8px 14px; border-radius:14px; font-family:inherit; }
+.demotag { opacity:.8; font-size:12px; font-weight:700; border:1px solid rgba(255,255,255,.6); border-radius:6px; padding:0 5px; margin-left:4px; text-transform:uppercase; }
+.verline { text-align:center; color:var(--muted); font-size:15px; margin:18px 0 8px; }
+.verline .linklike { font-size:15px; color:var(--teal); text-decoration:underline; background:none; border:0; padding:8px; min-height:44px; }
+.sheet-bg { position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:200; display:flex; align-items:flex-end; justify-content:center; }
+.sheet { background:#fff; width:100%; max-width:520px; border-radius:24px 24px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); max-height:92vh; overflow:auto; }
+.sheet-h { display:flex; justify-content:space-between; align-items:center; font-size:22px; margin-bottom:10px; }
+.sheet-x { background:none; border:0; font-size:34px; width:56px; height:56px; color:var(--muted); }
+.langrow { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:64px; font-size:22px; font-weight:600; background:#f1f5f9; border:3px solid transparent; border-radius:16px; padding:0 18px; margin:10px 0; font-family:inherit; color:var(--ink); }
+.langrow.on { border-color:var(--teal); background:#ccfbf1; }
+.langrow .lk { color:var(--teal); font-size:28px; }
+/* wheel (item 34) */
+.wheelbox { position:relative; }
+.wh-top { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+.wh-q { flex:1; }
+.wh-count { color:var(--muted); font-size:15px; white-space:nowrap; }
+.wh-tg { min-height:56px; padding:0 14px; border:2px solid var(--line); background:#fff; border-radius:14px; font-size:16px; font-weight:700; color:var(--teal); font-family:inherit; }
+.wh-main { position:relative; height:280px; border:1.5px solid var(--line); border-radius:18px; background:#fff; overflow:hidden; }
+.wh-scroll { height:280px; overflow-y:scroll; scroll-snap-type:y mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y; padding-right:44px; scrollbar-width:none; }
+.wh-main.norail .wh-scroll { padding-right:0; }
+.wh-scroll::-webkit-scrollbar { display:none; }
+.wh-pad { height:112px; }
+.wh-row { height:56px; scroll-snap-align:center; display:flex; align-items:center; justify-content:center; gap:8px; text-align:center; font-size:22px; padding:0 12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+.wh-row small { color:var(--muted); font-size:15px; font-weight:400; }
+.wh-band { position:absolute; left:0; right:0; top:112px; height:56px; border-top:3px solid var(--teal); border-bottom:3px solid var(--teal); background:rgba(15,118,110,.07); pointer-events:none; }
+.wh-rail { position:absolute; right:0; top:0; bottom:0; width:44px; display:flex; flex-direction:column; justify-content:space-around; align-items:stretch; background:rgba(241,245,249,.9); touch-action:none; }
+.wh-rail button { flex:1; border:0; background:none; font-size:14px; font-weight:800; color:var(--teal); padding:0; font-family:inherit; min-height:0; }
+.wh-empty { padding:120px 12px; text-align:center; color:var(--muted); }
+.wh-listv { max-height:280px; overflow:auto; border:1.5px solid var(--line); border-radius:18px; background:#fff; }
+.wh-li { display:block; width:100%; text-align:left; min-height:56px; padding:0 16px; font-size:18px; border:0; border-bottom:1px solid var(--line); background:#fff; font-family:inherit; color:var(--ink); }
+.wh-li.on { background:#ccfbf1; font-weight:800; }
+.wh-lbl { font-weight:700; margin:10px 0 4px; color:var(--muted); }
+.wh-ok { margin-top:14px; }
 
 </style>
 </head>
@@ -2191,7 +2246,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.5.3';
+var APP_VER = '1.6.0';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -2536,7 +2591,7 @@ function closeControl(row, s, auto) {
   v.appendChild(btn);
   btn.onclick = function () {
     var box = document.createElement('div'); box.style.cssText = 'margin-top:8px;width:100%';
-    var def = auto ? hhmm(Math.min(s.inTs + 3600000, new Date(new Date(s.inTs).setHours(23, 58, 0, 0)).getTime())) : hhmm(Math.max(Date.now(), s.inTs + 60000));
+    var def = auto ? hhmm(Math.min(s.inTs + 3600000, new Date(new Date(s.inTs).setHours(23, 58, 0, 0)).getTime(), Date.now())) : hhmm(Date.now());
     box.innerHTML = '<label class="f">' + t('closeAt') + '</label><input type="time" class="ct-in" value="' + def + '"><div class="err ct-err"></div><button class="btn btn-primary ct-ok" style="margin-top:6px">' + t('closeOk') + '</button> <button class="btn btn-outline ct-no" style="margin-top:6px">' + t('closeNo') + '</button>';
     row.appendChild(box); btn.style.display = 'none';
     box.querySelector('.ct-no').onclick = function () { box.remove(); btn.style.display = ''; };
@@ -2907,6 +2962,176 @@ function enhanceWorker() {
 purgeOldPhotos();
 var _renderBase4 = render;
 render = function () { try { purgeOldPhotos(); } catch (e) {} _renderBase4.apply(this, arguments); try { enhanceWorker(); } catch (e) { console.error(e); } };
+
+/* ===== Phase 3: tokens, declutter (items 32-33), wheel component (item 34) ===== */
+DESIGN = 'A'; // single design; A/B/C switching removed (class kept only so old CSS still applies)
+(function () {
+  var add = function (l, o) { if (TR[l]) for (var k in o) TR[l][k] = o[k]; };
+  add('en', { langTitle: 'Language', demoTag: 'demo', wheelSearch: 'Type or say a name', wheelList: 'List', wheelWheel: 'Wheel', wheelNone: 'No match', wheelCount: 'results', versionLine: 'Version' });
+  add('nl', { langTitle: 'Taal', demoTag: 'demo', wheelSearch: 'Typ of zeg een naam', wheelList: 'Lijst', wheelWheel: 'Wiel', wheelNone: 'Geen resultaat', wheelCount: 'resultaten', versionLine: 'Versie' });
+  add('fr', { langTitle: 'Langue', demoTag: 'd\u00e9mo', wheelSearch: 'Tapez ou dites un nom', wheelList: 'Liste', wheelWheel: 'Roue', wheelNone: 'Aucun r\u00e9sultat', wheelCount: 'r\u00e9sultats', versionLine: 'Version' });
+})();
+function langSel() {
+  return '<button id="langbtn" class="langbtn" aria-haspopup="dialog">&#127760; ' + LANG.toUpperCase() + '</button>';
+}
+function bindLang() {
+  var b = document.getElementById('langbtn'); if (!b) return;
+  b.onclick = function () { openLangSheet(); };
+}
+function openSheet(title, bodyHTML) {
+  closeSheet();
+  var d = document.createElement('div'); d.className = 'sheet-bg'; d.id = 'sheet';
+  d.innerHTML = '<div class="sheet" role="dialog" aria-label="' + esc(title) + '"><div class="sheet-h"><b>' + esc(title) + '</b><button class="sheet-x" aria-label="close">&times;</button></div><div class="sheet-b">' + bodyHTML + '</div></div>';
+  document.body.appendChild(d);
+  d.onclick = function (e) { if (e.target === d) closeSheet(); };
+  d.querySelector('.sheet-x').onclick = closeSheet;
+  return d;
+}
+function closeSheet() { var d = document.getElementById('sheet'); if (d) d.remove(); }
+function openLangSheet() {
+  var names = { en: 'English', nl: 'Nederlands', fr: 'Fran\u00e7ais' };
+  var d = openSheet(t('langTitle'), ['nl', 'fr', 'en'].map(function (l) {
+    return '<button class="langrow' + (l === LANG ? ' on' : '') + '" data-l="' + l + '"><span>' + names[l] + '</span><span class="lk">' + (l === LANG ? '&#10003;' : '') + '</span></button>';
+  }).join(''));
+  d.querySelectorAll('.langrow').forEach(function (b) { b.onclick = function () { closeSheet(); setLang(b.getAttribute('data-l')); }; });
+}
+function page(title, who, body) {
+  return '<div class="topbar"><div><div class="brand">Spik en Span <span class="demotag">' + t('demoTag') + '</span></div>' +
+    (who ? '<div class="who">' + esc(who) + '</div>' : '') + '</div>' +
+    '<div>' + langSel() + (session && session.role === 'admin' ? '<button id="btn-gear" title="' + t('tabSettings') + '" style="font-size:20px;padding:4px 12px">&#9881;</button>' : '') + (session ? '<button id="btn-logout">' + t('logout') + '</button>' : '') + '</div></div>' +
+    (storeOK ? '' : '<div class="demobar" style="background:#fee2e2;color:#991b1b">' + t('storageBlocked') + '</div>') +
+    (title ? '<h1>' + esc(title) + '</h1>' : '') + body;
+}
+function statusTag(j) {
+  var s = jobStatus(j);
+  var m = { done: ['st-done', 'doneTag'], progress: ['st-prog', 'progTag'], missed: ['st-missed', 'missedTag'], todo: ['st-todo', 'pendingTag'] }[s] || ['st-todo', 'pendingTag'];
+  return '<span class="tag ' + m[0] + '">' + t(m[1]).toUpperCase() + '</span>';
+}
+/* quiet version line + update button, only where it is useful (login, settings) */
+function versionLineHTML(noVer) {
+  return '<div class="verline">' + (noVer ? '' : t('versionLine') + ' ' + APP_VER + ' &middot; ') + '<button id="upd-app" class="linklike">' + t('updBtn') + '</button></div>';
+}
+function enhanceUI() {
+  var app = document.getElementById('app'); if (!app) return;
+  var login = !!app.querySelector('#pk-li') || !!document.getElementById('pk-li');
+  if (!app.querySelector('.verline') && (login || (session && session.role === 'admin' && app.querySelector('#sp-reset')))) app.insertAdjacentHTML('beforeend', versionLineHTML(login));
+}
+
+/* ---------- Wheel component (item 34) ----------
+ Wheel.mount(el, {items:[{v,label,sub?}], value, onChange(v,item), search:true, rail:true, list:true, searchPh, count})
+ Returns {get(), set(v), setItems(items), destroy()}. CSS scroll-snap, no library. */
+var Wheel = (function () {
+  var ROW = 56, H = 280, PAD = 112;
+  function nat(a, b) { return String(a.label).localeCompare(String(b.label), undefined, { numeric: true, sensitivity: 'base' }); }
+  function letterOf(it) { var c = String(it.label || '?').trim().charAt(0).toUpperCase(); return /[A-Z]/.test(c.normalize('NFD').charAt(0)) ? c.normalize('NFD').charAt(0) : (/[0-9]/.test(c) ? '#' : c); }
+  function mount(el, o) {
+    var all = (o.items || []).slice().sort(o.noSort ? function () { return 0; } : nat), items = all, val = o.value, listMode = false, tmr = 0, lastIdx = -1, raf = 0;
+    el.classList.add('wheelbox');
+    el.innerHTML = (o.search !== false ? '<div class="wh-top"><input type="text" class="wh-q" autocomplete="off" placeholder="' + esc(o.searchPh || t('wheelSearch')) + '"><span class="wh-count"></span>' + (o.list !== false ? '<button type="button" class="wh-tg">' + t('wheelList') + '</button>' : '') + '</div>' : '') +
+      '<div class="wh-main"><div class="wh-scroll" role="listbox" tabindex="0"></div><div class="wh-band"></div><div class="wh-rail"></div></div><div class="wh-listv hidden" role="listbox"></div>';
+    var sc = el.querySelector('.wh-scroll'), rail = el.querySelector('.wh-rail'), q = el.querySelector('.wh-q'), cnt = el.querySelector('.wh-count'), tg = el.querySelector('.wh-tg'), lv = el.querySelector('.wh-listv'), main = el.querySelector('.wh-main');
+    function build() {
+      sc.innerHTML = '<div class="wh-pad"></div>' + items.map(function (it, i) { return '<div class="wh-row" role="option" data-i="' + i + '"><span>' + esc(it.label) + '</span>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</div>'; }).join('') + '<div class="wh-pad"></div>';
+      if (!items.length) sc.innerHTML = '<div class="wh-empty">' + t('wheelNone') + '</div>';
+      lv.innerHTML = items.map(function (it, i) { return '<button type="button" class="wh-li" role="option" data-i="' + i + '">' + esc(it.label) + (it.sub ? ' <small>' + esc(it.sub) + '</small>' : '') + '</button>'; }).join('');
+      if (cnt) cnt.textContent = all.length > 12 ? items.length + (items.length !== all.length ? ' / ' + all.length : '') : '';
+      // letter rail: every present letter, thinned out when there are many
+      var ls = [], seen = {}; items.forEach(function (it, i) { var L = letterOf(it); if (!seen[L]) { seen[L] = 1; ls.push([L, i]); } });
+      var maxL = 11; if (ls.length > maxL) { var step = ls.length / maxL, th = []; for (var k = 0; k < maxL; k++) th.push(ls[Math.floor(k * step)]); ls = th; }
+      rail.innerHTML = items.length > 12 && o.rail !== false ? ls.map(function (p) { return '<button type="button" tabindex="-1" data-i="' + p[1] + '">' + p[0] + '</button>'; }).join('') : '';
+      rail.style.display = rail.innerHTML ? '' : 'none';
+      main.classList.toggle('norail', !rail.innerHTML);
+    }
+    function idxNow() { return Math.max(0, Math.min(items.length - 1, Math.round(sc.scrollTop / ROW))); }
+    function paint() {
+      raf = 0; var f = sc.scrollTop / ROW, rows = sc.querySelectorAll('.wh-row');
+      for (var i = 0; i < rows.length; i++) {
+        var d = Math.abs(i - f), r = rows[i];
+        if (d > 3) { if (r._z !== 9) { r.style.opacity = 0; r._z = 9; } continue; }
+        r.style.opacity = Math.max(.25, 1 - d * .28).toFixed(2); r.style.fontSize = (d < .5 ? 28 : Math.max(20, 26 - d * 2)).toFixed(0) + 'px'; r.style.fontWeight = d < .5 ? 800 : 500; r._z = 0;
+        r.setAttribute('aria-selected', d < .5 ? 'true' : 'false');
+      }
+    }
+    function settle() {
+      if (!items.length) return;
+      var i = idxNow(); if (i !== lastIdx) { lastIdx = i; try { navigator.vibrate && navigator.vibrate(4); } catch (e) {} }
+      val = items[i].v; if (o.onChange) o.onChange(val, items[i]);
+    }
+    function goTo(i, smooth) { i = Math.max(0, Math.min(items.length - 1, i)); sc.scrollTo({ top: i * ROW, behavior: smooth ? 'smooth' : 'auto' }); if (!smooth) { paint(); } }
+    sc.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(paint); clearTimeout(tmr); tmr = setTimeout(settle, 110); }, { passive: true });
+    sc.addEventListener('click', function (e) { var r = e.target.closest('.wh-row'); if (r) goTo(parseInt(r.getAttribute('data-i'), 10), true); });
+    sc.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { goTo(idxNow() + 1, true); e.preventDefault(); } else if (e.key === 'ArrowUp') { goTo(idxNow() - 1, true); e.preventDefault(); } });
+    rail.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) goTo(parseInt(b.getAttribute('data-i'), 10), true); });
+    function railTouch(e) { var tt = e.touches && e.touches[0]; if (!tt) return; var b = document.elementFromPoint(tt.clientX, tt.clientY); b = b && b.closest && b.closest('.wh-rail button'); if (b) goTo(parseInt(b.getAttribute('data-i'), 10), false); settleSoon(); e.preventDefault(); }
+    function settleSoon() { clearTimeout(tmr); tmr = setTimeout(settle, 110); }
+    rail.addEventListener('touchstart', railTouch, { passive: false }); rail.addEventListener('touchmove', railTouch, { passive: false });
+    lv.addEventListener('click', function (e) { var b = e.target.closest('.wh-li'); if (!b) return; var i = parseInt(b.getAttribute('data-i'), 10); val = items[i].v; lv.querySelectorAll('.wh-li').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); if (o.onChange) o.onChange(val, items[i]); });
+    if (q) q.addEventListener('input', function () {
+      var s = q.value.trim().toLowerCase();
+      items = s ? all.filter(function (it) { return (String(it.label) + ' ' + (it.sub || '')).toLowerCase().indexOf(s) >= 0; }) : all;
+      var keep = -1; items.forEach(function (it, i) { if (it.v === val) keep = i; }); build(); lastIdx = -1; goTo(keep < 0 ? 0 : keep, false); paint(); if (keep < 0) settle();
+    });
+    if (tg) tg.onclick = function () { listMode = !listMode; main.classList.toggle('hidden', listMode); lv.classList.toggle('hidden', !listMode); tg.textContent = listMode ? t('wheelWheel') : t('wheelList'); if (listMode) { var k = -1; items.forEach(function (it, i) { if (it.v === val) k = i; }); lv.querySelectorAll('.wh-li').forEach(function (x) { x.classList.toggle('on', parseInt(x.getAttribute('data-i'), 10) === k); }); } };
+    function set(v) { var k = -1; items.forEach(function (it, i) { if (it.v === v) k = i; }); if (k < 0) k = 0; val = items.length ? items[k].v : undefined; lastIdx = k; goTo(k, false); paint(); }
+    build(); setTimeout(function () { set(val === undefined && items.length ? items[0].v : val); }, 0);
+    return {
+      get: function () { return val; }, set: set,
+      setItems: function (a) { all = a.slice().sort(o.noSort ? function () { return 0; } : nat); items = all; if (q) q.value = ''; build(); set(val); },
+      destroy: function () { el.innerHTML = ''; }
+    };
+  }
+  /* sheet with one or more wheels + a confirm button whose label states the result */
+  function sheet(o) {
+    var d = openSheet(o.title || '', '<div class="wh-hold"></div><button class="btn btn-primary wh-ok"></button>');
+    var hold = d.querySelector('.wh-hold'), ok = d.querySelector('.wh-ok'), ctr = [], state = {};
+    (o.wheels || []).forEach(function (w, i) {
+      var box = document.createElement('div'); box.className = 'wh-one'; if (w.label) { var l = document.createElement('div'); l.className = 'wh-lbl'; l.textContent = w.label; hold.appendChild(l); } hold.appendChild(box);
+      state[w.key] = w.value;
+      ctr.push(mount(box, { items: w.items, value: w.value, search: w.search, rail: w.rail, noSort: w.noSort, searchPh: w.searchPh, onChange: function (v, it) { state[w.key] = v; state['_l_' + w.key] = it.label; upd(); } }));
+    });
+    function upd() { ok.textContent = o.okLabel ? o.okLabel(state) : 'OK'; }
+    upd();
+    ok.onclick = function () { closeSheet(); if (o.onOk) o.onOk(state); };
+    return { state: state, wheels: ctr };
+  }
+  return { mount: mount, sheet: sheet };
+})();
+
+var _renderBase5 = render;
+render = function () { _renderBase5.apply(this, arguments); try { enhanceUI(); } catch (e) { console.error(e); } };
+
+/* ---------- tester fixes (Phase 2 pass) ---------- */
+Object.assign(TR.en, { impAddrExists: 'Address already exists and no worker given: nothing to add', impGeo: 'Looking up coordinates for imported addresses...', impGeoDone: 'coordinates found for', impGeoMiss: 'not found (add by hand)' });
+Object.assign(TR.nl, { impAddrExists: 'Adres bestaat al en geen werknemer opgegeven: niets toe te voegen', impGeo: 'Co\u00f6rdinaten opzoeken voor ge\u00efmporteerde adressen...', impGeoDone: 'co\u00f6rdinaten gevonden voor', impGeoMiss: 'niet gevonden (handmatig toevoegen)' });
+Object.assign(TR.fr, { impAddrExists: 'Adresse d\u00e9j\u00e0 existante et aucun employ\u00e9 indiqu\u00e9 : rien \u00e0 ajouter', impGeo: 'Recherche des coordonn\u00e9es des adresses import\u00e9es...', impGeoDone: 'coordonn\u00e9es trouv\u00e9es pour', impGeoMiss: 'introuvable (\u00e0 ajouter \u00e0 la main)' });
+/* address key ignores postcode, country and punctuation: "Meir 45, Antwerpen" == "Meir 45, 2000 Antwerpen" */
+function normSite(s) {
+  var x = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[,.;]/g, ' ').replace(/\s+/g, ' ').trim();
+  x = x.replace(/\b(belgie|belgique|belgium|be)\b/g, ' ');
+  x = x.replace(/(\d+\w*\s+(?:bus\s*\w+\s+)?)(?:[a-z]{1,3}[- ])?[1-9]\d{3}\b/g, '$1');
+  return x.replace(/\s+/g, ' ').trim();
+}
+var _impAnalyze0 = impAnalyze;
+impAnalyze = function (rows) {
+  var out = _impAnalyze0(rows);
+  out.forEach(function (it) { if (it.st === 'dup' && !it.w && it.a && !it.newAddr) it.msg = t('impAddrExists'); });
+  return out;
+};
+var _impApply0 = impApply;
+impApply = function (items) {
+  var r = _impApply0(items), sites = (r.batch && r.batch.sites || []).slice();
+  if (sites.length && typeof addrLocate === 'function') {
+    toast(t('impGeo'));
+    var ok = 0, i = 0;
+    (function next() {
+      if (i >= sites.length) { toast(t('impGeoDone') + ' ' + ok + '/' + sites.length); if (S && S.screen === 'admin') render(); return; }
+      var s = sites[i++];
+      if (!DB.sites.indexOf || DB.sites.indexOf(s) < 0 || (typeof siteCoords === 'function' && siteCoords(s))) return next();
+      addrLocate(s).then(function (c) { if (c) { setCoords(s, c); ok++; } setTimeout(next, 250); }, function () { setTimeout(next, 250); });
+    })();
+  }
+  return r;
+};
 
 parseDeep(location.hash);
 render();
