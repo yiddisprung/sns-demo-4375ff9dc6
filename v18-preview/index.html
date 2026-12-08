@@ -486,6 +486,10 @@ body.dk .sns-logo.l{display:none}body.dk .sns-logo.d{display:block}
 .row .v>.chip{order:3;min-height:48px}.row .v>.wpin{order:1}.row .v>.wdel{order:2;min-width:48px}
 .wnote{background:none!important;box-shadow:none!important;padding:0!important;margin:8px 4px!important;font-size:12.5px!important;color:#6b7686!important;text-align:center}
 #jb-hint,#ppl-jinfo:empty{display:none!important}
+.w2quiet{flex-wrap:wrap;gap:4px 14px}
+.w2quiet #h-req{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit}
+.w2quiet #h-req svg{width:16px;height:16px}
+.scmode{font-size:12px;font-weight:800;letter-spacing:.08em;color:#6b7686;text-align:center;margin:0 0 8px}
 
 </style>
 </head>
@@ -1471,6 +1475,7 @@ function rScan() {
     '<button class="back" id="sc-cancel">' + t('cancel') + '</button>' +
     '<div class="card">' +
     (test ? '<div class="note">' + t('testModeNote') + '</div>' : '') +
+    (test ? '' : '<div class="scmode">' + mode + '</div>') +
     '<div id="scanbox"></div>' +
     '<div id="scanbox-file" style="display:none"></div>' +
     '<div class="note hidden" id="sc-status" style="background:#e8f5e9;color:#1b5e20"></div>' +
@@ -2759,7 +2764,7 @@ geoCheck = function (site, loc) {
   var g = geoSettings();
   if (!g.on) return { ok: true };
   var sc = siteCoords(site);
-  if (!sc) return { ok: true, nocoords: true };
+  if (!sc) return { ok: true, nocoords: true, flagged: true };
   if (!loc) return g.refuse === 'flag' ? { ok: true, flagged: true } : { ok: false, reason: 'noloc' };
   var d = geoDist(loc.lat, loc.lon, sc[0], sc[1]);
   if (d > g.radius + (loc.acc || 0)) return { ok: false, reason: 'far', dist: Math.round(d), radius: g.radius };
@@ -2859,6 +2864,7 @@ function enhanceAddr() {
     addrLocate(v).then(function (c) {
       busy(go, false);
       if (c && c.formatted && normSite(c.formatted) === normSite(v)) v = c.formatted;
+      if (!c) { e2.textContent = t('anNeedLoc'); e2.style.display = 'block'; return; }
       if (findSite(v)) { e2.textContent = t('dupAddress'); e2.style.display = 'block'; return; }
       DB.sites.push(v); siteInfo(v); setCoords(v, c);
       toast(c ? t('addressAdded') + ' (' + t('coordsOk') + ')' : t('addressAdded') + ' (' + t('noCoords') + ')');
@@ -2890,6 +2896,7 @@ function enhanceAddr() {
         if (nv === name) { window.go('admin', { tab: 'jobs' }); return; }
         busy(row.querySelector('.ae-ok'), true);
         addrLocate(nv).then(function (c) {
+          if (!c) { busy(row.querySelector('.ae-ok'), false); er.textContent = t('anNeedLoc'); er.style.display = 'block'; return; }
           renameSite(name, nv); siteInfo(nv); setCoords(nv, c);
           toast(t('addrSaved')); window.go('admin', { tab: 'jobs' });
         });
@@ -4516,14 +4523,14 @@ Object.assign(TR.nl, { ukSend: 'Foto naar Avi sturen', ukSent: 'Naar Avi gestuur
 Object.assign(TR.fr, { ukSend: 'Envoyer la photo \u00e0 Avi', ukSent: 'Envoy\u00e9 \u00e0 Avi', ukTitle: 'Codes-barres inconnus', ukNone: 'Aucun code-barres inconnu', ukAdd: 'Ajouter comme produit', ukDismiss: 'Ignorer', ukNeedPhoto: 'Prenez d\u2019abord une photo du produit', ukCode: 'Code' });
 var _handleScan34 = handleScan;
 handleScan = function (code, dir) {
-  if (session && session.role === 'worker') { refreshDB(); if (!findCode(code)) window._unkCode = String(code); }
+  if (session && session.role === 'worker') { refreshDB(); window._unkCode = findCode(code) ? null : String(code); var ob = document.getElementById('uk-box'); if (ob) ob.remove(); }
   return _handleScan34.apply(this, arguments);
 };
 function enhanceUnknown() {
   if (!session) return;
   if (session.role === 'worker' && S.screen === 'scan' && window._unkCode) {
     var er = document.getElementById('sc-err'); if (!er || er.style.display === 'none' || !er.textContent) return;
-    if (document.getElementById('uk-box')) return;
+    var ob0 = document.getElementById('uk-box'); if (ob0) ob0.remove();
     var code = window._unkCode, b = document.createElement('div'); b.id = 'uk-box'; b.style.marginTop = '8px';
     b.innerHTML = '<div class="muted small">' + t('ukCode') + ': ' + esc(code) + '</div><label class="btn btn-primary" style="display:block;text-align:center;margin-top:6px">&#128247; ' + t('ukSend') + '<input type="file" accept="image/*" capture="environment" id="uk-file" style="display:none"></label>';
     er.insertAdjacentElement('afterend', b);
@@ -4609,7 +4616,7 @@ function openAddAddress() {
     if (!/\d/.test(v)) { showEr(t('anNoNum')); return; }
     if (findSite(v)) { showEr(t('dupAddress')); return; }
     var b = this;
-    function fin() { DB.sites.push(v); siteInfo(v); if (coords) setCoords(v, coords); save(); closeSheet(); toast(coords ? t('anSaved') + ' (' + t('coordsOk') + ')' : t('anNoLoc')); AD.q = ''; render(); }
+    function fin() { if (!coords) { showEr(t('anNeedLoc')); return; } DB.sites.push(v); siteInfo(v); if (coords) setCoords(v, coords); save(); closeSheet(); toast(coords ? t('anSaved') + ' (' + t('coordsOk') + ')' : t('anNoLoc')); AD.q = ''; render(); }
     if (coords || locSeq === 0) { if (!coords) { busy(b, true); addrLocate(v).then(function (c) { busy(b, false); coords = c; fin(); }); } else fin(); } else { fin(); }
   };
   setTimeout(function () { q.focus(); }, 100);
@@ -4632,6 +4639,9 @@ Object.assign(TR.fr, { kh_warn: '{w} d\u00e9tient encore la/les cl\u00e9(s) {k}.
 Object.assign(TR.en, { kh_noaddr: 'no address linked' });
 Object.assign(TR.nl, { kh_noaddr: 'geen adres gekoppeld' });
 Object.assign(TR.fr, { kh_noaddr: 'aucune adresse li\u00e9e' });
+Object.assign(TR.en, { anNeedLoc: 'Location not found, so the address was not saved. Pick a suggestion with the house number, or tap Use my current location.' });
+Object.assign(TR.nl, { anNeedLoc: 'Locatie niet gevonden, adres niet opgeslagen. Kies een suggestie met huisnummer, of tik op Mijn huidige locatie gebruiken.' });
+Object.assign(TR.fr, { anNeedLoc: 'Position introuvable, adresse non enregistr\u00e9e. Choisissez une suggestion avec le num\u00e9ro, ou utilisez ma position actuelle.' });
 Object.assign(TR.en, { anNoLoc: 'Saved without location. Open the address later to add it.' });
 Object.assign(TR.nl, { anNoLoc: 'Opgeslagen zonder locatie. Open het adres later om die toe te voegen.' });
 Object.assign(TR.fr, { anNoLoc: 'Enregistr\u00e9e sans position. Ouvrez l\u2019adresse plus tard pour l\u2019ajouter.' });
@@ -4666,7 +4676,7 @@ function enhanceFirstRun() {
   }
   if (session.role !== 'admin' || S.screen !== 'admin') return;
   var tab = S.params.tab || 'now', st = frState();
-  if (tab === 'now' && !document.getElementById('fr-card') && !(DB.settings || {}).frHide && !(st.w && st.a && st.j && st.l)) {
+  if (tab === 'now' && !document.getElementById('fr-card') && !(DB.settings || {}).frHide && !(st.w && st.a && st.j)) {
     var steps = [['workers', st.w, 'frW', 'frWs'], ['addr', st.a, 'frA', 'frAs'], ['jobs', st.j, 'frJ', 'frJs'], ['logout', st.l, 'frL', 'frLs']];
     var c = document.createElement('div'); c.className = 'card'; c.id = 'fr-card';
     c.innerHTML = '<div style="font-weight:800;font-size:18px">' + t('frTitle') + '</div><div class="muted" style="margin-bottom:6px">' + t('frSub') + '</div>' + steps.map(function (s, i) {
@@ -5035,7 +5045,7 @@ function rHome() {
     '<div class="w2hero">' + top + body + errSlot + '</div>' + emp + qp +
     (later.length ? '<div class="w2sec">' + t('w2Later') + '</div>' + later.map(function (j) { return w2row(j, '', j.note || ''); }).join('') : '') +
     (dn.length ? '<div class="w2sec">' + t('w2Done') + '</div>' + dn.map(function (j) { return w2row(j, 'dn', t('doneTag')); }).join('') : '') +
-    '<div class="w2quiet"><button class="linklike" id="h-sched">' + t('scheduleLink') + '</button><button class="linklike" id="h-hours">' + t('myHoursLink') + '</button></div><div class="center"><button id="h-req" class="hidden"></button></div>');
+    '<div class="w2quiet"><button class="linklike" id="h-sched">' + t('scheduleLink') + '</button><button class="linklike" id="h-hours">' + t('myHoursLink') + '</button><button class="linklike" id="h-req"></button></div>');
 }
 function w2clearErr() { }
 function bHome() {
@@ -5046,6 +5056,7 @@ function bHome() {
   document.querySelectorAll('.qp').forEach(function (b) { b.onclick = function () { go('cam', { kind: b.getAttribute('data-kind'), job: b.getAttribute('data-job') }); }; });
   document.getElementById('h-sched').onclick = function () { go('schedule'); };
   document.getElementById('h-hours').onclick = function () { go('myhours'); };
+  var hq = document.getElementById('h-req'); if (hq) hq.onclick = function () { go('requests'); };
   document.getElementById('hd-today').onclick = function () { go('home', { day: 'today' }); };
   document.getElementById('hd-tom').onclick = function () { go('home', { day: 'tom' }); };
   var hIn = document.getElementById('h-in'); if (hIn) hIn.onclick = function () { go('checkin'); };
