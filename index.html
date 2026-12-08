@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.3 (demo)</title>
+<title>Spik en Span - worker app v1.4 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -140,6 +140,7 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function () 
   a { color:var(--teal); }
   .center { text-align:center; }
   @media (max-width:520px) { .tabs { display:grid; grid-template-columns:repeat(3,1fr); overflow:visible; } .tabs .tab { min-width:0; padding:9px 4px; font-size:13px; text-align:center; } }
+
 </style>
 </head>
 <body>
@@ -221,10 +222,8 @@ function load() {
     var raw = localStorage.getItem(DB_KEY);
     if (!raw) { var d = blankDB(); localStorage.setItem(DB_KEY, JSON.stringify(d)); return d; }
     var db = JSON.parse(raw);
-    if (!db.sites || !db.sites.length) db.sites = ['Kammenstraat 12, Antwerpen', 'Meir 45, Antwerpen', 'Turnhoutsebaan 210, Wijnegem', 'Groenplaats 3, Antwerpen'];
+    if (!db.sites) db.sites = ['Kammenstraat 12, Antwerpen', 'Meir 45, Antwerpen', 'Turnhoutsebaan 210, Wijnegem', 'Groenplaats 3, Antwerpen'];
     if (!db.jobs) db.jobs = [];
-    var demoW = { 'Sara (demo)': '1111', 'Mo (demo)': '2222', 'Jef (demo)': '3333', 'An (demo)': '4444' };
-    Object.keys(demoW).forEach(function (n) { if (!db.workers[n]) db.workers[n] = { pin: demoW[n], created: Date.now() }; });
     if (db.workers['Sara']) delete db.workers['Sara'];
     if (db.workers['Test']) delete db.workers['Test'];  // one-time cleanup of a leftover test worker
     db.photos = (db.photos || []).filter(function (p) { return p.dataUrl !== 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; });  // drop broken seeded placeholder photo
@@ -233,7 +232,6 @@ function load() {
     if (!db.settings) db.settings = { geoOn: true, radius: 150 };
     migrateProducts(db);
     Object.keys(db.products || {}).forEach(function (k) { var q = db.products[k]; if (q.box === undefined) q.box = k; if (q.single === undefined) q.single = ''; });
-    if (!db.jobs.length) db.jobs = seedJobs();
     localStorage.setItem(DB_KEY, JSON.stringify(db));
     return db;
   } catch (e) { storeOK = false; return blankDB(); }
@@ -375,13 +373,13 @@ function geoDist(lat1, lon1, lat2, lon2) {
   var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * t2) * Math.cos(lat2 * t2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
-function geoSettings() { var s = DB.settings || {}; return { on: s.geoOn !== false, radius: (s.radius > 0 && s.radius <= 5000 ? s.radius : 150) }; }
+function geoSettings() { var s = DB.settings || {}; return { on: s.geoOn !== false, radius: (s.radius > 0 && s.radius <= 5000 ? s.radius : 150), refuse: s.locRefuse === 'flag' ? 'flag' : 'block' }; }
 function geoCheck(site, loc) {
   var g = geoSettings();
   if (!g.on) return { ok: true };
   var sc = SITE_COORDS[site];
   if (!sc) return { ok: true, nocoords: true };
-  if (!loc) return { ok: false, reason: 'noloc' };
+  if (!loc) return g.refuse === 'flag' ? { ok: true, flagged: true } : { ok: false, reason: 'noloc' };
   var d = geoDist(loc.lat, loc.lon, sc[0], sc[1]);
   if (d > g.radius + (loc.acc || 0)) return { ok: false, reason: 'far', dist: Math.round(d), radius: g.radius };
   return { ok: true, dist: Math.round(d) };
@@ -392,7 +390,7 @@ function locLink(loc) { return loc ? ' <a href="https://maps.google.com/?q=' + l
 var DESIGN = 'A';
 try { document.body.className = 'd' + DESIGN; } catch (e) {}
 function page(title, who, body) {
-  var demo = '<div class="demobar">' + t('demoBar') + ' <button id="upd-app" style="margin-left:8px;padding:2px 8px;font-size:11px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit">Update app v1.3</button></div>';
+  var demo = '<div class="demobar">' + t('demoBar') + ' <button id="upd-app" style="margin-left:8px;padding:2px 8px;font-size:11px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit">' + t('updBtn') + ' v' + APP_VER + '</button></div>';
   return '<div class="topbar"><div><div class="brand">Spik en Span' + (/^[ABC]$/.test(DESIGN) ? ' <span style="opacity:.55;font-size:11px;font-weight:600;white-space:nowrap">' + DESIGN + '</span>' : '') + '</div>' +
     (who ? '<div class="who">' + esc(who) + '</div>' : '') + '</div>' +
     '<div>' + langSel() + (session && session.role === 'admin' ? '<button id="btn-gear" title="' + t('tabSettings') + '" style="font-size:18px;padding:4px 10px">&#9881;</button>' : '') + (session ? '<button id="btn-logout">' + t('logout') + '</button>' : '') + '</div></div>' +
@@ -410,7 +408,7 @@ function bindLogout() {
 /* ---------------- login ---------------- */
 function rLogin() {
   return page('', '', '' +
-    '<h1 style="margin-top:26px">' + t('workerApp') + ' <span class="tag tag-low">v1.3 demo</span></h1>' +
+    '<h1 style="margin-top:26px">' + t('workerApp') + ' <span class="tag tag-low">v' + APP_VER + ' demo</span></h1>' +
     '<p class="sub">' + t('tagline') + '</p>' +
     '<div class="card">' +
       '<label class="f">' + t('yourName') + '</label>' +
@@ -432,7 +430,7 @@ function rLogin() {
       (SHOW_DEMO_HINTS ? '<div class="muted small">' + t('demoAdminPin') + '</div>' : '') +
     '</div>' +
     '<p class="muted small center">' + t('footerNote') + '</p>' +
-    '<p class="muted small center">Version 1.3 - 7 Dec 2026</p>');
+    '<p class="muted small center">Version ' + APP_VER + ' - ' + APP_DATE + '</p>');
 }
 function bLogin() {
   bindPicker('pk-li', Object.keys(DB.workers), function () { document.getElementById('li-pin').focus(); });
@@ -443,8 +441,7 @@ function bLogin() {
     if (!name) return showErr('li-err', t('enterName'));
     if (!/^\d{4}$/.test(pin)) return showErr('li-err', t('pinMust4'));
     var w = DB.workers[name];
-    if (!w) return showErr('li-err', t('unknownName'));
-    if (w.pin !== pin) return showErr('li-err', t('wrongPin') + name);
+    if (!w || w.pin !== pin) return showErr('li-err', t('loginWrong'));
     var keep = document.getElementById('li-keep').checked;
     setSession({ role: 'worker', name: name, keep: keep, ts: Date.now() });
     if (!keep) { try { localStorage.removeItem(SES_KEY); } catch (e) {} }
@@ -663,6 +660,7 @@ function rHome() {
   var status = os
     ? '<div class="card status-ok"><div class="big">' + t('checkedIn') + esc(os.site) + '</div><div class="muted">' + t('since') + ' ' + fmtTime(os.inTs) + ' - ' + esc(locText(os.inLoc)) + '</div><button class="btn btn-amber" id="h-out">' + t('checkOut') + '</button></div>'
     : '<div class="card hero"><div class="muted" style="margin-bottom:8px">' + t('notCheckedIn') + '</div><button class="btn btn-primary btn-big" id="h-in">' + t('checkIn') + '</button></div>';
+  if (!os && myJobs.length) status = '';
   var jobRows = myJobs.map(function (j) {
     var right;
     if (j.done) right = '<span class="tag tag-in">' + t('doneTag').toUpperCase() + '</span>';
@@ -764,7 +762,7 @@ function doCheckout(os, btn) {
       alert(g.reason === 'noloc' ? t('noGeo') : t('tooFar') + ': ' + g.dist + ' m (' + t('max') + ' ' + g.radius + ' m)');
       return;
     }
-    os.outTs = Date.now(); os.outLoc = loc;
+    os.outTs = Date.now(); os.outLoc = loc; if (g.flagged) { os.flagged = true; os.noLocOut = true; }
     if (os.jobId) { var j = DB.jobs.find(function (x) { return x.id === os.jobId; }); if (j) { j.done = true; j.doneTs = Date.now(); } }
     save(); np.then(function () { notifyJob('after', site0); });
     toast(t('checkedOutToast') + locText(loc)); go('home');
@@ -825,7 +823,7 @@ function rCheckin() {
     pickerHTML('pk-ci', site, t('searchPh')) +
     '<div class="err" id="ci-err"></div>' +
     '<button class="btn btn-primary" id="ci-go">' + t('checkInNow') + '</button>' +
-    '<div class="muted small">' + t('checkinNote') + '</div>' +
+    '<div class="muted small">' + t(geoSettings().on && geoSettings().refuse === 'flag' ? 'checkinNoteFlag' : 'checkinNoteBlock') + '</div>' +
     '</div>');
 }
 function bCheckin() {
@@ -837,6 +835,7 @@ function bCheckin() {
     if (!site || DB.sites.indexOf(site) < 0) { e.textContent = t('pickFromList'); e.style.display = 'block'; return; }
     var b = document.getElementById('ci-go'); b.disabled = true; b.textContent = t('savingLoc');
     var jobId = S.params.jobId || null;
+    if (!jobId) { var mj = DB.jobs.find(function (x) { return x.worker === session.name && x.date === todayStr() && x.site === site && !x.done; }); if (mj) jobId = mj.id; }
     var np = askNotif();
     getLoc().then(function (loc) {
       var g = geoCheck(site, loc);
@@ -846,7 +845,7 @@ function bCheckin() {
         e.style.display = 'block'; return;
       }
       if (g.nocoords) toast(t('geoNoCoords'));
-      DB.sessions.push({ id: uid(), worker: session.name, site: site, jobId: jobId, inTs: Date.now(), inLoc: loc, outTs: null, outLoc: null });
+      DB.sessions.push({ id: uid(), worker: session.name, site: site, jobId: jobId, inTs: Date.now(), inLoc: loc, outTs: null, outLoc: null, flagged: !!g.flagged, noLoc: !loc });
       save(); np.then(function () { notifyJob('before', site); }); toast(t('checkedInToast') + locText(loc)); go('home');
     });
   };
@@ -1589,7 +1588,7 @@ function rAdmin() {
     var stale = DB.sessions.filter(function (s) { return !s.outTs && !isToday(s.inTs); });
     body = admRequestsCard() + '<div class="card"><div style="font-weight:700;margin-bottom:4px">' + t('checkedInNow') + ' (' + open.length + ')</div>' +
       (open.length ? open.map(function (s) {
-        return '<div class="row"><div><div class="t">' + esc(s.worker) + '</div><div class="d">' + esc(s.site) + ' - ' + fmtDT(s.inTs) + '</div></div><div class="v">' + (s.inLoc ? '<a href="https://maps.google.com/?q=' + s.inLoc.lat + ',' + s.inLoc.lon + '" target="_blank" rel="noopener">' + t('mapWord') + '</a>' : t('noLocShort')) + '</div></div>';
+        return '<div class="row"><div><div class="t">' + esc(s.worker) + noLocTag(s) + '</div><div class="d">' + esc(s.site) + ' - ' + fmtDT(s.inTs) + '</div></div><div class="v">' + (s.inLoc ? '<a href="https://maps.google.com/?q=' + s.inLoc.lat + ',' + s.inLoc.lon + '" target="_blank" rel="noopener">' + t('mapWord') + '</a>' : t('noLocShort')) + '</div></div>';
       }).join('') : '<p class="muted">' + t('nobodyIn') + '</p>') +
       (stale.length ? '<div style="font-weight:700;margin:10px 0 4px">' + t('staleSec') + ' (' + stale.length + ')</div>' + stale.map(function (s) {
         return '<div class="row"><div><div class="t">' + esc(s.worker) + ' <span class="tag tag-low">' + t('staleTag') + '</span></div><div class="d">' + esc(s.site) + ' - ' + fmtDT(s.inTs) + '</div></div><div class="v"></div></div>';
@@ -1687,7 +1686,7 @@ function rAdmin() {
   } else if (tab === 'workers') {
     var names = Object.keys(DB.workers);
     body = '<div class="card"><div style="font-weight:700;margin-bottom:4px">' + t('workersN') + ' (' + names.length + ')</div>' +
-      names.map(function (w) { return '<div class="row"><div class="t">' + esc(w) + '</div><div class="v">PIN ' + esc(DB.workers[w].pin) + ' <button class="chip wdel" data-w="' + esc(w) + '">\u00d7</button></div></div>'; }).join('') + '</div>' +
+      names.map(function (w) { return '<div class="row"><div class="t">' + esc(w) + '</div><div class="v">PIN \u2022\u2022\u2022\u2022 <button class="chip wpin" data-w="' + esc(w) + '">' + t('resetPin') + '</button> <button class="chip wdel" data-w="' + esc(w) + '">\u00d7</button></div></div>'; }).join('') + '</div>' +
       '<div class="card"><div style="font-weight:700;margin-bottom:4px">' + t('addWorker') + '</div>' +
       '<label class="f">' + t('nameLbl') + '</label><input type="text" id="aw-name" autocomplete="off">' +
       '<label class="f">' + t('pin4') + '</label><input type="text" id="aw-pin" inputmode="numeric" maxlength="4">' +
@@ -1704,6 +1703,7 @@ function rAdmin() {
       '<div class="card"><div style="font-weight:700;margin-bottom:4px">' + t('geoTitle') + '</div>' +
       '<label style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><input type="checkbox" id="geo-on"' + (geoSettings().on ? ' checked' : '') + ' style="width:20px;height:20px"> ' + t('geoOnLbl') + '</label>' +
       '<label class="f">' + t('radiusM') + '</label><input type="number" id="geo-r" min="25" max="5000" step="25" value="' + geoSettings().radius + '" inputmode="numeric">' +
+      '<label class="f">' + t('locRefuseTitle') + '</label><select id="geo-ref"><option value="block"' + (geoSettings().refuse === 'block' ? ' selected' : '') + '>' + t('locBlockOpt') + '</option><option value="flag"' + (geoSettings().refuse === 'flag' ? ' selected' : '') + '>' + t('locFlagOpt') + '</option></select>' +
       '<div class="muted small" style="margin:8px 0">' + t('geoNote') + '</div>' +
       '<button class="btn btn-primary" id="geo-save">' + t('saveLbl') + '</button></div>' +
       '<div class="card"><div style="font-weight:700;margin-bottom:4px">' + t('dataSec') + '</div>' +
@@ -1753,6 +1753,7 @@ function bAdmin() {
       var v = document.getElementById('aa-text').value.trim();
       var e2 = document.getElementById('aa-err');
       if (!v) { e2.textContent = t('enterAddress'); e2.style.display = 'block'; return; }
+      if (findSite(v)) { e2.textContent = t('dupAddress'); e2.style.display = 'block'; return; }
       DB.sites.push(v); save(); toast(t('addressAdded')); go('admin', { tab: 'jobs' });
     };
     document.getElementById('imp-paste').onclick = function () {
@@ -1766,11 +1767,11 @@ function bAdmin() {
       if (!txt.trim()) { var ie = document.getElementById('imp-err'); ie.textContent = t('impEmpty'); ie.style.display = 'block'; return; }
       var r = importRows(txt);
       save();
-      var msg = r.nA + ' ' + t('impAddresses') + ', ' + r.nJ + ' ' + t('impJobs') + (r.skip ? ' - ' + r.skip + ' ' + t('impSkipped') : '');
+      var msg = r.nA + ' ' + t('impAddresses') + ', ' + r.nJ + ' ' + t('impJobs') + (r.skip ? ' - ' + r.skip + ' ' + t('impSkipped') : '') + (r.dup ? ' - ' + r.dup + ' ' + t('impDup') : '');
       toast(msg);
       go('admin', { tab: 'jobs', impMsg: msg });
     };
-    document.querySelectorAll('.adel').forEach(function (d) { d.onclick = function () { DB.sites.splice(parseInt(d.getAttribute('data-i'), 10), 1); save(); go('admin', { tab: 'jobs' }); }; });
+    document.querySelectorAll('.adel').forEach(function (d) { d.onclick = function () { delSiteTap(d); }; });
   }
   var paddr = document.getElementById('pk-phaddr');
   if (paddr) {
@@ -1789,6 +1790,7 @@ function bAdmin() {
     if (Object.keys(DB.workers).some(function (w) { return DB.workers[w].pin === pin; })) { e.textContent = t('errPinUsed'); e.style.display = 'block'; return; }
     DB.workers[name] = { pin: pin, created: Date.now() }; save(); toast(t('workerAdded') + name); go('admin', { tab: 'workers' });
   };
+  bindResetPin();
   document.querySelectorAll('.wdel').forEach(function (d) {
     d.onclick = function () {
       if (d.textContent !== t('sureQ')) { d.textContent = t('sureQ'); setTimeout(function () { d.textContent = '\u00d7'; }, 2500); return; }
@@ -1810,6 +1812,7 @@ function bAdmin() {
     DB.settings.geoOn = document.getElementById('geo-on').checked;
     var rv2 = parseInt(document.getElementById('geo-r').value, 10);
     DB.settings.radius = (rv2 > 0 && rv2 <= 5000) ? rv2 : 150;
+    DB.settings.locRefuse = document.getElementById('geo-ref').value === 'flag' ? 'flag' : 'block';
     save(); toast(t('saved')); go('admin', { tab: 'settings' });
   };
   var rs = document.getElementById('sp-reset');
@@ -1838,7 +1841,7 @@ function bAdmin() {
 }
 
 function importRows(txt) {
-  var nA = 0, nJ = 0, skip = 0, first = true;
+  var nA = 0, nJ = 0, skip = 0, dup = 0, first = true;
   txt.split(/\r?\n/).forEach(function (line) {
     line = line.trim(); if (!line) return;
     var parts = line.split('\t').map(function (p) { return p.trim(); }).filter(function (p) { return p; });
@@ -1851,13 +1854,13 @@ function importRows(txt) {
     if (parts.length >= 2) {
       var w = parts[0], s = parts.slice(1).join(', ');
       if (!DB.workers[w]) { skip++; return; }
-      if (DB.sites.indexOf(s) < 0) { DB.sites.push(s); nA++; }
+      var ex0 = findSite(s); if (ex0) { s = ex0; } else { DB.sites.push(s); nA++; }
       DB.jobs.push({ id: uid(), date: todayStr(), site: s, worker: w, done: false }); nJ++;
     } else {
-      if (DB.sites.indexOf(parts[0]) < 0) { DB.sites.push(parts[0]); nA++; }
+      if (findSite(parts[0])) dup++; else { DB.sites.push(parts[0]); nA++; }
     }
   });
-  return { nA: nA, nJ: nJ, skip: skip };
+  return { nA: nA, nJ: nJ, skip: skip, dup: dup };
 }
 function closeViewer() { var v = document.getElementById('photo-viewer'); if (v) v.parentNode.removeChild(v); }
 function openViewer(src, cap) {
@@ -2127,8 +2130,6 @@ function render() {
   }
   bind();
 }
-parseDeep(location.hash);
-render();
 
 /* ---- notifications with deep links (v1.3) ---- */
 function parseDeep(hs) {
@@ -2148,7 +2149,7 @@ function notifyJob(kind, job) {
     if (!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return;
     navigator.serviceWorker.ready.then(function (reg) {
       var w = reg.active || navigator.serviceWorker.controller; if (!w) return;
-      w.postMessage({ type: 'notify', delay: 0, title: kind === 'before' ? 'Take your before pictures' : 'Take your after pictures', body: job, tag: 'sns-' + kind + '-' + Date.now(), url: './#sns=' + kind + '&job=' + encodeURIComponent(job) });
+      w.postMessage({ type: 'notify', delay: 0, title: kind === 'before' ? t('notifBefore') : t('notifAfter'), body: job, tag: 'sns-' + kind + '-' + Date.now(), url: './#sns=' + kind + '&job=' + encodeURIComponent(job) });
     });
   } catch (e) {}
 }
@@ -2161,12 +2162,104 @@ window.addEventListener('hashchange', function () { if (parseDeep(location.hash)
 /* ---- update button (v1.2) ---- */
 document.addEventListener('click', function (e) {
   if (!e.target || e.target.id !== 'upd-app') return;
-  var b = e.target; b.textContent = 'Updating...';
+  var b = e.target; b.textContent = t('updating');
   var done = function () { location.reload(); };
   var clear = (window.caches && caches.keys) ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : Promise.resolve();
   var upd = ('serviceWorker' in navigator) ? navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.update() : null; }) : Promise.resolve();
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
+/* ===== Phase 1: quick fixes (v1.4) ===== */
+var APP_VER = '1.4';
+var APP_DATE = '8 Dec 2026';
+Object.assign(TR.en, {
+  loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
+  notifBefore: 'Take your before pictures', notifAfter: 'Take your after pictures',
+  delSiteBlocked: '{n} upcoming job(s) use this address. Delete or move those jobs first.',
+  dupAddress: 'This address already exists', impDup: 'duplicates skipped',
+  locRefuseTitle: 'When a worker refuses or has no location', locBlockOpt: 'Block check-in', locFlagOpt: 'Allow it, but flag it for Avi',
+  checkinNoteBlock: 'Your location is saved once, at this moment only. Check-in needs location access.',
+  checkinNoteFlag: 'Your location is saved once, at this moment only. If you refuse, you can still check in, but Avi will see a flag.',
+  noLocTag: 'no location', resetPin: 'Reset PIN', newPinIs: 'New PIN for {name}: {pin}\nTell the worker. It is not shown again.',
+  sessWarn: 'You will be logged out in {m} min (no activity)', stayIn: 'Stay logged in'
+});
+Object.assign(TR.nl, {
+  loginWrong: 'Naam of PIN is fout', updBtn: 'App updaten', updating: 'Bezig met updaten...',
+  notifBefore: 'Neem je voor-foto\u2019s', notifAfter: 'Neem je na-foto\u2019s',
+  delSiteBlocked: '{n} komende job(s) gebruiken dit adres. Verwijder of verplaats eerst die jobs.',
+  dupAddress: 'Dit adres bestaat al', impDup: 'dubbels overgeslagen',
+  locRefuseTitle: 'Als een werker locatie weigert of geen locatie heeft', locBlockOpt: 'Inchecken blokkeren', locFlagOpt: 'Toelaten, maar markeren voor Avi',
+  checkinNoteBlock: 'Je locatie wordt \u00e9\u00e9n keer opgeslagen, alleen op dit moment. Voor inchecken is locatietoegang nodig.',
+  checkinNoteFlag: 'Je locatie wordt \u00e9\u00e9n keer opgeslagen, alleen op dit moment. Weiger je, dan kun je toch inchecken, maar Avi ziet een markering.',
+  noLocTag: 'geen locatie', resetPin: 'PIN resetten', newPinIs: 'Nieuwe PIN voor {name}: {pin}\nGeef dit door aan de werker. Wordt niet meer getoond.',
+  sessWarn: 'Je wordt over {m} min uitgelogd (geen activiteit)', stayIn: 'Ingelogd blijven'
+});
+Object.assign(TR.fr, {
+  loginWrong: 'Nom ou PIN incorrect', updBtn: 'Mettre \u00e0 jour', updating: 'Mise \u00e0 jour...',
+  notifBefore: 'Prenez vos photos avant', notifAfter: 'Prenez vos photos apr\u00e8s',
+  delSiteBlocked: '{n} job(s) \u00e0 venir utilisent cette adresse. Supprimez ou d\u00e9placez-les d\u2019abord.',
+  dupAddress: 'Cette adresse existe d\u00e9j\u00e0', impDup: 'doublons ignor\u00e9s',
+  locRefuseTitle: 'Si un employ\u00e9 refuse ou n\u2019a pas de position', locBlockOpt: 'Bloquer le pointage', locFlagOpt: 'Autoriser, mais signaler \u00e0 Avi',
+  checkinNoteBlock: 'Votre position est enregistr\u00e9e une seule fois, \u00e0 cet instant. Le pointage n\u00e9cessite la localisation.',
+  checkinNoteFlag: 'Votre position est enregistr\u00e9e une seule fois, \u00e0 cet instant. Si vous refusez, vous pouvez pointer, mais Avi verra un signalement.',
+  noLocTag: 'sans position', resetPin: 'R\u00e9initialiser le PIN', newPinIs: 'Nouveau PIN pour {name} : {pin}\nTransmettez-le \u00e0 l\u2019employ\u00e9. Il ne sera plus affich\u00e9.',
+  sessWarn: 'D\u00e9connexion dans {m} min (inactivit\u00e9)', stayIn: 'Rester connect\u00e9'
+});
+function normSite(s) { return String(s || '').toLowerCase().replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ').trim(); }
+function findSite(s) { var n = normSite(s); for (var i = 0; i < DB.sites.length; i++) if (normSite(DB.sites[i]) === n) return DB.sites[i]; return null; }
+function jobsUsingSite(s) {
+  var td = todayStr();
+  var n = DB.jobs.filter(function (j) { return j.site === s && !j.done && j.date >= td; }).length;
+  return n + (DB.series || []).filter(function (x) { return x.site === s && (!x.end || x.end >= td); }).length;
+}
+function delSiteTap(d) {
+  var i = parseInt(d.getAttribute('data-i'), 10), s = DB.sites[i];
+  var n = jobsUsingSite(s);
+  if (n) { alert(t('delSiteBlocked').replace('{n}', n)); return; }
+  if (d.textContent !== t('sureQ')) { d.textContent = t('sureQ'); setTimeout(function () { d.textContent = '\u00d7'; }, 2500); return; }
+  DB.sites.splice(i, 1); save(); go('admin', { tab: 'jobs' });
+}
+function noLocTag(s) { return (s && (s.noLoc || !s.inLoc) && s.flagged) ? ' <span class="tag tag-low">' + t('noLocTag') + '</span>' : ''; }
+function bindResetPin() {
+  document.querySelectorAll('.wpin').forEach(function (b) {
+    b.onclick = function () {
+      var w = b.getAttribute('data-w'); if (!DB.workers[w]) return;
+      var used = Object.keys(DB.workers).map(function (x) { return DB.workers[x].pin; }).concat([DB.adminPin]);
+      var pin; do { pin = ('000' + Math.floor(Math.random() * 10000)).slice(-4); } while (used.indexOf(pin) >= 0);
+      DB.workers[w].pin = pin; save();
+      alert(t('newPinIs').replace('{name}', w).replace('{pin}', pin));
+    };
+  });
+}
+/* admin idle warning + activity tracking (item 14) */
+(function () {
+  var lastTouch = 0;
+  function activity() {
+    if (!session || session.role !== 'admin') return;
+    var n = Date.now(); if (n - lastTouch < 4000) return; lastTouch = n;
+    session.at = n; setSession(session);
+    var w = document.getElementById('idle-warn'); if (w) w.remove();
+  }
+  ['click', 'keydown', 'touchstart'].forEach(function (e) { document.addEventListener(e, activity, { passive: true }); });
+  setInterval(function () {
+    if (!session || session.role !== 'admin') { var x = document.getElementById('idle-warn'); if (x) x.remove(); return; }
+    var left = ADMIN_SESSION_MIN * 60000 - (Date.now() - (session.at || 0));
+    var w = document.getElementById('idle-warn');
+    if (left <= 0) { if (w) w.remove(); render(); return; }
+    if (left <= 180000) {
+      var m = Math.max(1, Math.ceil(left / 60000));
+      if (!w) {
+        w = document.createElement('div'); w.id = 'idle-warn';
+        w.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:9000;background:#92400e;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between';
+        document.body.appendChild(w);
+      }
+      w.innerHTML = '<span>' + t('sessWarn').replace('{m}', m) + '</span><button style="background:#fff;color:#92400e;border:0;border-radius:8px;padding:8px 12px;font-weight:700">' + t('stayIn') + '</button>';
+    } else if (w) w.remove();
+  }, 15000);
+})();
+
+parseDeep(location.hash);
+render();
+
 </script>
 </body>
 </html>
