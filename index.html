@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.17.4</title>
+<title>Spik en Span - worker app v1.17.5</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -1280,8 +1280,8 @@ function rScan() {
     '<div id="scanbox-file" style="display:none"></div>' +
     '<div class="note hidden" id="sc-status" style="background:#e8f5e9;color:#1b5e20"></div>' +
     '<div class="err" id="sc-err"></div>' +
-    '<button class="btn btn-primary" id="sc-start">' + t('startCamera') + '</button>' +
-    '<div class="btn btn-amber" style="position:relative;overflow:hidden">' + t('scanFromPhoto') + '<input type="file" id="sc-photo" accept="image/*" capture="environment" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;font-size:40px"></div>' +
+    '<div class="btn btn-primary btn-big" style="position:relative;overflow:hidden">' + t('scanFromPhoto') + '<input type="file" id="sc-photo" accept="image/*" capture="environment" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;font-size:40px"></div>' +
+    '<button class="btn btn-outline" id="sc-start">' + t('liveScan') + '</button>' +
     '<div class="btn btn-outline" style="position:relative;overflow:hidden">' + t('uploadLib') + '<input type="file" id="sc-photo2" accept="image/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;font-size:40px"></div>' +
     '<label class="f">' + t('orType') + '</label>' +
     '<div class="btnrow" style="align-items:flex-start"><input type="text" id="sc-manual" inputmode="numeric" placeholder="' + t('manualPh') + '" style="margin:0"><button class="btn btn-outline" id="sc-manual-go" style="margin:0;flex:0 0 90px">' + t('use') + '</button></div>' +
@@ -1403,7 +1403,6 @@ function bScan() {
     stopScanner(function () { handleScan(decoded, dir); });
   }
   document.getElementById('sc-start').onclick = startCam;
-  startCam();
   ['sc-photo', 'sc-photo2'].forEach(function (id) {
     var spf = document.getElementById(id);
     spf.onchange = function () {
@@ -2388,7 +2387,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.17.4';
+var APP_VER = '1.17.5';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -4517,9 +4516,9 @@ Object.assign(TR.nl, { lgChoose: 'Kies je naam', adPinHint: 'Gebruik de admin-pi
 Object.assign(TR.fr, { lgChoose: 'Choisissez votre nom', adPinHint: 'Utilisez le PIN admin que vous avez d\u00e9fini.', frPin: 'Vous utilisez encore le PIN admin par d\u00e9faut. Changez-le dans Param\u00e8tres (engrenage) > PIN admin.', frGeoOn: 'Le contr\u00f4le de position est ACTIV\u00c9 : les employ\u00e9s ne peuvent pointer qu\u2019\u00e0 moins de {r} m de l\u2019adresse et doivent autoriser la position. D\u00e9sactivable dans Param\u00e8tres.', frGeoOff: 'Le contr\u00f4le de position est D\u00c9SACTIV\u00c9. Activable dans Param\u00e8tres.', frAs2: ' Ou importez-en beaucoup depuis Excel.', frJs2: ' Ou importez les travaux depuis Excel (onglet Jobs).' });
 
 /* ===== v1.17.3: ask for camera permission at most once ===== */
-Object.assign(TR.en, { liveCam: 'Live camera preview (may ask permission)', a2hs: 'Tip: add this app to your Home Screen (Share, then Add to Home Screen). ' });
-Object.assign(TR.nl, { liveCam: 'Live camerabeeld (kan toestemming vragen)', a2hs: 'Tip: zet deze app op je beginscherm (Deel, dan Zet op beginscherm). Dan onthoudt de telefoon de cameratoestemming.' });
-Object.assign(TR.fr, { liveCam: 'Aper\u00e7u cam\u00e9ra en direct (peut demander l\u2019autorisation)', a2hs: 'Astuce : ajoutez l\u2019appli \u00e0 l\u2019\u00e9cran d\u2019accueil (Partager, puis Sur l\u2019\u00e9cran d\u2019accueil). Le t\u00e9l\u00e9phone m\u00e9morise alors l\u2019autorisation cam\u00e9ra.' });
+Object.assign(TR.en, { liveScan: 'Live scanner (may ask camera permission)',  liveCam: 'Live camera preview (may ask permission)', a2hs: 'Tip: add this app to your Home Screen (Share, then Add to Home Screen). ' });
+Object.assign(TR.nl, { liveScan: 'Live scanner (kan cameratoestemming vragen)',  liveCam: 'Live camerabeeld (kan toestemming vragen)', a2hs: 'Tip: zet deze app op je beginscherm (Deel, dan Zet op beginscherm). Dan onthoudt de telefoon de cameratoestemming.' });
+Object.assign(TR.fr, { liveScan: 'Scanner en direct (peut demander l\u2019autorisation cam\u00e9ra)',  liveCam: 'Aper\u00e7u cam\u00e9ra en direct (peut demander l\u2019autorisation)', a2hs: 'Astuce : ajoutez l\u2019appli \u00e0 l\u2019\u00e9cran d\u2019accueil (Partager, puis Sur l\u2019\u00e9cran d\u2019accueil). Le t\u00e9l\u00e9phone m\u00e9morise alors l\u2019autorisation cam\u00e9ra.' });
 var _setSession37 = setSession;
 setSession = function (s) { if (!s && typeof hardStopScanner === 'function') hardStopScanner(); return _setSession37.apply(this, arguments); };
 function releaseCameras() { try { if (typeof stopCamStream === 'function') stopCamStream(); } catch (e) {} try { hardStopScanner(); } catch (e) {} }
