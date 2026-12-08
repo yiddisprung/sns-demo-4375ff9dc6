@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.9.1 (demo)</title>
+<title>Spik en Span - worker app v1.10.0 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -283,6 +283,10 @@ input[type=text], input[type=password], input[type=number], input[type=time], in
 .fd-dates input { min-width:0; width:100%; font-size:16px; padding:10px 6px; } .fd-dates label { min-width:0; }
 .adt th { font-size:12px; padding:8px 3px; } .adt td { padding:10px 3px; font-size:15px; } .adt td.adn { min-width:110px; } .adt { table-layout:auto; }
 .adt th:nth-child(2), .adt td:nth-child(2), .adt th:nth-child(4), .adt td:nth-child(4), .adt th:nth-child(5), .adt td:nth-child(5) { text-align:center; width:1%; }
+.sk-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:flex-end}
+.sk-box{background:#fff;width:100%;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+.sk-job{border-top:1px solid #e5e7eb;padding:10px 0}.sk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sk-pick.spare,.wspare.on{background:#fef3c7;border-color:#f59e0b}
 
 </style>
 </head>
@@ -2331,7 +2335,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.9.1';
+var APP_VER = '1.10.0';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -3515,7 +3519,7 @@ function enhanceBoard() {
       b.onclick = function () {
         var j = DB.jobs.find(function (x) { return x.id === b.getAttribute('data-id'); }); if (!j) return;
         var cnt = {}; DB.jobs.forEach(function (x) { if (x.date === todayStr()) cnt[x.worker] = (cnt[x.worker] || 0) + 1; });
-        var ws = Object.keys(DB.workers).filter(function (w) { return w !== j.worker; }).sort(function (a, c) { return (cnt[c] || 0) - (cnt[a] || 0) || a.localeCompare(c); });
+        var ws = Object.keys(DB.workers).filter(function (w) { return w !== j.worker; }).sort(function (a, c) { return ((DB.workers[c]||{}).spare?1:0) - ((DB.workers[a]||{}).spare?1:0) || (cnt[a] || 0) - (cnt[c] || 0) || a.localeCompare(c); });
         Wheel.sheet({ title: t('bdReassign') + ' - ' + j.site, wheels: [{ key: 'w', items: ws.map(function (w) { return { v: w, label: w.replace(/ \(demo\)$/, ''), sub: cnt[w] ? cnt[w] + '' : '' }; }), noSort: true, rail: false, value: ws[0] }],
           okLabel: function (st) { return t('bdReassign') + ' \u2192 ' + (st['_l_w'] || ''); },
           onOk: function (st) { if (st.w) { j.worker = st.w; save(); render(); } } });
@@ -3828,6 +3832,71 @@ enhanceRules = function () {
     };
   }
 };
+
+/* ===== Phase 5 items 20 + 48: sick-day reassign and spare pool ===== */
+Object.assign(TR.en, { skReassign: 'Reassign jobs', skTitle: 'Sick: reassign jobs', skNoJobs: 'No open jobs for this day.', skSpare: 'Spare', skSpareTip: 'Spare worker (suggested first)', skDone: 'Close', skAll: 'All jobs reassigned', skMoved: 'Reassigned to', skOthers: 'Others', skSpares: 'Spares', skJobsFor: 'Jobs on' });
+Object.assign(TR.nl, { skReassign: 'Jobs herverdelen', skTitle: 'Ziek: jobs herverdelen', skNoJobs: 'Geen open jobs voor deze dag.', skSpare: 'Reserve', skSpareTip: 'Reserve-werknemer (eerst voorgesteld)', skDone: 'Sluiten', skAll: 'Alle jobs herverdeeld', skMoved: 'Herverdeeld naar', skOthers: 'Anderen', skSpares: 'Reserves', skJobsFor: 'Jobs op' });
+Object.assign(TR.fr, { skReassign: 'R\u00e9attribuer', skTitle: 'Malade : r\u00e9attribuer les jobs', skNoJobs: 'Aucun job ouvert ce jour.', skSpare: 'Rempla\u00e7ant', skSpareTip: 'Rempla\u00e7ant (propos\u00e9 en premier)', skDone: 'Fermer', skAll: 'Tous les jobs r\u00e9attribu\u00e9s', skMoved: 'R\u00e9attribu\u00e9 \u00e0', skOthers: 'Autres', skSpares: 'Rempla\u00e7ants', skJobsFor: 'Jobs le' });
+function isSpare(w) { return !!(DB.workers[w] || {}).spare; }
+function suggestFor(j, excl) {
+  var cnt = {}; DB.jobs.forEach(function (x) { if (x.date === j.date) cnt[x.worker] = (cnt[x.worker] || 0) + 1; });
+  return Object.keys(DB.workers).filter(function (w) { return w !== excl && w !== j.worker; }).sort(function (a, b) {
+    return (isSpare(b) ? 1 : 0) - (isSpare(a) ? 1 : 0) || (cnt[a] || 0) - (cnt[b] || 0) || a.localeCompare(b);
+  }).map(function (w) { return { w: w, n: cnt[w] || 0, spare: isSpare(w) }; });
+}
+function moveJob(j, w) {
+  var se = seriesOf(j); j.worker = w;
+  if (se) { se.overrides = se.overrides || {}; if (w !== se.worker) se.overrides[j.date] = w; else delete se.overrides[j.date]; }
+  save();
+}
+function sickSheet(r) {
+  var old = document.getElementById('sk-ov'); if (old) old.remove();
+  var date = r.date || todayStr();
+  var ov = document.createElement('div'); ov.id = 'sk-ov'; ov.className = 'sk-ov';
+  function draw() {
+    var jobs = DB.jobs.filter(function (j) { return j.worker === r.worker && j.date === date && !j.done && jobStatus(j) !== 'progress'; });
+    var h = '<div class="sk-box"><div style="font-weight:700;font-size:18px">' + t('skTitle') + '</div><div class="muted">' + esc(r.worker.replace(/ \(demo\)$/, '')) + ' &middot; ' + t('skJobsFor') + ' ' + esc(fmtDay(date)) + '</div>';
+    if (!jobs.length) h += '<p class="muted" style="margin:14px 0">' + (r._moved ? '&#10004; ' + t('skAll') : t('skNoJobs')) + '</p>';
+    jobs.forEach(function (j) {
+      h += '<div class="sk-job"><div><b>' + esc(j.site) + '</b>' + (j.time ? ' <span class="muted small">&#128337; ' + esc(j.time) + '</span>' : '') + '</div><div class="sk-chips">' +
+        suggestFor(j, r.worker).map(function (s) { return '<button class="chip sk-pick' + (s.spare ? ' spare' : '') + '" data-id="' + j.id + '" data-w="' + esc(s.w) + '">' + (s.spare ? '&#9733; ' : '') + esc(s.w.replace(/ \(demo\)$/, '')) + (s.n ? ' <span class="muted small">' + s.n + '</span>' : '') + '</button>'; }).join('') + '</div></div>';
+    });
+    h += '<button class="btn btn-outline" id="sk-close" style="margin-top:12px">' + t('skDone') + '</button></div>';
+    ov.innerHTML = h;
+    ov.querySelectorAll('.sk-pick').forEach(function (b) { b.onclick = function () {
+      var j = DB.jobs.find(function (x) { return x.id === b.getAttribute('data-id'); }); if (!j) return;
+      moveJob(j, b.getAttribute('data-w')); r._moved = true; toast(t('skMoved') + ' ' + b.getAttribute('data-w').replace(/ \(demo\)$/, '')); draw();
+    }; });
+    ov.querySelector('#sk-close').onclick = function () { ov.remove(); render(); };
+  }
+  draw(); document.body.appendChild(ov);
+}
+function enhanceSick() {
+  if (!session || session.role !== 'admin') return;
+  var card = document.getElementById('adm-req');
+  if (card && !card._sk) {
+    card._sk = 1;
+    var open = DB.requests.filter(function (r) { return r.status !== 'done'; });
+    var rows = card.querySelectorAll('.row');
+    open.forEach(function (r, i) {
+      if (r.type !== 'sick' || !rows[i]) return;
+      var v = rows[i].querySelector('.v'); if (!v) return;
+      var b = document.createElement('button'); b.className = 'chip'; b.textContent = t('skReassign'); b.style.marginRight = '6px';
+      b.onclick = function () { sickSheet(r); }; v.insertBefore(b, v.firstChild);
+    });
+  }
+  if (S.params.tab === 'workers') {
+    document.querySelectorAll('.wpin').forEach(function (b) {
+      if (b.parentNode.querySelector('.wspare')) return;
+      var w = b.getAttribute('data-w'), c = document.createElement('button');
+      c.className = 'chip wspare' + (isSpare(w) ? ' on' : ''); c.title = t('skSpareTip'); c.innerHTML = '&#9733; ' + t('skSpare');
+      c.onclick = function () { DB.workers[w].spare = !DB.workers[w].spare; save(); render(); };
+      b.parentNode.insertBefore(c, b);
+    });
+  }
+}
+var _renderBase26 = render;
+render = function () { _renderBase26.apply(this, arguments); try { enhanceSick(); } catch (e) { console.error(e); } };
 
 parseDeep(location.hash);
 render();
