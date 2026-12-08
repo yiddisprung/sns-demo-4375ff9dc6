@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.17.3</title>
+<title>Spik en Span - worker app v1.17.4</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -291,6 +291,7 @@ input[type=text], input[type=password], input[type=number], input[type=time], in
 .wk-row{flex-wrap:wrap}.wk-row .t{flex:1 1 100%;min-width:0}.wk-row .v{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin-top:6px}
 .err:empty{display:none !important}
 .pill-sm{min-height:44px!important;font-size:15px!important;padding:8px 18px!important;width:auto!important;flex:0 0 auto!important;border-radius:22px}
+
 
 </style>
 </head>
@@ -1257,16 +1258,8 @@ function keepHolder() {
   return h;
 }
 /* leaving the scan screen: pause decoding but keep the camera stream open, so the phone does not ask for permission again */
-function stopScanner(cb) {
-  if (scanAssist) { clearInterval(scanAssist); scanAssist = null; }
-  window.__scanCb = null;
-  if (!scanner) return cb && cb();
-  try { scanner.pause(false); } catch (e) {}
-  var box = document.getElementById('scanbox');
-  if (box && box === scanKeepEl) keepHolder().appendChild(box);
-  clearTimeout(scanIdle); scanIdle = setTimeout(function () { hardStopScanner(); }, 15 * 60 * 1000);
-  cb && cb();
-}
+/* leaving the scan screen: release the camera completely (the iPhone camera indicator must go off) */
+function stopScanner(cb) { hardStopScanner(cb); }
 function hardStopScanner(cb) {
   clearTimeout(scanIdle); scanIdle = null; window.__scanCb = null;
   if (scanAssist) { clearInterval(scanAssist); scanAssist = null; }
@@ -2395,7 +2388,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.17.3';
+var APP_VER = '1.17.4';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -4524,19 +4517,17 @@ Object.assign(TR.nl, { lgChoose: 'Kies je naam', adPinHint: 'Gebruik de admin-pi
 Object.assign(TR.fr, { lgChoose: 'Choisissez votre nom', adPinHint: 'Utilisez le PIN admin que vous avez d\u00e9fini.', frPin: 'Vous utilisez encore le PIN admin par d\u00e9faut. Changez-le dans Param\u00e8tres (engrenage) > PIN admin.', frGeoOn: 'Le contr\u00f4le de position est ACTIV\u00c9 : les employ\u00e9s ne peuvent pointer qu\u2019\u00e0 moins de {r} m de l\u2019adresse et doivent autoriser la position. D\u00e9sactivable dans Param\u00e8tres.', frGeoOff: 'Le contr\u00f4le de position est D\u00c9SACTIV\u00c9. Activable dans Param\u00e8tres.', frAs2: ' Ou importez-en beaucoup depuis Excel.', frJs2: ' Ou importez les travaux depuis Excel (onglet Jobs).' });
 
 /* ===== v1.17.3: ask for camera permission at most once ===== */
-Object.assign(TR.en, { liveCam: 'Live camera preview (may ask permission)', a2hs: 'Tip: add this app to your Home Screen (Share, then Add to Home Screen). The phone then remembers the camera permission.' });
+Object.assign(TR.en, { liveCam: 'Live camera preview (may ask permission)', a2hs: 'Tip: add this app to your Home Screen (Share, then Add to Home Screen). ' });
 Object.assign(TR.nl, { liveCam: 'Live camerabeeld (kan toestemming vragen)', a2hs: 'Tip: zet deze app op je beginscherm (Deel, dan Zet op beginscherm). Dan onthoudt de telefoon de cameratoestemming.' });
 Object.assign(TR.fr, { liveCam: 'Aper\u00e7u cam\u00e9ra en direct (peut demander l\u2019autorisation)', a2hs: 'Astuce : ajoutez l\u2019appli \u00e0 l\u2019\u00e9cran d\u2019accueil (Partager, puis Sur l\u2019\u00e9cran d\u2019accueil). Le t\u00e9l\u00e9phone m\u00e9morise alors l\u2019autorisation cam\u00e9ra.' });
 var _setSession37 = setSession;
 setSession = function (s) { if (!s && typeof hardStopScanner === 'function') hardStopScanner(); return _setSession37.apply(this, arguments); };
-document.addEventListener('visibilitychange', function () {
-  if (document.visibilityState !== 'visible' || !scanner || !scanKeepEl) return;
-  var v = scanKeepEl.querySelector('video'), tr = v && v.srcObject && v.srcObject.getVideoTracks()[0];
-  if (!tr || tr.readyState !== 'live') { hardStopScanner(); return; }
-  if (v.paused && document.getElementById('scanbox') === scanKeepEl) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-});
+function releaseCameras() { try { if (typeof stopCamStream === 'function') stopCamStream(); } catch (e) {} try { hardStopScanner(); } catch (e) {} }
+document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') releaseCameras(); });
+window.addEventListener('pagehide', releaseCameras);
 function isInstalled() { try { return !!(window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; } }
 function enhanceCamHint() {
+  return; /* hint removed in 1.17.4: it promised remembered permission */
   if (!session || isInstalled() || document.getElementById('a2hs')) return;
   var host = null;
   if (S.screen === 'cam' || S.screen === 'scan') host = document.querySelector('#app .card .note, #app .card');
