@@ -4627,7 +4627,7 @@ function enhanceAddNew() {
   if (!session || session.role !== 'admin' || S.params.tab !== 'addr' || document.getElementById('an-open')) return;
   var card = document.querySelector('.card.ad'); if (!card) return;
   var b = document.createElement('button'); b.className = 'btn btn-primary btn-big'; b.id = 'an-open'; b.textContent = t('anBtn'); b.style.marginBottom = '10px';
-  card.parentNode.insertBefore(b, card); b.onclick = openAddAddress;
+  var wrapEl = document.getElementById('ad-wrap'); (wrapEl || card).parentNode.insertBefore(b, wrapEl || card); b.onclick = openAddAddress;
   if (!DB.sites.length) { var nm = card.querySelector('p.muted'); if (nm) nm.remove(); card.insertAdjacentHTML('afterbegin', '<p class="muted" style="margin:6px 0 10px">' + t('anEmpty') + '</p>'); }
 }
 var _renderBase35 = render;
