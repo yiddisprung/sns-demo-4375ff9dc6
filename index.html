@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.16.2 (demo)</title>
+<title>Spik en Span - worker app v1.16.3 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -1539,9 +1539,12 @@ function bNewProduct() {
   document.getElementById('np-name').addEventListener('input', prefill);
   document.getElementById('np-name').addEventListener('change', prefill);
   document.getElementById('np-go').onclick = function () {
-    var name = document.getElementById('np-name').value.trim() || code;
+    var name = document.getElementById('np-name').value.trim();
     var pack = parseInt(document.getElementById('np-pack').value, 10);
     var e = document.getElementById('np-err');
+    if (!name) { e.textContent = t('npNameReq'); e.style.display = 'block'; return; }
+    if (name.length > 60) { e.textContent = t('npNameLong'); e.style.display = 'block'; return; }
+    if (kind === 'box' && document.getElementById('np-pack').value.trim() && (!(pack >= 1 && pack <= 500))) { e.textContent = t('npPackRange'); e.style.display = 'block'; return; }
     var ex = findByName(name);
     if (kind === 'box' && (!pack || pack < 1)) { if (ex && DB.products[ex].packSize > 1) pack = DB.products[ex].packSize; else { e.textContent = t('enterPack'); e.style.display = 'block'; return; } }
     var key;
@@ -2338,7 +2341,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.16.2';
+var APP_VER = '1.16.3';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -4226,7 +4229,7 @@ function enhancePhase6() {
       ec.querySelectorAll('.p6-inv').forEach(function (b) { b.onclick = function () { var x = DB.extras.find(function (y) { return y.id === b.getAttribute('data-id'); }); x.invoiced = true; x.invoicedTs = Date.now(); save(); render(); }; });
       ec.querySelectorAll('.p6-uninv').forEach(function (b) { b.onclick = function () { var x = DB.extras.find(function (y) { return y.id === b.getAttribute('data-id'); }); x.invoiced = false; delete x.invoicedTs; save(); render(); }; });
     }
-    if (tab === 'now' && !document.getElementById('p6-week')) {
+    if (tab === 'now' && S.screen === 'admin' && !document.getElementById('p6-week')) {
       var w = weekSummary(), txt = t('p6Week') + '\n' + w.done + ' ' + t('p6Done') + ', ' + w.missed + ' ' + t('p6Missed') + '\n' + w.hours + ' ' + t('p6HoursW') + '\n' + w.low + ' ' + t('p6LowSt') + '\n' + w.compl + ' ' + t('p6ComplN') + '\n' + w.extras + ' ' + t('p6ExtrasN');
       var wc = document.createElement('div'); wc.className = 'card'; wc.id = 'p6-week';
       wc.innerHTML = '<div style="font-weight:700;margin-bottom:4px">' + t('p6Week') + '</div><div>' + w.done + ' ' + t('p6Done') + ' &middot; ' + w.missed + ' ' + t('p6Missed') + '</div><div>' + w.hours + ' ' + t('p6HoursW') + '</div><div>' + w.low + ' ' + t('p6LowSt') + ' &middot; ' + w.compl + ' ' + t('p6ComplN') + ' &middot; ' + w.extras + ' ' + t('p6ExtrasN') + '</div><button class="btn btn-outline" id="p6-copy" style="margin-top:8px">' + t('p6CopyS') + '</button>';
@@ -4339,6 +4342,25 @@ var _renderBase34 = render;
 render = function () { _renderBase34.apply(this, arguments); try { enhanceUnknown(); } catch (e) { console.error(e); } };
 var _sse34 = showScanErr;
 showScanErr = function () { _sse34.apply(this, arguments); try { enhanceUnknown(); } catch (e) { console.error(e); } };
+Object.assign(TR.en, { npNameReq: 'Product name is required', npNameLong: 'Product name is too long (max 60 characters)', npPackRange: 'Units per box: whole number from 1 to 500', ukBadge: 'unknown barcode(s) waiting', ukPhotoOf: 'Photo sent by' });
+Object.assign(TR.nl, { npNameReq: 'Productnaam is verplicht', npNameLong: 'Productnaam is te lang (max 60 tekens)', npPackRange: 'Stuks per doos: geheel getal van 1 tot 500', ukBadge: 'onbekende barcode(s) wachten', ukPhotoOf: 'Foto gestuurd door' });
+Object.assign(TR.fr, { npNameReq: 'Le nom du produit est obligatoire', npNameLong: 'Nom du produit trop long (max 60 caract\u00e8res)', npPackRange: 'Unit\u00e9s par bo\u00eete : entier de 1 \u00e0 500', ukBadge: 'code(s)-barres inconnu(s) en attente', ukPhotoOf: 'Photo envoy\u00e9e par' });
+function enhanceUnknown2() {
+  if (!session || session.role !== 'admin') return;
+  if (S.screen === 'admin' && (S.params.tab || 'now') === 'now' && !document.getElementById('uk-badge')) {
+    var n = (DB.unknownScans || []).filter(function (u) { return u.status === 'open' && !findCode(u.code); }).length;
+    var host = document.querySelector('#app .card'); if (n && host) {
+      var b = document.createElement('button'); b.id = 'uk-badge'; b.className = 'btn btn-outline'; b.style.marginBottom = '10px'; b.innerHTML = '&#10067; ' + n + ' ' + t('ukBadge');
+      b.onclick = function () { go('admin', { tab: 'stock' }); }; host.parentNode.insertBefore(b, host);
+    }
+  }
+  if (S.screen === 'newproduct' && !document.getElementById('np-uphoto')) {
+    var u = (DB.unknownScans || []).filter(function (x) { return x.code === S.params.barcode && x.photo; }).pop(), nt = document.querySelector('#app .note');
+    if (u && nt) nt.insertAdjacentHTML('afterend', '<div id="np-uphoto" class="muted small" style="margin:6px 0">' + t('ukPhotoOf') + ' ' + esc(u.worker) + '<br><img src="' + u.photo + '" style="max-width:100%;max-height:220px;border-radius:10px" alt=""></div>');
+  }
+}
+var _renderBase34b = render;
+render = function () { _renderBase34b.apply(this, arguments); try { enhanceUnknown2(); } catch (e) { console.error(e); } };
 
 /* ===== v1.16.1: add address with saved location, from the Addresses tab ===== */
 Object.assign(TR.en, { anNoRes: 'No results. Check the spelling or type the full address and save.', anBtn: '+ Add address', anTitle: 'Add address', anHint: 'Type street, number and town, for example: Meir 45 Antwerpen', anFinding: 'Finding location...', anFound: 'Location saved', anNotFound: 'Location not found. You can save anyway and add it later.', anNoNet: 'Address search is not reachable. Check your connection, or type the full address and save.', anSave: 'Save address', anHere: 'Use my current location', anHereOk: 'Current location saved', anHereNo: 'Could not read your location', anEmpty: 'No addresses yet. Add your first address, its location is saved with it.', anShort: 'Enter street, number and town', anSaved: 'Address added', anNoNum: 'Add a house number', anPick: 'Choose a suggestion or type the full address' });
@@ -4376,7 +4398,7 @@ function openAddAddress() {
     if (!/\d/.test(v)) { showEr(t('anNoNum')); return; }
     if (findSite(v)) { showEr(t('dupAddress')); return; }
     var b = this;
-    function fin() { DB.sites.push(v); siteInfo(v); if (coords) setCoords(v, coords); save(); closeSheet(); toast(t('anSaved') + (coords ? ' (' + t('coordsOk') + ')' : ' (' + t('noCoords') + ')')); AD.q = ''; render(); }
+    function fin() { DB.sites.push(v); siteInfo(v); if (coords) setCoords(v, coords); save(); closeSheet(); toast(coords ? t('anSaved') + ' (' + t('coordsOk') + ')' : t('anNoLoc')); AD.q = ''; render(); }
     if (coords || locSeq === 0) { if (!coords) { busy(b, true); addrLocate(v).then(function (c) { busy(b, false); coords = c; fin(); }); } else fin(); } else { fin(); }
   };
   setTimeout(function () { q.focus(); }, 100);
@@ -4389,16 +4411,19 @@ function enhanceAddNew() {
   if (!DB.sites.length) { var nm = card.querySelector('p.muted'); if (nm) nm.remove(); card.insertAdjacentHTML('afterbegin', '<p class="muted" style="margin:6px 0 10px">' + t('anEmpty') + '</p>'); }
 }
 var _renderBase35 = render;
-render = function () { _renderBase35.apply(this, arguments); try { if (!session) closeSheet(); enhanceAddrTab(); enhanceAddNew(); } catch (e) { console.error(e); } setTimeout(function () { try { enhanceAddrTab(); enhanceAddNew(); } catch (e) {} }, 250); };
+render = function () { if (session && session.role === 'admin' && S.screen === 'login') S.screen = 'admin'; _renderBase35.apply(this, arguments); try { if (!session) closeSheet(); enhanceAddrTab(); enhanceAddNew(); } catch (e) { console.error(e); } setTimeout(function () { try { enhanceAddrTab(); enhanceAddNew(); } catch (e) {} }, 250); };
 Object.assign(TR.en, { sk_revLbl: 'reversal of a mistaken take', sk_thrName: 'Low-stock limit' });
 Object.assign(TR.nl, { sk_revLbl: 'terugboeking van een vergissing', sk_thrName: 'Minimumvoorraad' });
 Object.assign(TR.fr, { sk_revLbl: 'annulation d\u2019un retrait par erreur', sk_thrName: 'Stock minimum' });
-Object.assign(TR.en, { kh_warn: '{w} still holds key(s) {k}. Get them back and reassign in Stock > Keys.' });
-Object.assign(TR.nl, { kh_warn: '{w} heeft nog sleutel(s) {k}. Haal ze terug en wijs opnieuw toe in Voorraad > Sleutels.' });
-Object.assign(TR.fr, { kh_warn: '{w} d\u00e9tient encore la/les cl\u00e9(s) {k}. R\u00e9cup\u00e9rez-les et r\u00e9attribuez dans Stock > Cl\u00e9s.' });
+Object.assign(TR.en, { kh_warn: '{w} still holds key(s) {k}. Get them back and reassign in Workers > Key log.' });
+Object.assign(TR.nl, { kh_warn: '{w} heeft nog sleutel(s) {k}. Haal ze terug en wijs opnieuw toe in Werknemers > Sleutellog.' });
+Object.assign(TR.fr, { kh_warn: '{w} d\u00e9tient encore la/les cl\u00e9(s) {k}. R\u00e9cup\u00e9rez-les et r\u00e9attribuez dans Employ\u00e9s > Journal des cl\u00e9s.' });
 Object.assign(TR.en, { kh_noaddr: 'no address linked' });
 Object.assign(TR.nl, { kh_noaddr: 'geen adres gekoppeld' });
 Object.assign(TR.fr, { kh_noaddr: 'aucune adresse li\u00e9e' });
+Object.assign(TR.en, { anNoLoc: 'Saved without location. Open the address later to add it.' });
+Object.assign(TR.nl, { anNoLoc: 'Opgeslagen zonder locatie. Open het adres later om die toe te voegen.' });
+Object.assign(TR.fr, { anNoLoc: 'Enregistr\u00e9e sans position. Ouvrez l\u2019adresse plus tard pour l\u2019ajouter.' });
 
 parseDeep(location.hash);
 render();
