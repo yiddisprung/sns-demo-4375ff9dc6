@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.9.0 (demo)</title>
+<title>Spik en Span - worker app v1.9.1 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2331,7 +2331,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.9.0';
+var APP_VER = '1.9.1';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -3798,6 +3798,36 @@ function enhanceRules() {
 }
 var _renderBase11 = render;
 render = function () { _renderBase11.apply(this, arguments); try { enhanceRules(); } catch (e) { console.error(e); } };
+/* v1.9.1 tester fixes */
+Object.assign(TR.en, { photosHint: 'Photos required before you can check out', badMissed: 'Enter a whole number from 0 to 600' });
+Object.assign(TR.nl, { photosHint: "Foto's verplicht voordat je kunt uitchecken", badMissed: 'Geef een geheel getal van 0 tot 600' });
+Object.assign(TR.fr, { photosHint: 'Photos obligatoires avant de pouvoir sortir', badMissed: 'Entrez un nombre entier de 0 \u00e0 600' });
+var _boardHTML25 = boardHTML;
+boardHTML = function () {
+  var h = _boardHTML25.apply(this, arguments);
+  (DB.jobs || []).forEach(function (j) {
+    if (!/^\d\d:\d\d$/.test(j.time || '')) return;
+    h = h.replace(new RegExp('(bd-open" data-id="' + j.id + '">[^<]*</button>)'), '$1 <span class="muted small">&#128337; ' + j.time + '</span>');
+  });
+  return h;
+};
+var _enh25 = enhanceRules;
+enhanceRules = function () {
+  _enh25.apply(this, arguments);
+  if (!session) return;
+  if (session.role === 'worker' && S.screen === 'job' && !document.getElementById('jb-hint')) {
+    var j = DB.jobs.find(function (x) { return x.id === S.params.jobId; }), sb = document.querySelector('.stepbar'), bb = document.querySelector('.btn-big');
+    if (j && !j.done && photoReq(j) && (sb || bb)) (sb || bb).insertAdjacentHTML(sb ? 'afterend' : 'beforebegin', '<div class="note" id="jb-hint" style="margin:8px 0">&#128247; ' + t('photosHint') + '</div>');
+  }
+  var mi = document.getElementById('rl-min');
+  if (mi && !mi._v) {
+    mi._v = 1; mi.onchange = function () {
+      var raw = mi.value.trim(), m = /^\d+$/.test(raw) ? parseInt(raw, 10) : -1;
+      if (m < 0 || m > 600) { toast(t('badMissed')); mi.value = missedMinutes(); return; }
+      DB.settings = DB.settings || {}; DB.settings.missedMin = m; save(); toast(t('rulesSaved'));
+    };
+  }
+};
 
 parseDeep(location.hash);
 render();
