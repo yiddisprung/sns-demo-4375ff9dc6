@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.11.2 (demo)</title>
+<title>Spik en Span - worker app v1.12.1 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2337,7 +2337,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.11.2';
+var APP_VER = '1.12.1';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -3984,9 +3984,9 @@ function enhanceDefaults2() {
   if (session.role === 'worker') {
     if (S.screen === 'schedule' && !document.getElementById('sd2-wk')) {
       var d = new Date(); var mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).getTime();
-      var ms = 0; DB.sessions.forEach(function (s) { if (s.worker === session.name && s.inTs >= mon) ms += (s.outTs || Date.now()) - s.inTs; });
-      var h = Math.floor(ms / 3600000), m = Math.round(ms % 3600000 / 60000), bk = document.getElementById('sc2-back');
-      if (bk) bk.insertAdjacentHTML('afterend', '<div class="card" id="sd2-wk"><b>' + t('sd2Week') + ':</b> ' + h + 'h ' + m + 'm ' + t('sd2Worked') + '</div>');
+      var ms = 0; mySessions().forEach(function (s) { if (!s.outTs || s.autoClosed) return; if (s.inTs >= mon) ms += s.outTs - s.inTs; });
+      var bk = document.getElementById('sc2-back');
+      if (bk) bk.insertAdjacentHTML('afterend', '<div class="card" id="sd2-wk"><b>' + t('sd2Week') + ':</b> ' + fmtHM(ms) + '</div>');
     }
     if (S.screen === 'requests' && !document.getElementById('sd2-last')) {
       var mine = DB.requests.filter(function (r) { return r.worker === session.name; }).sort(function (a, b) { return b.ts - a.ts; })[0], hd = document.querySelector('.back') || document.querySelector('h1');
@@ -4005,6 +4005,27 @@ function enhanceDefaults2() {
 }
 var _renderBase28 = render;
 render = function () { _renderBase28.apply(this, arguments); try { enhanceDefaults2(); } catch (e) { console.error(e); } };
+
+/* ===== v1.12: import address sanity, stock "today" log ===== */
+Object.assign(TR.en, { impNoNumber: 'Address looks incomplete (no house number)', stTodayLog: 'Stock moves today', stNoneToday: 'No stock moves today' });
+Object.assign(TR.nl, { impNoNumber: 'Adres lijkt onvolledig (geen huisnummer)', stTodayLog: 'Stockbewegingen vandaag', stNoneToday: 'Geen stockbewegingen vandaag' });
+Object.assign(TR.fr, { impNoNumber: 'Adresse incompl\u00e8te (pas de num\u00e9ro)', stTodayLog: 'Mouvements de stock aujourd\u2019hui', stNoneToday: 'Aucun mouvement de stock aujourd\u2019hui' });
+var _impAnalyze29 = impAnalyze;
+impAnalyze = function () {
+  var out = _impAnalyze29.apply(this, arguments);
+  out.forEach(function (it) { if (it.newAddr && it.st === 'ok' && !/\d/.test(it.a || '')) { it.st = 'err'; it.msg = t('impNoNumber'); } });
+  return out;
+};
+function enhanceSmall() {
+  if (!session || session.role !== 'admin' || S.params.tab !== 'stock' || document.getElementById('st-today')) return;
+  var tsd = new Date(todayStr() + 'T00:00:00').getTime();
+  var mv = (DB.stockMoves || []).filter(function (x) { return x.ts >= tsd; }).sort(function (a, b) { return b.ts - a.ts; });
+  var cards = document.querySelectorAll('.card'), host = cards[cards.length - 1]; if (!host) return;
+  host.insertAdjacentHTML('beforebegin', '<div class="card" id="st-today"><div style="font-weight:700;margin-bottom:4px">' + t('stTodayLog') + ' (' + mv.length + ')</div>' +
+    (mv.length ? mv.slice(0, 20).map(function (x) { var p = DB.products[x.barcode]; return '<div class="row"><div class="d" style="margin:0;color:#334155"><b>' + esc(x.worker) + '</b> ' + (x.dir === 'in' ? '+' : x.dir === 'count' ? '=' : '-') + x.units + ' ' + esc(p ? p.name : x.barcode) + '</div><div class="v">' + fmtTime(x.ts) + '</div></div>'; }).join('') : '<p class="muted">' + t('stNoneToday') + '</p>') + '</div>');
+}
+var _renderBase29 = render;
+render = function () { _renderBase29.apply(this, arguments); try { enhanceSmall(); } catch (e) { console.error(e); } };
 
 parseDeep(location.hash);
 render();
