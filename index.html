@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.4.2 (demo)</title>
+<title>Spik en Span - worker app v1.4.3 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -553,7 +553,14 @@ function extraHTML(p, v) {
 function bindRepeat(p, startGetter) {
   var fs = document.getElementById(p + '-freq'); if (!fs) return;
   var box = document.getElementById(p + '-days');
-  document.querySelectorAll('#' + p + '-days .dchip').forEach(function (c) { c.onclick = function () { c.classList.toggle('on'); }; });
+  document.querySelectorAll('#' + p + '-days .dchip').forEach(function (c) { c.onclick = function () { c.classList.toggle('on'); box.setAttribute('data-manual', '1'); }; });
+  var dIn = document.getElementById(p + '-date');
+  if (dIn) dIn.addEventListener('change', function () {
+    if (box.getAttribute('data-manual') === '1') return;
+    var wd = dparse(startGetter() || todayStr()).getDay();
+    box.querySelectorAll('.dchip.on').forEach(function (x) { x.classList.remove('on'); });
+    var c = box.querySelector('[data-d="' + wd + '"]'); if (c) c.classList.add('on');
+  });
   fs.onchange = function () {
     var show = fs.value === 'weekly' || fs.value === 'biweekly';
     box.style.display = show ? '' : 'none';
@@ -1682,7 +1689,7 @@ function rAdmin() {
     var sel = addr && day ? DB.photos.filter(function (p) { return p.job === addr && new Date(p.ts).toDateString() === day; }).sort(function (a, b) { return b.ts - a.ts; }) : [];
     body = '<div class="card"><label class="f" style="margin-top:0">' + t('addressLbl') + '</label>' + pickerHTML('pk-phaddr', addr, t('searchPh')) + '</div>' +
       (addr ? '<div class="card"><div style="font-weight:700;margin-bottom:4px">' + t('pickDateLbl') + '</div>' +
-        (days.length ? days.map(function (d) { return '<button class="chip pday" data-d="' + esc(d) + '"' + (d === day ? ' style="border-color:var(--teal);color:var(--teal)"' : '') + '>' + esc(d) + '</button>'; }).join(' ') : '<p class="muted">' + t('noPhotos') + '</p>') + '</div>' : '') +
+        (days.length ? days.map(function (d) { return '<button class="chip pday' + (d === day ? ' on' : '') + '" data-d="' + esc(d) + '">' + esc(d) + '</button>'; }).join(' ') : '<p class="muted">' + t('noPhotos') + '</p>') + '</div>' : '') +
       (sel.length ? '<div class="grid">' + sel.map(function (p) {
         return '<div class="ph"><img src="' + p.dataUrl + '" alt=""><div class="cap"><span class="tag tag-' + p.kind + '">' + t(p.kind).toUpperCase() + '</span> <b>' + esc(p.worker) + '</b> - ' + fmtDT(p.ts) + '</div></div>';
       }).join('') + '</div>' : '');
@@ -1741,7 +1748,8 @@ function bAdmin() {
     aj.onclick = function () {
       var w = pickerVal('pk-ajw'), s = pickerVal('pk-ajs');
       var e = document.getElementById('aj-err');
-      if (!w || !s || !DB.workers[w] || DB.sites.indexOf(s) < 0) { e.textContent = t('pickFromList'); e.style.display = 'block'; return; }
+      var bad = (!w || !DB.workers[w]) ? 'errPickWorker' : ((!s || DB.sites.indexOf(s) < 0) ? 'errPickAddress' : '');
+      if (bad) { e.textContent = t(bad); e.style.display = 'block'; return; }
       var jd = document.getElementById('aj-date').value || todayStr(), rv = readRepeat('aj'), nt = document.getElementById('aj-note').value.trim();
       if ((rv.freq === 'weekly' || rv.freq === 'biweekly') && !rv.days.length) { e.textContent = t('pickDays'); e.style.display = 'block'; return; }
       if (rv.freq === 'once') DB.jobs.push({ id: uid(), date: jd, site: s, worker: w, done: false, note: nt, sub: rv.subText });
@@ -1790,6 +1798,7 @@ function bAdmin() {
     if (!name) { e.textContent = t('errName'); e.style.display = 'block'; return; }
     if (!/^\d{4}$/.test(pin)) { e.textContent = t('pinMust4'); e.style.display = 'block'; return; }
     if (DB.workers[name]) { e.textContent = t('errExists'); e.style.display = 'block'; return; }
+    if (pin === DB.adminPin) { e.textContent = t('errPinAdmin'); e.style.display = 'block'; return; }
     if (Object.keys(DB.workers).some(function (w) { return DB.workers[w].pin === pin; })) { e.textContent = t('errPinUsed'); e.style.display = 'block'; return; }
     DB.workers[name] = { pin: pin, created: Date.now() }; save(); toast(t('workerAdded') + name); go('admin', { tab: 'workers' });
   };
@@ -1807,14 +1816,21 @@ function bAdmin() {
     var e = document.getElementById('sp-err');
     if (cur !== DB.adminPin) { e.textContent = t('wrongAdmin'); e.style.display = 'block'; return; }
     if (!/^\d{4}$/.test(pin)) { e.textContent = t('pinMust4'); e.style.display = 'block'; return; }
+    if (Object.keys(DB.workers).some(function (w) { return DB.workers[w].pin === pin; })) { e.textContent = t('errPinWorker'); e.style.display = 'block'; return; }
     DB.adminPin = pin; save(); toast(t('pinChanged')); go('admin', { tab: 'settings' });
   };
   var gsv = document.getElementById('geo-save');
   if (gsv) gsv.onclick = function () {
     DB.settings = DB.settings || {};
     DB.settings.geoOn = document.getElementById('geo-on').checked;
-    var rv2 = parseInt(document.getElementById('geo-r').value, 10);
-    DB.settings.radius = (rv2 > 0 && rv2 <= 5000) ? rv2 : 150;
+    var rraw = document.getElementById('geo-r').value.trim(), rv2 = Number(rraw);
+    if (!rraw || !/^\d+$/.test(rraw) || rv2 < 1 || rv2 > 5000) {
+      var re = document.getElementById('geo-r-err');
+      if (!re) { re = document.createElement('div'); re.id = 'geo-r-err'; re.className = 'err'; document.getElementById('geo-r').insertAdjacentElement('afterend', re); }
+      re.textContent = t('errRadius'); re.style.display = 'block'; document.getElementById('geo-r').style.borderColor = '#b91c1c'; return;
+    }
+    DB.settings.geoOn = document.getElementById('geo-on').checked;
+    DB.settings.radius = rv2;
     DB.settings.locRefuse = document.getElementById('geo-ref').value === 'flag' ? 'flag' : 'block';
     save(); toast(t('saved')); go('admin', { tab: 'settings' });
   };
@@ -2172,7 +2188,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.4.2';
+var APP_VER = '1.4.3';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -2326,6 +2342,11 @@ bCam = function () {
     c.toBlob(function (b) { file.onchange({ target: { files: [b], value: '' } }); }, 'image/jpeg', 0.95);
   };
 };
+
+/* QA fixes N1 N2 N4 N5 N6 */
+Object.assign(TR.en, { errPinAdmin: 'That PIN is the admin PIN. Pick another.', errPinWorker: 'That PIN is used by a worker. Pick another.', errRadius: 'Radius must be a whole number from 1 to 5000 meters. Not saved.', errPickWorker: 'Pick a worker from the list.', errPickAddress: 'Pick an address from the list.' });
+Object.assign(TR.nl, { errPinAdmin: 'Die PIN is de admin-PIN. Kies een andere.', errPinWorker: 'Die PIN wordt door een werker gebruikt. Kies een andere.', errRadius: 'Straal moet een geheel getal van 1 tot 5000 meter zijn. Niet opgeslagen.', errPickWorker: 'Kies een werker uit de lijst.', errPickAddress: 'Kies een adres uit de lijst.' });
+Object.assign(TR.fr, { errPinAdmin: 'Ce PIN est le PIN admin. Choisissez-en un autre.', errPinWorker: 'Ce PIN est utilis\u00e9 par un employ\u00e9. Choisissez-en un autre.', errRadius: 'Le rayon doit \u00eatre un entier de 1 \u00e0 5000 m\u00e8tres. Non enregistr\u00e9.', errPickWorker: 'Choisissez un employ\u00e9 dans la liste.', errPickAddress: 'Choisissez une adresse dans la liste.' });
 
 parseDeep(location.hash);
 render();
