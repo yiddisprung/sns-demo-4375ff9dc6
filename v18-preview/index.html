@@ -484,6 +484,8 @@ body.dk .sns-logo.l{display:none}body.dk .sns-logo.d{display:block}
 .row:has(.wpin){flex-direction:column;align-items:flex-start;gap:6px}
 .row:has(.wpin) .v{justify-content:flex-start;width:100%}
 .row .v>.chip{order:3;min-height:48px}.row .v>.wpin{order:1}.row .v>.wdel{order:2;min-width:48px}
+.wnote{background:none!important;box-shadow:none!important;padding:0!important;margin:8px 4px!important;font-size:12.5px!important;color:#6b7686!important;text-align:center}
+#jb-hint,#ppl-jinfo:empty{display:none!important}
 
 </style>
 </head>
@@ -1188,7 +1190,7 @@ function rCheckin() {
     pickerHTML('pk-ci', site, t('searchPh')) +
     '<div class="err" id="ci-err"></div>' +
     '<button class="btn btn-primary" id="ci-go">' + t('checkInNow') + '</button>' +
-    '<div class="muted small">' + t(geoSettings().on && geoSettings().refuse === 'flag' ? 'checkinNoteFlag' : 'checkinNoteBlock') + '</div>' +
+    ''+
     '</div>');
 }
 function bCheckin() {
@@ -1468,7 +1470,7 @@ function rScan() {
   return page(test ? t('testScanTitle') : t('scanBox'), session.name,
     '<button class="back" id="sc-cancel">' + t('cancel') + '</button>' +
     '<div class="card">' +
-    '<div class="note">' + (test ? t('testModeNote') : t('scanCamNote') + '<b>' + mode + '</b>') + '</div>' +
+    (test ? '<div class="note">' + t('testModeNote') + '</div>' : '') +
     '<div id="scanbox"></div>' +
     '<div id="scanbox-file" style="display:none"></div>' +
     '<div class="note hidden" id="sc-status" style="background:#e8f5e9;color:#1b5e20"></div>' +
@@ -3296,9 +3298,9 @@ function enhanceWorker() {
     if (before) before.parentNode.insertBefore(d, before); else if (after) after.insertAdjacentElement('afterend', d);
   }
   if (S.screen === 'checkin') note(t('locStmt'), document.getElementById('ci-go'));
-  else if (S.screen === 'home') { var sub = app.querySelector('.sub'); if (sub) note(t('locStmt'), null, sub); }
-  else if (S.screen === 'job') { var c = app.querySelector('.card'); if (c) c.insertAdjacentHTML('beforeend', '<div class="note wnote" style="margin-top:8px">' + esc(t('locStmt')) + '</div>'); }
-  else if ((S.screen === 'photos' || S.screen === 'cam') && photoMonths() > 0) { var c2 = app.querySelector('.card'); if (c2) c2.insertAdjacentHTML('beforeend', '<div class="note wnote" style="margin-top:8px">' + esc(t('retStmt').replace('{m}', photoMonths())) + '</div>'); }
+  else if (false) { var sub = app.querySelector('.sub'); if (sub) note(t('locStmt'), null, sub); }
+  else if (false) { var c = app.querySelector('.card'); if (c) c.insertAdjacentHTML('beforeend', '<div class="note wnote" style="margin-top:8px">' + esc(t('locStmt')) + '</div>'); }
+  else if (false) { var c2 = app.querySelector('.card'); if (c2) c2.insertAdjacentHTML('beforeend', '<div class="note wnote" style="margin-top:8px">' + esc(t('retStmt').replace('{m}', photoMonths())) + '</div>'); }
 }
 purgeOldPhotos();
 var _renderBase4 = render;
