@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.17.1</title>
+<title>Spik en Span - worker app v1.17.2</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -394,7 +394,7 @@ function load() {
     var raw = localStorage.getItem(DB_KEY);
     if (!raw) { var d = blankDB(); localStorage.setItem(DB_KEY, JSON.stringify(d)); return d; }
     var db = JSON.parse(raw);
-    if (!db.cleanSlate && !window.__keepDemo) { var old = db; db = blankDB(); if (old.adminPin) db.adminPin = old.adminPin; if (old.settings) db.settings = old.settings; try { localStorage.removeItem('sns_lastworker'); } catch (e2) {} try { var os = JSON.parse(localStorage.getItem(SES_KEY) || 'null'); if (os && os.role === 'worker') localStorage.removeItem(SES_KEY); } catch (e3) {} }
+    if (!db.cleanSlate && !window.__keepDemo) { try { if (!localStorage.getItem('sns_demo_v1_pre17_backup')) localStorage.setItem('sns_demo_v1_pre17_backup', raw); } catch (e0) {} var old = db; db = blankDB(); if (old.adminPin) db.adminPin = old.adminPin; if (old.settings) db.settings = old.settings; try { localStorage.removeItem('sns_lastworker'); } catch (e2) {} try { var os = JSON.parse(localStorage.getItem(SES_KEY) || 'null'); if (os && os.role === 'worker') localStorage.removeItem(SES_KEY); } catch (e3) {} }
     if (!db.sites) db.sites = [];
     if (!db.jobs) db.jobs = [];
     if (db.workers['Sara']) delete db.workers['Sara'];
@@ -2362,7 +2362,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.17.1';
+var APP_VER = '1.17.2';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -2765,7 +2765,7 @@ function idbInit() {
       if (keys[p.id] !== undefined) { IDBP.ok[p.id] = 1; if (!p.dataUrl) { p.dataUrl = keys[p.id]; changed = true; } p.inIDB = true; }
     });
     /* remove orphans */
-    try { var w = idbTx('readwrite'); Object.keys(keys).forEach(function (k) { if (!known[k]) w.delete(k); }); } catch (e) {}
+    try { var w = idbTx('readwrite'); var bkIds = {}; try { var bk = JSON.parse(localStorage.getItem('sns_demo_v1_pre17_backup') || 'null'); ((bk && bk.photos) || []).forEach(function (p) { if (p && p.id) bkIds[p.id] = 1; }); } catch (e1) {} Object.keys(keys).forEach(function (k) { if (!known[k] && !bkIds[k]) w.delete(k); }); } catch (e) {}
     save();
     if (changed) render();
   };
