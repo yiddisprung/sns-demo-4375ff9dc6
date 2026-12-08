@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.5.1 (demo)</title>
+<title>Spik en Span - worker app v1.5.2 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2188,7 +2188,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.5.1';
+var APP_VER = '1.5.2';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -2391,7 +2391,7 @@ function addrSuggest(q) {
     }).catch(function () { return []; });
   });
 }
-function addrLocate(q) {
+function addrLocateRaw(q) {
   return fetchJSON('https://geo.api.vlaanderen.be/geolocation/v4/Location?q=' + encodeURIComponent(q) + '&c=1').then(function (j) {
     var r = j && j.LocationResult && j.LocationResult[0];
     if (r && r.Location) return { lat: r.Location.Lat_WGS84, lon: r.Location.Lon_WGS84, src: 'geopunt', formatted: r.FormattedAddress };
@@ -2404,6 +2404,14 @@ function addrLocate(q) {
     }).catch(function () { return null; });
   });
 }
+function addrLocate(q) {
+  return new Promise(function (res) {
+    var done = false, tm = setTimeout(function () { if (!done) { done = true; res(null); } }, 8000);
+    addrLocateRaw(q).then(function (c) { if (!done) { done = true; clearTimeout(tm); res(c); } }, function () { if (!done) { done = true; clearTimeout(tm); res(null); } });
+  });
+}
+function normSite(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[,.;]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function busy(btn, on) { if (on) { btn.setAttribute('data-l', btn.textContent); btn.textContent = '\u23F3 ...'; btn.disabled = true; } else { btn.textContent = btn.getAttribute('data-l') || btn.textContent; btn.disabled = false; } }
 function setCoords(name, c) { var i = siteInfo(name); if (c) { i.lat = c.lat; i.lon = c.lon; i.src = c.src; } save(); }
 
 /* rename an address everywhere */
@@ -2445,9 +2453,9 @@ function enhanceAddr() {
     var v = inp.value.trim(), e2 = document.getElementById('aa-err');
     if (!v) { e2.textContent = t('enterAddress'); e2.style.display = 'block'; return; }
     if (findSite(v)) { e2.textContent = t('dupAddress'); e2.style.display = 'block'; return; }
-    go.disabled = true;
+    busy(go, true);
     addrLocate(v).then(function (c) {
-      go.disabled = false;
+      busy(go, false);
       if (c && c.formatted && normSite(c.formatted) === normSite(v)) v = c.formatted;
       if (findSite(v)) { e2.textContent = t('dupAddress'); e2.style.display = 'block'; return; }
       DB.sites.push(v); siteInfo(v); setCoords(v, c);
@@ -2478,6 +2486,7 @@ function enhanceAddr() {
         if (!nv) { er.textContent = t('enterAddress'); er.style.display = 'block'; return; }
         var ex = findSite(nv); if (ex && ex !== name) { er.textContent = t('dupAddress'); er.style.display = 'block'; return; }
         if (nv === name) { window.go('admin', { tab: 'jobs' }); return; }
+        busy(row.querySelector('.ae-ok'), true);
         addrLocate(nv).then(function (c) {
           renameSite(name, nv); siteInfo(nv); setCoords(nv, c);
           toast(t('addrSaved')); window.go('admin', { tab: 'jobs' });
@@ -2524,7 +2533,7 @@ function closeControl(row, s, auto) {
   v.appendChild(btn);
   btn.onclick = function () {
     var box = document.createElement('div'); box.style.cssText = 'margin-top:8px;width:100%';
-    var def = auto ? hhmm(s.inTs + 3600000) : hhmm(Date.now());
+    var def = auto ? hhmm(Math.min(s.inTs + 3600000, new Date(new Date(s.inTs).setHours(23, 58, 0, 0)).getTime())) : hhmm(Math.max(Date.now(), s.inTs + 60000));
     box.innerHTML = '<label class="f">' + t('closeAt') + '</label><input type="time" class="ct-in" value="' + def + '"><div class="err ct-err"></div><button class="btn btn-primary ct-ok" style="margin-top:6px">' + t('closeOk') + '</button> <button class="btn btn-outline ct-no" style="margin-top:6px">' + t('closeNo') + '</button>';
     row.appendChild(box); btn.style.display = 'none';
     box.querySelector('.ct-no').onclick = function () { box.remove(); btn.style.display = ''; };
@@ -2532,7 +2541,7 @@ function closeControl(row, s, auto) {
       var v2 = box.querySelector('.ct-in').value, er = box.querySelector('.ct-err'); if (!v2) return;
       var p = v2.split(':'), d = new Date(s.inTs); d.setHours(+p[0], +p[1], 0, 0); var ts = d.getTime();
       if (ts <= s.inTs) { er.textContent = t('errTimeBefore'); er.style.display = 'block'; return; }
-      if (ts > Date.now()) { er.textContent = t('errTimeFuture'); er.style.display = 'block'; return; }
+      if (ts > Date.now() + 60000) { er.textContent = t('errTimeFuture'); er.style.display = 'block'; return; }
       s.outTs = ts; s.outLoc = null; s.adminClosed = true; delete s.autoClosed; save(); toast(t('closedToast')); window.go('admin', { tab: 'now' });
     };
   };
@@ -2618,6 +2627,214 @@ load = function () {
   try { (d.photos || []).forEach(function (p) { if (!p.dataUrl && DB && DB.photos) { var o = DB.photos.find(function (x) { return x.id === p.id; }); if (o && o.dataUrl) p.dataUrl = o.dataUrl; } }); } catch (e) {}
   return d;
 };
+
+/* Phase 2 item 10: Excel / CSV / paste import with preview, dedupe and undo */
+Object.assign(TR.en, { impFile: 'Choose Excel (.xlsx) or CSV file', impPreview: 'Preview', impConfirm: 'Import {n} row(s)', impCancel: 'Cancel', impUndo: 'Undo last import', impUndone: 'Import undone', impNew: 'new address', impOkRow: 'ok', impDupRow: 'duplicate, skipped', impErrRow: 'error', impUnkWorker: 'unknown worker', impNoAddr: 'no address', impBadDate: 'date not understood', impBadFreq: 'frequency not understood', impHdr: 'Columns: worker, address, date, frequency (once / weekly / every 2 weeks / monthly), days (Mon, Wed...), note. The first row can be a header.', impDone: 'imported', impFileErr: 'Could not read that file. Save it as .xlsx or .csv, or paste the rows.', impNothing: 'No rows to import', impSummary: 'ok {a}, duplicate {b}, error {c}' });
+Object.assign(TR.nl, { impFile: 'Kies Excel (.xlsx) of CSV-bestand', impPreview: 'Voorbeeld', impConfirm: '{n} rij(en) importeren', impCancel: 'Annuleer', impUndo: 'Laatste import ongedaan maken', impUndone: 'Import ongedaan gemaakt', impNew: 'nieuw adres', impOkRow: 'ok', impDupRow: 'dubbel, overgeslagen', impErrRow: 'fout', impUnkWorker: 'onbekende werker', impNoAddr: 'geen adres', impBadDate: 'datum niet begrepen', impBadFreq: 'frequentie niet begrepen', impHdr: 'Kolommen: werker, adres, datum, frequentie (eenmalig / wekelijks / om de 2 weken / maandelijks), dagen (ma, wo...), opmerking. De eerste rij mag een kop zijn.', impDone: 'geïmporteerd', impFileErr: 'Dit bestand kon niet gelezen worden. Bewaar als .xlsx of .csv, of plak de rijen.', impNothing: 'Geen rijen om te importeren', impSummary: 'ok {a}, dubbel {b}, fout {c}' });
+Object.assign(TR.fr, { impFile: 'Choisir un fichier Excel (.xlsx) ou CSV', impPreview: 'Aperçu', impConfirm: 'Importer {n} ligne(s)', impCancel: 'Annuler', impUndo: 'Annuler le dernier import', impUndone: 'Import annulé', impNew: 'nouvelle adresse', impOkRow: 'ok', impDupRow: 'doublon, ignoré', impErrRow: 'erreur', impUnkWorker: 'employé inconnu', impNoAddr: 'pas d’adresse', impBadDate: 'date non comprise', impBadFreq: 'fréquence non comprise', impHdr: 'Colonnes : employé, adresse, date, fréquence (une fois / chaque semaine / toutes les 2 semaines / mensuel), jours (lun, mer...), note. La première ligne peut être un en-tête.', impDone: 'importé', impFileErr: 'Fichier illisible. Enregistrez en .xlsx ou .csv, ou collez les lignes.', impNothing: 'Aucune ligne à importer', impSummary: 'ok {a}, doublon {b}, erreur {c}' });
+
+function parseDelimited(text) {
+  var first = text.split(/\r?\n/).find(function (l) { return l.trim(); }) || '';
+  var delim = first.indexOf('\t') >= 0 ? '\t' : ((first.match(/;/g) || []).length >= 1 && (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : ',');
+  var rows = [], row = [], cur = '', q = false;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === delim) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; rows.push(row); row = []; }
+    else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(function (r) { return r.some(function (x) { return String(x).trim(); }); }).map(function (r) { return r.map(function (x) { return String(x).trim(); }); });
+}
+/* paste without tabs: lines like "Meir 45, Antwerpen" or "Sara (demo), Meir 45, Antwerpen" */
+function parsePasteLines(text) {
+  if (text.indexOf('\t') >= 0 || /^[^\n]*;/.test(text)) return parseDelimited(text);
+  var lines = text.split(/\r?\n/).filter(function (l) { return l.trim(); });
+  if (lines.length > 1 && lines.every(function (l) { return (l.match(/,/g) || []).length <= 1 && /worker|werker|address|adres|date|datum/i.test(lines[0]); })) return parseDelimited(text);
+  return lines.map(function (l) {
+    l = l.trim(); var ci = l.indexOf(',');
+    if (ci > 0 && DB.workers[l.slice(0, ci).trim()]) return [l.slice(0, ci).trim(), l.slice(ci + 1).trim()];
+    return ['', l];
+  });
+}
+function readZipEntries(buf) {
+  var dv = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1;
+  for (var i = u8.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('zip');
+  var n = dv.getUint16(eocd + 10, true), off = dv.getUint32(eocd + 16, true), out = {};
+  for (var k = 0; k < n; k++) {
+    var comp = dv.getUint16(off + 10, true), csz = dv.getUint32(off + 20, true), nl = dv.getUint16(off + 28, true), el = dv.getUint16(off + 30, true), cl = dv.getUint16(off + 32, true), lo = dv.getUint32(off + 42, true);
+    var name = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nl));
+    var lnl = dv.getUint16(lo + 26, true), lel = dv.getUint16(lo + 28, true), ds = lo + 30 + lnl + lel;
+    out[name] = { comp: comp, data: u8.subarray(ds, ds + csz) };
+    off += 46 + nl + el + cl;
+  }
+  return out;
+}
+function inflateEntry(e) {
+  if (e.comp === 0) return Promise.resolve(new TextDecoder().decode(e.data));
+  var ds = new Blob([e.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Response(ds).text();
+}
+function colIdx(ref) { var m = /^([A-Z]+)/.exec(ref), n = 0; for (var i = 0; i < m[1].length; i++) n = n * 26 + m[1].charCodeAt(i) - 64; return n - 1; }
+function parseXlsx(buf) {
+  var z = readZipEntries(buf), shared = [];
+  var ssP = z['xl/sharedStrings.xml'] ? inflateEntry(z['xl/sharedStrings.xml']) : Promise.resolve('');
+  var shName = Object.keys(z).filter(function (n) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); }).sort()[0];
+  if (!shName) return Promise.reject(new Error('nosheet'));
+  return Promise.all([ssP, inflateEntry(z[shName])]).then(function (r) {
+    var dp = new DOMParser();
+    if (r[0]) { var sd = dp.parseFromString(r[0], 'application/xml'); [].forEach.call(sd.getElementsByTagName('si'), function (si) { shared.push([].map.call(si.getElementsByTagName('t'), function (x) { return x.textContent; }).join('')); }); }
+    var sh = dp.parseFromString(r[1], 'application/xml'), rows = [];
+    [].forEach.call(sh.getElementsByTagName('row'), function (rw) {
+      var arr = [];
+      [].forEach.call(rw.getElementsByTagName('c'), function (c) {
+        var ix = colIdx(c.getAttribute('r') || 'A1'), ty = c.getAttribute('t'), v = c.getElementsByTagName('v')[0], val = '';
+        if (ty === 'inlineStr') val = [].map.call(c.getElementsByTagName('t'), function (x) { return x.textContent; }).join('');
+        else if (v) val = ty === 's' ? (shared[+v.textContent] || '') : v.textContent;
+        arr[ix] = String(val).trim();
+      });
+      for (var i = 0; i < arr.length; i++) if (arr[i] === undefined) arr[i] = '';
+      rows.push(arr);
+    });
+    return rows.filter(function (a) { return a.some(function (x) { return x; }); });
+  });
+}
+function impDate(v) {
+  v = String(v || '').trim(); if (!v) return todayStr();
+  var m;
+  function valid(y, mo, d) { var dt = new Date(+y, +mo - 1, +d); return dt.getFullYear() === +y && dt.getMonth() === +mo - 1 && dt.getDate() === +d; }
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v))) return valid(m[1], m[2], m[3]) ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : null;
+  if ((m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/.exec(v))) { var y = m[3].length === 2 ? '20' + m[3] : m[3]; return valid(y, m[2], m[1]) ? y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : null; }
+  if (/^\d{5}$/.test(v)) { var d = new Date(Date.UTC(1899, 11, 30) + (+v) * 86400000); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+  return null;
+}
+function impFreq(v) {
+  v = String(v || '').trim().toLowerCase(); if (!v) return 'once';
+  if (/^(once|one|eenmalig|1x|une fois|unique|single)/.test(v)) return 'once';
+  if (/(2 weeks|2 weken|two weeks|biweekly|bi-weekly|2 semaines|14|om de week|every other|toutes les 2)/.test(v)) return 'biweekly';
+  if (/(week|wekelijks|hebdo|chaque semaine)/.test(v)) return 'weekly';
+  if (/(month|maand|mensuel)/.test(v)) return 'monthly';
+  return null;
+}
+var IMP_DAYS = { su: 0, sun: 0, zo: 0, zon: 0, di: 0, dim: 0, mo: 1, mon: 1, ma: 1, lun: 1, tu: 2, tue: 2, di2: 2, ti: 2, mar: 2, we: 3, wed: 3, wo: 3, woe: 3, mer: 3, th: 4, thu: 4, do: 4, don: 4, jeu: 4, fr: 5, fri: 5, vr: 5, vri: 5, ven: 5, sa: 6, sat: 6, za: 6, zat: 6, sam: 6 };
+function impDays(v) {
+  var out = [];
+  String(v || '').toLowerCase().split(/[\s,;\/+&-]+/).forEach(function (x) {
+    x = x.replace(/\.$/, ''); if (!x) return;
+    var k = x.slice(0, 3); var d = IMP_DAYS[k] !== undefined ? IMP_DAYS[k] : IMP_DAYS[x.slice(0, 2)];
+    if (x === 'di' || x === 'dinsdag') d = 2; if (x === 'dimanche') d = 0;
+    if (d !== undefined && out.indexOf(d) < 0) out.push(d);
+  });
+  return out;
+}
+function impMap(rows) {
+  var map = { w: 0, a: 1, d: 2, f: 3, days: 4, n: 5 }, hdr = false;
+  if (rows.length) {
+    var h = rows[0].map(function (x) { return String(x).toLowerCase(); }), found = {};
+    h.forEach(function (x, i) {
+      if (/^(worker|werker|werknemer|employ|name|naam|nom|medewerker)/.test(x)) found.w = i;
+      else if (/^(address|adres|adresse|site|locatie|location)/.test(x)) found.a = i;
+      else if (/^(date|datum|start)/.test(x)) found.d = i;
+      else if (/^(freq|herhaling|repeat|fr[eé]quence|interval)/.test(x)) found.f = i;
+      else if (/^(days|dagen|jours|weekdag|day)/.test(x)) found.days = i;
+      else if (/^(note|opmerking|notitie|remark|comment)/.test(x)) found.n = i;
+    });
+    if (found.a !== undefined) { hdr = true; map = { w: found.w, a: found.a, d: found.d, f: found.f, days: found.days, n: found.n }; }
+  }
+  return { map: map, hdr: hdr };
+}
+function impAnalyze(rows) {
+  var m = impMap(rows), data = m.hdr ? rows.slice(1) : rows, out = [], seen = {};
+  data.forEach(function (r) {
+    var g = function (i) { return i === undefined ? '' : String(r[i] === undefined ? '' : r[i]).trim(); };
+    var it = { w: g(m.map.w), a: g(m.map.a), dRaw: g(m.map.d), fRaw: g(m.map.f), daysRaw: g(m.map.days), n: g(m.map.n), st: 'ok', msg: '' };
+    if (m.map.w === undefined || !it.w) it.w = ''; 
+    it.date = impDate(it.dRaw); it.freq = impFreq(it.fRaw);
+    var ex = it.a ? findSite(it.a) : null; it.site = ex || it.a; it.newAddr = !!it.a && !ex;
+    if (!it.a) { it.st = 'err'; it.msg = t('impNoAddr'); }
+    else if (it.w && !DB.workers[it.w]) { it.st = 'err'; it.msg = t('impUnkWorker') + ': ' + it.w; }
+    else if (!it.date) { it.st = 'err'; it.msg = t('impBadDate'); }
+    else if (!it.freq) { it.st = 'err'; it.msg = t('impBadFreq'); }
+    else {
+      it.days = impDays(it.daysRaw);
+      if ((it.freq === 'weekly' || it.freq === 'biweekly') && !it.days.length) it.days = [dparse(it.date).getDay()];
+      var key = [it.w, normSite(it.site), it.date, it.freq, it.days.join('')].join('|');
+      var dup = seen[key] || (it.w && (it.freq === 'once'
+        ? DB.jobs.some(function (j) { return j.worker === it.w && j.site === it.site && j.date === it.date; })
+        : (DB.series || []).some(function (s) { return s.worker === it.w && s.site === it.site && s.freq === it.freq && s.start === it.date && !s.end; })));
+      seen[key] = 1;
+      if (!it.w && !it.newAddr) dup = true;
+      if (dup) { it.st = 'dup'; it.msg = t('impDupRow'); }
+    }
+    out.push(it);
+  });
+  return out;
+}
+function impApply(items) {
+  var bid = uid(), batch = { id: bid, jobs: [], series: [], sites: [], ts: Date.now() }, n = 0;
+  items.forEach(function (it) {
+    if (it.st !== 'ok') return;
+    if (!findSite(it.site)) { DB.sites.push(it.site); batch.sites.push(it.site); if (typeof siteInfo === 'function') siteInfo(it.site); }
+    if (!it.w) { n++; return; }
+    if (it.freq === 'once') { var j = { id: uid(), date: it.date, site: it.site, worker: it.w, done: false, note: it.n, sub: '', imp: bid }; DB.jobs.push(j); batch.jobs.push(j.id); }
+    else { var s = { id: uid(), worker: it.w, site: it.site, note: it.n, freq: it.freq, days: it.days || [], start: it.date, end: '', paused: false, subText: '', subFreq: 'visit', skips: [], overrides: {}, imp: bid }; DB.series.push(s); batch.series.push(s.id); }
+    n++;
+  });
+  DB.importBatches = [batch];
+  materialize(); save();
+  return { n: n, batch: batch };
+}
+function impUndo() {
+  var b = (DB.importBatches || [])[0]; if (!b) return 0;
+  var c = 0;
+  DB.jobs = DB.jobs.filter(function (j) { var rm = (b.jobs.indexOf(j.id) >= 0 || (j.seriesId && b.series.indexOf(j.seriesId) >= 0)) && !j.done && !DB.sessions.some(function (s) { return s.jobId === j.id; }); if (rm) c++; return !rm; });
+  DB.series = DB.series.filter(function (s) { return b.series.indexOf(s.id) < 0; });
+  b.sites.forEach(function (s) { if (!DB.jobs.some(function (j) { return j.site === s; }) && !DB.series.some(function (x) { return x.site === s; })) { DB.sites = DB.sites.filter(function (x) { return x !== s; }); if (DB.siteInfo) delete DB.siteInfo[s]; } });
+  DB.importBatches = []; save(); return c;
+}
+function enhanceImport() {
+  var ta = document.getElementById('imp-text'); if (!ta || ta.getAttribute('data-imp')) return; ta.setAttribute('data-imp', '1');
+  var card = ta.closest('.card'), go = document.getElementById('imp-go'), er = document.getElementById('imp-err');
+  var hint = card.querySelector('.muted.small'); if (hint) hint.textContent = t('impHdr');
+  go.textContent = t('impPreview');
+  var fl = document.createElement('div'); fl.className = 'btn btn-outline'; fl.style.cssText = 'position:relative;overflow:hidden;margin-top:8px;text-align:center';
+  fl.innerHTML = t('impFile') + '<input type="file" id="imp-file" accept=".xlsx,.csv,.txt,text/csv" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;font-size:40px">';
+  card.insertBefore(fl, ta);
+  var pv = document.createElement('div'); pv.id = 'imp-pv'; card.appendChild(pv);
+  if ((DB.importBatches || [])[0]) {
+    var ub = document.createElement('button'); ub.className = 'btn btn-gray'; ub.style.marginTop = '8px'; ub.textContent = t('impUndo');
+    ub.onclick = function () { var c = impUndo(); toast(t('impUndone') + ' (' + c + ')'); window.go('admin', { tab: 'jobs' }); };
+    card.appendChild(ub);
+  }
+  function showPreview(rows) {
+    er.style.display = 'none';
+    if (!rows.length) { er.textContent = t('impNothing'); er.style.display = 'block'; pv.innerHTML = ''; return; }
+    var items = impAnalyze(rows), cnt = { ok: 0, dup: 0, err: 0 };
+    items.forEach(function (i) { cnt[i.st]++; });
+    var col = { ok: '#15803d', dup: '#b45309', err: '#b91c1c' }, sym = { ok: '\u2714', dup: '\u23F1', err: '\u2716' };
+    pv.innerHTML = '<div style="font-weight:700;margin:10px 0 4px">' + t('impSummary').replace('{a}', cnt.ok).replace('{b}', cnt.dup).replace('{c}', cnt.err) + '</div>' +
+      '<div style="max-height:320px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px">' + items.map(function (i) {
+        return '<div class="row" style="padding:8px 10px"><div><div class="t" style="font-size:15px">' + esc(i.w || '-') + ' &middot; ' + esc(i.site) + (i.newAddr && i.st === 'ok' ? ' <span class="tag tag-low">' + t('impNew') + '</span>' : '') + '</div><div class="d">' + esc((i.date || i.dRaw) + ' ' + (i.freq || i.fRaw) + (i.days && i.days.length ? ' ' + i.days.map(dayShort).join('/') : '')) + '</div></div><div class="v" style="color:' + col[i.st] + ';text-align:right;font-weight:700">' + sym[i.st] + ' ' + esc(i.msg || t('impOkRow')) + '</div></div>';
+      }).join('') + '</div>' +
+      (cnt.ok ? '<button class="btn btn-primary" id="imp-ok" style="margin-top:8px">' + t('impConfirm').replace('{n}', cnt.ok) + '</button>' : '') +
+      ' <button class="btn btn-outline" id="imp-no" style="margin-top:8px">' + t('impCancel') + '</button>';
+    var ok = document.getElementById('imp-ok');
+    if (ok) ok.onclick = function () { var r = impApply(items); toast(r.n + ' ' + t('impDone')); window.go('admin', { tab: 'jobs', impMsg: r.n + ' ' + t('impDone') }); };
+    document.getElementById('imp-no').onclick = function () { pv.innerHTML = ''; };
+  }
+  go.onclick = function () { var txt = ta.value; if (!txt.trim()) { er.textContent = t('impEmpty'); er.style.display = 'block'; return; } showPreview(parsePasteLines(txt)); };
+  document.getElementById('imp-file').onchange = function (ev) {
+    var f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return;
+    var fail = function () { er.textContent = t('impFileErr'); er.style.display = 'block'; };
+    if (/\.xlsx$/i.test(f.name)) f.arrayBuffer().then(parseXlsx).then(showPreview).catch(fail);
+    else f.text().then(function (s) { showPreview(parseDelimited(s.replace(/^\uFEFF/, ''))); }).catch(fail);
+  };
+}
+var _renderBase3 = render;
+render = function () { _renderBase3.apply(this, arguments); try { enhanceImport(); } catch (e) { console.error(e); } };
 
 parseDeep(location.hash);
 render();
