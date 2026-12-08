@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.15.1 (demo)</title>
+<title>Spik en Span - worker app v1.16.1 (demo)</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -289,6 +289,7 @@ input[type=text], input[type=password], input[type=number], input[type=time], in
 .sk-pick.spare,.wspare.on{background:#fef3c7;border-color:#f59e0b}
 .wspare.on,.sk-pick.spare{color:#78350f !important;font-weight:700}
 .wk-row{flex-wrap:wrap}.wk-row .t{flex:1 1 100%;min-width:0}.wk-row .v{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin-top:6px}
+.err:empty{display:none !important}
 
 </style>
 </head>
@@ -2337,7 +2338,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.15.1';
+var APP_VER = '1.16.1';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -4294,6 +4295,99 @@ function dedupeSites() {
 }
 var _renderBase33 = render;
 render = function () { try { dedupeSites(); } catch (e) { console.error(e); } _renderBase33.apply(this, arguments); };
+
+/* ===== item 30: unknown barcode, send photo to Avi ===== */
+Object.assign(TR.en, { ukSend: 'Send photo to Avi', ukSent: 'Sent to Avi', ukTitle: 'Unknown barcodes', ukNone: 'No unknown barcodes', ukAdd: 'Add as product', ukDismiss: 'Dismiss', ukNeedPhoto: 'Take a photo of the product first', ukCode: 'Code' });
+Object.assign(TR.nl, { ukSend: 'Foto naar Avi sturen', ukSent: 'Naar Avi gestuurd', ukTitle: 'Onbekende barcodes', ukNone: 'Geen onbekende barcodes', ukAdd: 'Toevoegen als product', ukDismiss: 'Negeren', ukNeedPhoto: 'Neem eerst een foto van het product', ukCode: 'Code' });
+Object.assign(TR.fr, { ukSend: 'Envoyer la photo \u00e0 Avi', ukSent: 'Envoy\u00e9 \u00e0 Avi', ukTitle: 'Codes-barres inconnus', ukNone: 'Aucun code-barres inconnu', ukAdd: 'Ajouter comme produit', ukDismiss: 'Ignorer', ukNeedPhoto: 'Prenez d\u2019abord une photo du produit', ukCode: 'Code' });
+var _handleScan34 = handleScan;
+handleScan = function (code, dir) {
+  if (session && session.role === 'worker') { refreshDB(); if (!findCode(code)) window._unkCode = String(code); }
+  return _handleScan34.apply(this, arguments);
+};
+function enhanceUnknown() {
+  if (!session) return;
+  if (session.role === 'worker' && S.screen === 'scan' && window._unkCode) {
+    var er = document.getElementById('sc-err'); if (!er || er.style.display === 'none' || !er.textContent) return;
+    if (document.getElementById('uk-box')) return;
+    var code = window._unkCode, b = document.createElement('div'); b.id = 'uk-box'; b.style.marginTop = '8px';
+    b.innerHTML = '<div class="muted small">' + t('ukCode') + ': ' + esc(code) + '</div><label class="btn btn-primary" style="display:block;text-align:center;margin-top:6px">&#128247; ' + t('ukSend') + '<input type="file" accept="image/*" capture="environment" id="uk-file" style="display:none"></label>';
+    er.insertAdjacentElement('afterend', b);
+    document.getElementById('uk-file').onchange = function () {
+      var f = this.files[0]; if (!f) return;
+      readPhoto(f, function (d) {
+        if (!d) { toast(t('ukNeedPhoto')); return; }
+        DB.unknownScans = DB.unknownScans || []; DB.unknownScans.push({ id: uid(), ts: Date.now(), worker: session.name, code: code, photo: d, status: 'open' });
+        save(); window._unkCode = null; toast(t('ukSent')); go('home');
+      });
+    };
+  }
+  if (session.role === 'admin' && S.params.tab === 'stock' && !document.getElementById('uk-card')) {
+    var open = (DB.unknownScans || []).filter(function (u) { return u.status === 'open'; });
+    if (!open.length) return;
+    var c = document.createElement('div'); c.className = 'card'; c.id = 'uk-card';
+    c.innerHTML = '<div style="font-weight:700;margin-bottom:4px">&#10067; ' + t('ukTitle') + ' (' + open.length + ')</div>' + open.map(function (u) {
+      return '<div class="row" style="flex-wrap:wrap"><div class="t"><img src="' + u.photo + '" style="width:90px;border-radius:8px" alt=""><div class="d">' + esc(u.worker) + ' &middot; ' + esc(u.code) + ' &middot; ' + fmtDT(u.ts) + '</div></div><div class="v"><button class="chip uk-add" data-id="' + u.id + '">' + t('ukAdd') + '</button> <button class="chip uk-no" data-id="' + u.id + '">' + t('ukDismiss') + '</button></div></div>'; }).join('');
+    var cs = document.querySelectorAll('.card'); cs[0].insertAdjacentElement('afterend', c);
+    var get = function (b) { return DB.unknownScans.find(function (u) { return u.id === b.getAttribute('data-id'); }); };
+    c.querySelectorAll('.uk-add').forEach(function (b) { b.onclick = function () { var u = get(b); u.status = 'added'; save(); go('newproduct', { barcode: u.code, dir: 'in' }); }; });
+    c.querySelectorAll('.uk-no').forEach(function (b) { b.onclick = function () { get(b).status = 'dismissed'; save(); render(); }; });
+  }
+}
+var _renderBase34 = render;
+render = function () { _renderBase34.apply(this, arguments); try { enhanceUnknown(); } catch (e) { console.error(e); } };
+var _sse34 = showScanErr;
+showScanErr = function () { _sse34.apply(this, arguments); try { enhanceUnknown(); } catch (e) { console.error(e); } };
+
+/* ===== v1.16.1: add address with saved location, from the Addresses tab ===== */
+Object.assign(TR.en, { anBtn: '+ Add address', anTitle: 'Add address', anHint: 'Type street, number and town, for example: Meir 45 Antwerpen', anFinding: 'Finding location...', anFound: 'Location saved', anNotFound: 'Location not found. You can save anyway and add it later.', anNoNet: 'Address search is not reachable. Check your connection, or type the full address and save.', anSave: 'Save address', anHere: 'Use my current location', anHereOk: 'Current location saved', anHereNo: 'Could not read your location', anEmpty: 'No addresses yet. Add your first address, its location is saved with it.', anShort: 'Enter street, number and town', anSaved: 'Address added', anNoNum: 'Add a house number', anPick: 'Choose a suggestion or type the full address' });
+Object.assign(TR.nl, { anBtn: '+ Adres toevoegen', anTitle: 'Adres toevoegen', anHint: 'Typ straat, nummer en gemeente, bijvoorbeeld: Meir 45 Antwerpen', anFinding: 'Locatie zoeken...', anFound: 'Locatie opgeslagen', anNotFound: 'Locatie niet gevonden. Je kan toch opslaan en later toevoegen.', anNoNet: 'Adreszoeker niet bereikbaar. Controleer je verbinding, of typ het volledige adres en sla op.', anSave: 'Adres opslaan', anHere: 'Mijn huidige locatie gebruiken', anHereOk: 'Huidige locatie opgeslagen', anHereNo: 'Kon je locatie niet lezen', anEmpty: 'Nog geen adressen. Voeg je eerste adres toe, de locatie wordt mee opgeslagen.', anShort: 'Geef straat, nummer en gemeente in', anSaved: 'Adres toegevoegd', anNoNum: 'Voeg een huisnummer toe', anPick: 'Kies een suggestie of typ het volledige adres' });
+Object.assign(TR.fr, { anBtn: '+ Ajouter une adresse', anTitle: 'Ajouter une adresse', anHint: 'Tapez rue, num\u00e9ro et commune, par exemple : Meir 45 Antwerpen', anFinding: 'Recherche de la position...', anFound: 'Position enregistr\u00e9e', anNotFound: 'Position introuvable. Vous pouvez enregistrer quand m\u00eame et l\u2019ajouter plus tard.', anNoNet: 'Recherche d\u2019adresse inaccessible. V\u00e9rifiez la connexion, ou tapez l\u2019adresse compl\u00e8te et enregistrez.', anSave: 'Enregistrer l\u2019adresse', anHere: 'Utiliser ma position actuelle', anHereOk: 'Position actuelle enregistr\u00e9e', anHereNo: 'Position illisible', anEmpty: 'Pas encore d\u2019adresses. Ajoutez la premi\u00e8re, sa position est enregistr\u00e9e avec.', anShort: 'Entrez rue, num\u00e9ro et commune', anSaved: 'Adresse ajout\u00e9e', anNoNum: 'Ajoutez un num\u00e9ro', anPick: 'Choisissez une suggestion ou tapez l\u2019adresse compl\u00e8te' });
+function openAddAddress() {
+  var d = openSheet(t('anTitle'), '<div class="muted small">' + t('anHint') + '</div><input type="text" id="an-q" autocomplete="off" style="margin-top:8px"><div id="an-sg" style="border:1.5px solid #e2e8f0;border-radius:12px;margin:6px 0;display:none;max-height:240px;overflow:auto;background:#fff"></div><div id="an-st" class="muted" style="margin:8px 0"></div><div class="err" id="an-er"></div><button class="btn btn-outline" id="an-here">&#128205; ' + t('anHere') + '</button><button class="btn btn-primary" id="an-save" style="margin-top:8px">' + t('anSave') + '</button>');
+  var q = d.querySelector('#an-q'), sg = d.querySelector('#an-sg'), st = d.querySelector('#an-st'), er = d.querySelector('#an-er'), coords = null, seq = 0, tm = null, locSeq = 0, hereUsed = false;
+  function locate(v) {
+    var my = ++locSeq; coords = null; hereUsed = false; st.textContent = t('anFinding');
+    addrLocate(v).then(function (c) { if (my !== locSeq) return; if (hereUsed) return; coords = c; st.innerHTML = c ? '&#10004; ' + t('anFound') + ' <span class="small">(' + c.lat.toFixed(5) + ', ' + c.lon.toFixed(5) + ') <a href="https://maps.google.com/?q=' + c.lat + ',' + c.lon + '" target="_blank" rel="noopener">Maps</a></span>' : t('anNotFound'); });
+  }
+  q.addEventListener('input', function () {
+    clearTimeout(tm); coords = null; locSeq++; st.textContent = ''; er.textContent = '';
+    var v = q.value.trim(); if (v.length < 4) { sg.style.display = 'none'; return; }
+    var my = ++seq;
+    tm = setTimeout(function () {
+      addrSuggest(v).then(function (list) {
+        if (my !== seq) return;
+        if (!list.length) { sg.style.display = 'none'; st.textContent = t('anPick'); return; }
+        sg.innerHTML = list.map(function (a, k) { return '<button type="button" class="sg" data-k="' + k + '" style="display:block;width:100%;text-align:left;min-height:48px;padding:10px 14px;border:0;border-bottom:1px solid #eef2f7;background:#fff;font-size:16px">' + esc(a) + '</button>'; }).join('');
+        sg.style.display = 'block';
+        sg.querySelectorAll('.sg').forEach(function (b) { b.onclick = function () { q.value = list[+b.getAttribute('data-k')]; sg.style.display = 'none'; locate(q.value); }; });
+      }).catch(function () { st.textContent = t('anNoNet'); });
+    }, 300);
+  });
+  d.querySelector('#an-here').onclick = function () {
+    var b = this; busy(b, true);
+    getLoc().then(function (l) { busy(b, false); if (l) { coords = { lat: l.lat, lon: l.lon, src: 'gps' }; hereUsed = true; st.innerHTML = '&#10004; ' + t('anHereOk') + ' <span class="small">(' + l.lat.toFixed(5) + ', ' + l.lon.toFixed(5) + ')</span>'; } else st.textContent = t('anHereNo'); });
+  };
+  d.querySelector('#an-save').onclick = function () {
+    var v = q.value.trim().replace(/\s+/g, ' ');
+    if (v.length < 5) { er.textContent = t('anShort'); return; }
+    if (!/\d/.test(v)) { er.textContent = t('anNoNum'); return; }
+    if (findSite(v)) { er.textContent = t('dupAddress'); return; }
+    var b = this;
+    function fin() { DB.sites.push(v); siteInfo(v); if (coords) setCoords(v, coords); save(); closeSheet(); toast(t('anSaved') + (coords ? ' (' + t('coordsOk') + ')' : ' (' + t('noCoords') + ')')); AD.q = v; render(); }
+    if (coords || locSeq === 0) { if (!coords) { busy(b, true); addrLocate(v).then(function (c) { busy(b, false); coords = c; fin(); }); } else fin(); } else { fin(); }
+  };
+  setTimeout(function () { q.focus(); }, 100);
+}
+function enhanceAddNew() {
+  if (!session || session.role !== 'admin' || S.params.tab !== 'addr' || document.getElementById('an-open')) return;
+  var card = document.querySelector('.card.ad'); if (!card) return;
+  var b = document.createElement('button'); b.className = 'btn btn-primary btn-big'; b.id = 'an-open'; b.textContent = t('anBtn'); b.style.marginBottom = '10px';
+  card.parentNode.insertBefore(b, card); b.onclick = openAddAddress;
+  if (!DB.sites.length) { card.insertAdjacentHTML('afterbegin', '<p class="muted" style="margin:6px 0 10px">' + t('anEmpty') + '</p>'); }
+}
+var _renderBase35 = render;
+render = function () { _renderBase35.apply(this, arguments); try { enhanceAddNew(); } catch (e) { console.error(e); } };
 
 parseDeep(location.hash);
 render();
