@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.18.5</title>
+<title>Spik en Span - worker app v1.18.6</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -491,6 +491,7 @@ body.dk .sns-logo.l{display:none}body.dk .sns-logo.d{display:block}
 .w2quiet #h-req svg{width:16px;height:16px}
 .scmode{font-size:12px;font-weight:800;letter-spacing:.08em;color:#6b7686;text-align:center;margin:0 0 8px}
 #pk-ajw .pk-list,#pk-ajs .pk-list{display:none!important}
+.topbar #upd-app{padding:0 10px;font-size:13px;flex:none}
 
 </style>
 </head>
@@ -766,7 +767,7 @@ function page(title, who, body) {
   var demo = '<div class="demobar">' + t('demoBar') + ' <button id="upd-app" style="margin-left:8px;padding:2px 8px;font-size:11px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit">' + t('updBtn') + ' v' + APP_VER + '</button></div>';
   return '<div class="topbar"><div><div class="brand">Spik en Span' + (/^[ABC]$/.test(DESIGN) ? ' <span style="opacity:.55;font-size:11px;font-weight:600;white-space:nowrap">' + DESIGN + '</span>' : '') + '</div>' +
     (who ? '<div class="who">' + esc(who) + '</div>' : '') + '</div>' +
-    '<div>' + langSel() + (session && session.role === 'admin' ? '<button id="btn-gear" title="' + t('tabSettings') + '" style="font-size:18px;padding:4px 10px">&#9881;</button>' : '') + (session ? '<button id="btn-logout">' + t('logout') + '</button>' : '') + '</div></div>' +
+    '<div><button id="upd-app" title="' + t('updBtn') + '">&#8635; v' + APP_VER + '</button>' + langSel() + (session && session.role === 'admin' ? '<button id="btn-gear" title="' + t('tabSettings') + '" style="font-size:18px;padding:4px 10px">&#9881;</button>' : '') + (session ? '<button id="btn-logout">' + t('logout') + '</button>' : '') + '</div></div>' +
     (storeOK ? demo : '<div class="demobar" style="background:#fee2e2;color:#991b1b">' + t('storageBlocked') + '</div>') +
     (title ? '<h1>' + esc(title) + '</h1>' : '') + body;
 }
@@ -2495,12 +2496,12 @@ document.addEventListener('click', function (e) {
   if (!e.target || e.target.id !== 'upd-app') return;
   var b = e.target; b.textContent = t('updating');
   var done = function () { location.reload(); };
-  var clear = (window.caches && caches.keys) ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : Promise.resolve();
-  var upd = ('serviceWorker' in navigator) ? navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.update() : null; }) : Promise.resolve();
+  var clear = (window.caches && caches.keys) ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).catch(function () {}) : Promise.resolve();
+  var upd = ('serviceWorker' in navigator) ? navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.update() : null; }).catch(function () {}) : Promise.resolve();
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.18.5';
+var APP_VER = '1.18.6';
 var APP_DATE = '9 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -2694,6 +2695,13 @@ function hasNum(a) { return /\d/.test(String(a).split(',')[0]); }
 /* street names alone also match: pick the street first, add the number after */
 function fmtGeo(a) { var m = /^(.*?)\s*\(([^()]*)\)\s*$/.exec(String(a)); return m ? m[1] + ', ' + m[2] : a; }
 function stripAcc(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+/* Photon can return fuzzy matches that share nothing with the query ("Generale" -> Botermarkt): drop those, no results beats a wrong suggestion */
+function resembles(q, s) {
+  var qw = stripAcc(q).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 2; });
+  var sw = stripAcc(s).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  if (!qw.length) return true;
+  return qw.some(function (w) { return sw.some(function (x) { return x.indexOf(w) === 0 || (x.length > 2 && w.indexOf(x) === 0); }); });
+}
 function photonSuggest(q) {
   return fetchJSON('https://photon.komoot.io/api/?limit=8&lang=en&lat=51.2194&lon=4.4026&bbox=2.5,49.45,6.5,51.6&q=' + encodeURIComponent(q)).then(function (j) {
     return ((j && j.features) || []).map(function (f) {
@@ -2701,7 +2709,7 @@ function photonSuggest(q) {
       if (p.street && p.housenumber) return p.street + ' ' + p.housenumber + ', ' + (p.postcode ? p.postcode + ' ' : '') + (p.city || p.name || '');
       if (p.name && (p.osm_key === 'highway' || p.osm_value === 'street')) { var town = p.city || p.district || p.county || ''; return p.name + (town && stripAcc(town) !== stripAcc(p.name) ? ', ' + town : ''); }
       return null;
-    }).filter(Boolean);
+    }).filter(Boolean).filter(function (s) { return resembles(q, s); });
   });
 }
 /* Belgian street names carry accents (Belgiëlei, Lamorinièrestraat): when the plain query finds nothing, retry with accent variants */
@@ -3306,7 +3314,7 @@ function openLangSheet() {
 function page(title, who, body) {
   return '<div class="topbar"><div><div class="brand">Spik en Span <span class="demotag">' + t('demoTag') + '</span></div>' +
     (who ? '<div class="who">' + esc(who) + '</div>' : '') + '</div>' +
-    '<div>' + langSel() + (session && session.role === 'admin' ? '<button id="btn-gear" title="' + t('tabSettings') + '" style="font-size:20px;padding:4px 12px">&#9881;</button>' : '') + (session ? '<button id="btn-logout">' + t('logout') + '</button>' : '') + '</div></div>' +
+    '<div><button id="upd-app" title="' + t('updBtn') + '">&#8635; v' + APP_VER + '</button>' + langSel() + (session && session.role === 'admin' ? '<button id="btn-gear" title="' + t('tabSettings') + '" style="font-size:20px;padding:4px 12px">&#9881;</button>' : '') + (session ? '<button id="btn-logout">' + t('logout') + '</button>' : '') + '</div></div>' +
     (storeOK ? '' : '<div class="demobar" style="background:#fee2e2;color:#991b1b">' + t('storageBlocked') + '</div>') +
     (title ? '<h1>' + esc(title) + '</h1>' : '') + body;
 }
@@ -3320,10 +3328,7 @@ function versionLineHTML(noVer) {
   return '<div class="verline">' + (noVer ? '' : t('versionLine') + ' ' + APP_VER + ' &middot; ') + '<button id="upd-app" class="linklike">' + t('updBtn') + '</button></div>';
 }
 function enhanceUI() {
-  var app = document.getElementById('app'); if (!app) return;
-  var login = !!app.querySelector('#li-wheel'); var wk = session && session.role === 'worker' && !app.querySelector('.verline') && ['home','schedule','requests','myhours'].indexOf(S.screen) >= 0;
-  if (wk) { var sp = app.querySelector('div[data-navsp]'); var h = versionLineHTML(); if (sp) sp.insertAdjacentHTML('beforebegin', h); else app.insertAdjacentHTML('beforeend', h); }
-  if (!app.querySelector('.verline') && (login || (session && session.role === 'admin' && app.querySelector('#sp-reset')))) app.insertAdjacentHTML('beforeend', versionLineHTML(login));
+  /* update button lives in the top bar on every screen (v1.18.6); nothing to inject here anymore */
 }
 
 /* ---------- Wheel component (item 34) ----------
