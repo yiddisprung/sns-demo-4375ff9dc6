@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.18.1</title>
+<title>Spik en Span - worker app v1.18.2</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -655,6 +655,9 @@ function go(screen, params) { S = { screen: screen, params: params || {} }; rend
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+/* accent- and case-insensitive matching: typing "Lamoriniere" finds "Lamorini\u00e8restraat" */
+function normQ(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+
 /* searchable pick list: tap field, type to filter, tap to select */
 function pickerHTML(id, selected, ph) {
   return '<div class="picker" id="' + id + '"><input type="text" class="pk-in" autocomplete="off" placeholder="' + esc(ph || '') + '" value="' + esc(selected || '') + '"><div class="pk-list hidden"></div></div>';
@@ -665,8 +668,8 @@ function bindPicker(id, options, onselect) {
   var inp = root.querySelector('.pk-in'), list = root.querySelector('.pk-list');
   function pick(v) { inp.value = v; list.classList.add('hidden'); clearCardErr(root); if (onselect) onselect(v); }
   function renderList(q) {
-    q = (q || '').toLowerCase();
-    var items = options.filter(function (o) { return o.toLowerCase().indexOf(q) >= 0; });
+    q = normQ(q || '');
+    var items = options.filter(function (o) { return normQ(o).indexOf(q) >= 0; });
     list.innerHTML = items.slice(0, 60).map(function (o) { return '<div class="pk-item" data-v="' + esc(o) + '">' + esc(o) + '</div>'; }).join('');
     list.classList.remove('hidden');
     list.querySelectorAll('.pk-item').forEach(function (it) {
@@ -1238,7 +1241,7 @@ function rPhotos() {
   var job = S.params.job || (os ? os.site : '') || (tj.length === 1 ? tj[0] : '');
   var jobs = tj.slice();
   if (job && jobs.indexOf(job) < 0) jobs.unshift(job);
-  var mine = DB.photos.filter(function (p) { return p.worker === session.name && (!job || p.job === job); }).sort(function (a, b) { return b.ts - a.ts; });
+  var mine = DB.photos.filter(function (p) { return p.worker === session.name && (p.kind || 'before') === kind && (!job || p.job === job); }).sort(function (a, b) { return b.ts - a.ts; });
   var grid = mine.length ? '<div class="grid">' + mine.map(function (p) {
     return '<div class="ph"><img src="' + p.dataUrl + '" alt=""><button class="del" data-id="' + p.id + '">' + t('del') + '</button><div class="cap"><span class="tag tag-' + p.kind + '">' + t(p.kind).toUpperCase() + '</span> ' + esc(p.job) + ' - ' + fmtDT(p.ts) + '</div></div>';
   }).join('') + '</div>' : '<p class="muted">' + t('noPhotos') + '</p>';
@@ -1427,7 +1430,6 @@ function rStock() {
     '<div class="card">' +
     '<div class="seg"><button id="seg-out" class="' + (dir === 'out' ? 'on' : '') + '">' + t('takeOutSeg') + '</button><button id="seg-in" class="' + (dir === 'in' ? 'on' : '') + '">' + t('putInSeg') + '</button></div>' +
     '<button class="btn btn-primary" id="st-scan">' + t('scanBox') + '</button>' +
-    '<button class="btn btn-gray" id="st-manual">' + t('typeBarcode') + '</button>' +
     '<div class="muted small">' + (dir === 'in' ? t('scanNoteIn') : t('scanNoteOut')) + '</div>' +
     '</div>' +
     '<div class="card"><div style="font-weight:700;margin-bottom:4px">' + t('stockOnHand') + '</div>' + (rows || '<p class="muted">' + t('noProducts') + '</p>') + '</div>' +
@@ -1439,36 +1441,23 @@ function bStock() {
   document.getElementById('seg-out').onclick = function () { go('stock', { dir: 'out' }); };
   document.getElementById('seg-in').onclick = function () { go('stock', { dir: 'in' }); };
   document.getElementById('st-scan').onclick = function () { go('scan', { dir: dir }); };
-  document.getElementById('st-manual').onclick = function () {
-    var code = promptCode(); if (code) handleScan(code, dir);
-  };
 }
-function promptCode() {
-  var el = document.getElementById('manual-code');
-  var code = window.prompt ? null : null;
-  code = (function () { var v = prompt(t('promptBarcode')); return v ? v.trim() : null; })();
-  return code;
-}
-
-/* ---------------- scanning ---------------- */
-var scanner = null;
-var scanKeepEl = null, scanIdle = null;
-function keepHolder() {
-  var h = document.getElementById('scan-keep');
-  if (!h) { h = document.createElement('div'); h.id = 'scan-keep'; h.style.cssText = 'position:fixed;right:0;bottom:0;width:4px;height:4px;overflow:hidden;opacity:0;pointer-events:none'; document.body.appendChild(h); }
-  return h;
-}
-/* leaving the scan screen: pause decoding but keep the camera stream open, so the phone does not ask for permission again */
-/* leaving the scan screen: release the camera completely (the iPhone camera indicator must go off) */
+/* ---------------- scanning ----------------
+   One-button live scanner. The camera stream is owned directly with plain
+   getUserMedia (html5-qrcode's own camera path showed a black feed on iOS
+   Safari). Decoding reuses the bundled Html5Qrcode file decoder on canvas
+   frames grabbed from the video. Tracks always stop on leaving the screen,
+   on backgrounding (m37 releaseCameras) and on logout. */
+var liveStream = null, liveDecode = null;
 function stopScanner(cb) { hardStopScanner(cb); }
-function sc_live() { return false; }
 function hardStopScanner(cb) {
-  clearTimeout(scanIdle); scanIdle = null; window.__scanCb = null;
-  if (scanAssist) { clearInterval(scanAssist); scanAssist = null; }
-  var sc = scanner, el = scanKeepEl; scanner = null; scanKeepEl = null;
-  if (!sc) return cb && cb();
-  var fin = function () { try { var sx = document.getElementById('sc-status'); if (sx) sx.classList.add('hidden'); var sbx = document.getElementById('scanbox'); if (sbx && !sc_live()) sbx.innerHTML = ''; var stb = document.getElementById('sc-start'); if (stb) stb.classList.remove('hidden'); } catch (e) {} try { if (el && el.parentNode && el.parentNode.id === 'scan-keep') el.remove(); } catch (e) {} cb && cb(); };
-  try { sc.stop().then(fin).catch(fin); } catch (e) { fin(); }
+  window.__scanCb = null;
+  if (liveDecode) { clearInterval(liveDecode); liveDecode = null; }
+  if (liveStream) { try { liveStream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} liveStream = null; }
+  try { var sb = document.getElementById('scanbox'); if (sb) sb.innerHTML = ''; } catch (e) {}
+  try { var sx = document.getElementById('sc-status'); if (sx) sx.classList.add('hidden'); } catch (e) {}
+  try { var stb = document.getElementById('sc-start'); if (stb) stb.classList.remove('hidden'); } catch (e) {}
+  cb && cb();
 }
 function rScan() {
   var dir = S.params.dir || 'out';
@@ -1479,191 +1468,102 @@ function rScan() {
     '<div class="card">' +
     (test ? '<div class="note">' + t('testModeNote') + '</div>' : '') +
     (test ? '' : '<div class="scmode">' + mode + '</div>') +
-    '<div id="scanbox"></div>' +
+    '<div id="scanbox" style="position:relative"></div>' +
     '<div id="scanbox-file" style="display:none"></div>' +
     '<div class="note hidden" id="sc-status" style="background:#e8f5e9;color:#1b5e20"></div>' +
     '<div class="err" id="sc-err"></div>' +
-    '<div class="btn btn-primary btn-big" style="position:relative;overflow:hidden">' + t('scanFromPhoto') + '<input type="file" id="sc-photo" accept="image/*" capture="environment" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;font-size:40px"></div>' +
-    '<button class="btn btn-outline" id="sc-start">' + t('liveScan') + '</button>' +
-    '<div class="btn btn-outline" style="position:relative;overflow:hidden">' + t('uploadLib') + '<input type="file" id="sc-photo2" accept="image/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;font-size:40px"></div>' +
-    '<label class="f">' + t('orType') + '</label>' +
-    '<div class="btnrow" style="align-items:flex-start"><input type="text" id="sc-manual" inputmode="numeric" placeholder="' + t('manualPh') + '" style="margin:0"><button class="btn btn-outline" id="sc-manual-go" style="margin:0;flex:0 0 90px">' + t('use') + '</button></div>' +
-    (test ? '' : '<p class="center" style="margin:10px 0 0"><button class="linklike" id="sc-test">' + t('testScanLink') + '</button></p>') +
+    '<button class="btn btn-primary btn-big" id="sc-start">' + t('liveScan') + '</button>' +
     '</div>');
-}
-var scanAssist = null, scanAssistStart = null;
-function boostCamera(onCode) {
-  var box = document.getElementById('scanbox');
-  var video = box ? box.querySelector('video') : null;
-  if (!video) return;
-  var tr = null;
-  try { tr = video.srcObject && video.srcObject.getVideoTracks()[0]; } catch (e) {}
-  if (tr && tr.getCapabilities) {
-    try {
-      var caps = tr.getCapabilities(), adv = {};
-      if (caps.zoom) adv.zoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min || 1, 1.8));
-      if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) adv.focusMode = 'continuous';
-      if (Object.keys(adv).length) tr.applyConstraints({ advanced: [adv] }).catch(function () {});
-    } catch (e) {}
-  }
-  /* wide visible guide */
-  if (!document.getElementById('sc-guide')) {
-    box.style.position = 'relative';
-    var g = document.createElement('div'); g.id = 'sc-guide';
-    g.style.cssText = 'position:absolute;left:4%;right:4%;top:20%;bottom:20%;border:3px dashed rgba(255,255,255,.9);border-radius:10px;pointer-events:none;box-shadow:0 0 0 2000px rgba(0,0,0,.18)';
-    box.appendChild(g);
-  }
-  /* second pass: centre crop, upscaled, decoded by a separate reader about 3x per second */
-  var helper = null, busy = false;
-  function pass() {
-    if (busy || !video.videoWidth || typeof Html5Qrcode === 'undefined') return;
-    busy = true;
-    try {
-      if (!helper) helper = new Html5Qrcode('scanbox-file', { verbose: false, formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E, Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39, Html5QrcodeSupportedFormats.ITF] });
-      var vw = video.videoWidth, vh = video.videoHeight;
-      var cw = Math.round(vw * 0.6), ch = Math.round(vh * 0.4), sx = Math.round((vw - cw) / 2), sy = Math.round((vh - ch) / 2);
-      var k = Math.min(2, 1800 / cw);
-      var c = document.createElement('canvas'); c.width = Math.round(cw * k); c.height = Math.round(ch * k);
-      var cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high';
-      cx.drawImage(video, sx, sy, cw, ch, 0, 0, c.width, c.height);
-      c.toBlob(function (b) {
-        if (!b) { busy = false; return; }
-        var f = new File([b], 'crop.jpg', { type: 'image/jpeg' });
-        helper.scanFile(f, false).then(function (txt) { busy = false; if (txt) onCode(txt); }).catch(function () { busy = false; });
-      }, 'image/jpeg', 0.9);
-    } catch (e) { busy = false; }
-  }
-  scanAssistStart = function () { if (scanAssist) clearInterval(scanAssist); scanAssist = setInterval(pass, 350); };
-  scanAssistStart();
 }
 function bScan() {
   var dir = S.params.dir || 'out';
   var test = dir === 'test';
   var statusEl = document.getElementById('sc-status');
   var hintTimer = null;
+  var gotCode = false;
+  var helper = null, busy = false, fullFrame = false;
   function showStatus(msg) { statusEl.textContent = msg; statusEl.classList.remove('hidden'); }
   function hideStatus() { statusEl.classList.add('hidden'); }
   document.getElementById('sc-cancel').onclick = function () { stopScanner(function () { if (session.role === 'worker') go('home'); else go('admin', { tab: 'stock', dir: dir }); }); };
-  document.getElementById('sc-manual-go').onclick = function () {
-    var v = document.getElementById('sc-manual').value.trim(); if (!v) return;
-    if (test) { showStatus(t('decodedIs') + v); return; }
-    stopScanner(function () { handleScan(v, dir); });
-  };
-  var testBtn = document.getElementById('sc-test');
-  if (testBtn) testBtn.onclick = function () { stopScanner(function () { go('scan', { dir: 'test' }); }); };
-  function startCam() {
-    gotCode = false;
-    if (typeof Html5Qrcode === 'undefined') { showScanErr(t('libMissing')); return; }
-    window.__scanCb = onDecoded;
-    if (scanner && scanKeepEl) {
-      var reused = false;
-      try {
-        var vd = scanKeepEl.querySelector('video'), trk = vd && vd.srcObject && vd.srcObject.getVideoTracks()[0];
-        if (trk && trk.readyState === 'live') {
-          var ph = document.getElementById('scanbox'); if (ph && ph !== scanKeepEl) ph.parentNode.replaceChild(scanKeepEl, ph);
-          clearTimeout(scanIdle); scanIdle = null;
-          try { scanner.resume(); } catch (e) {}
-          if (vd.paused) { var pp = vd.play(); if (pp && pp.catch) pp.catch(function () {}); }
-          var sb = document.getElementById('sc-start'); if (sb) sb.classList.add('hidden');
-          showStatus(t('scanLooking'));
-          hintTimer = setTimeout(function () { showStatus(t('scanLooking') + ' ' + t('scanHint') + ' ' + t('photoHint')); }, 7000);
-          boostCamera(onDecoded);
-          reused = true;
-        }
-      } catch (e) {}
-      if (reused) return;
-      var dead = scanKeepEl; hardStopScanner(); try { if (dead && dead.parentNode) dead.remove(); } catch (e) {}
-    }
-    var formats;
-    try {
-      var F = Html5QrcodeSupportedFormats;
-      formats = [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.QR_CODE, F.ITF];
-    } catch (e) { formats = undefined; }
-    try {
-      if (!scanner) scanner = new Html5Qrcode('scanbox', formats ? { formatsToSupport: formats, verbose: false, useBarCodeDetectorIfSupported: true } : { verbose: false, useBarCodeDetectorIfSupported: true });
-      scanner.start(
-        { facingMode: 'environment' },
-        { fps: 30, disableFlip: true, videoConstraints: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 }, advanced: [{ focusMode: 'continuous' }] }, qrbox: function (w, h) { return { width: Math.max(50, w - 2), height: Math.max(50, h - 2) }; } },
-        function (d) { if (window.__scanCb) window.__scanCb(d); },
-        function () {}
-      ).then(function () {
-        scanKeepEl = document.getElementById('scanbox');
-        var b = document.getElementById('sc-start'); if (b) b.classList.add('hidden');
-        showStatus(t('scanLooking'));
-        hintTimer = setTimeout(function () { showStatus(t('scanLooking') + ' ' + t('scanHint') + ' ' + t('photoHint')); }, 7000);
-        boostCamera(onDecoded);
-      })
-       .catch(function (err) { showCamErr(err); });
-    } catch (e) { showCamErr(e); }
-  }
-  var gotCode = false;
   function onDecoded(decoded) {
     if (gotCode) return; gotCode = true;
     if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
-    if (scanAssist) { clearInterval(scanAssist); scanAssist = null; }
-    if (test) { showStatus(t('decodedIs') + decoded); setTimeout(function () { gotCode = false; scanAssistStart && scanAssistStart(); }, 800); return; }
+    if (test) { showStatus(t('decodedIs') + decoded); setTimeout(function () { gotCode = false; }, 800); return; }
     hideStatus();
     stopScanner(function () { handleScan(decoded, dir); });
   }
-  document.getElementById('sc-start').onclick = startCam;
-  ['sc-photo', 'sc-photo2'].forEach(function (id) {
-    var spf = document.getElementById(id);
-    spf.onchange = function () {
-      var f = spf.files && spf.files[0]; if (!f) return;
-      spf.value = '';
-      if (typeof Html5Qrcode === 'undefined') { showScanErr(t('libMissing')); return; }
-      stopScanner(function () { decodePhoto(f, dir); });
-    };
-  });
-}
-/* Decode a barcode from a photo: try the original, then rotated variants. */
-function decodePhoto(f, dir) {
-  var tmp;
-  try { var _sx = document.getElementById('sc-status'); if (_sx) { _sx.textContent = ''; _sx.classList.add('hidden'); } } catch (e) {}
-  try { tmp = new Html5Qrcode('scanbox-file', { verbose: false }); } catch (e) { showScanErr(t('noCodeFound')); return; }
-  function variants(file) {
-    return new Promise(function (resolve) {
-      var img = new Image();
-      img.onload = function () {
-        var out = [file], rots = [90, 180, 270], done = 0;
-        rots.forEach(function (deg) {
-          try {
-            var c = document.createElement('canvas');
-            var sw = img.width, sh = img.height;
-            var scale = Math.min(1, 1600 / Math.max(sw, sh));
-            if (deg % 180) { c.width = Math.round(sh * scale); c.height = Math.round(sw * scale); }
-            else { c.width = Math.round(sw * scale); c.height = Math.round(sh * scale); }
-            var ctx = c.getContext('2d');
-            ctx.translate(c.width / 2, c.height / 2);
-            ctx.rotate(deg * Math.PI / 180);
-            ctx.drawImage(img, -sw * scale / 2, -sh * scale / 2, sw * scale, sh * scale);
-            c.toBlob(function (b) {
-              if (b) out.push(new File([b], 'rot.jpg', { type: 'image/jpeg' }));
-              if (++done === rots.length) resolve(out);
-            }, 'image/jpeg', 0.85);
-          } catch (e) { if (++done === rots.length) resolve(out); }
-        });
-      };
-      img.onerror = function () { resolve([file]); };
-      img.src = URL.createObjectURL(file);
-    });
+  window.__scanCb = onDecoded;
+  /* one decode pass: centre crop and full frame alternate, ~3x per second */
+  function pass() {
+    var video = document.getElementById('sc-video');
+    if (busy || gotCode || !video || !video.videoWidth || typeof Html5Qrcode === 'undefined') return;
+    busy = true;
+    try {
+      if (!helper) helper = new Html5Qrcode('scanbox-file', { verbose: false, formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E, Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39, Html5QrcodeSupportedFormats.ITF, Html5QrcodeSupportedFormats.QR_CODE] });
+      var vw = video.videoWidth, vh = video.videoHeight;
+      var cw, ch, sx, sy;
+      if (fullFrame) { cw = vw; ch = vh; sx = 0; sy = 0; }
+      else { cw = Math.round(vw * 0.7); ch = Math.round(vh * 0.5); sx = Math.round((vw - cw) / 2); sy = Math.round((vh - ch) / 2); }
+      fullFrame = !fullFrame;
+      var k = Math.min(2, 1600 / cw); if (k < 1) k = 1;
+      var c = document.createElement('canvas'); c.width = Math.round(cw * k); c.height = Math.round(ch * k);
+      var cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high';
+      cx.drawImage(video, sx, sy, cw, ch, 0, 0, c.width, c.height);
+      c.toBlob(function (b) {
+        if (!b) { busy = false; return; }
+        var f = new File([b], 'frame.jpg', { type: 'image/jpeg' });
+        helper.scanFile(f, false).then(function (txt) { busy = false; if (txt) onDecoded(txt); }).catch(function () { busy = false; });
+      }, 'image/jpeg', 0.9);
+    } catch (e) { busy = false; }
   }
-  variants(f).then(function (list) {
-    var i = 0;
-    (function next() {
-      if (i >= list.length) { try { tmp.clear(); } catch (e) {} showScanErr(t('noCodeFound')); return; }
-      tmp.scanFile(list[i++], true).then(function (decoded) {
-        try { tmp.clear(); } catch (e) {}
-        if (dir === 'test') { var st = document.getElementById('sc-status'); if (st) { st.textContent = t('decodedIs') + decoded; st.classList.remove('hidden'); } return; }
-        stopScanner(function () { handleScan(decoded, dir); });
-      }).catch(next);
-    })();
-  });
-}
-function showCamErr(err) {
-  var denied = /NotAllowedError|Permission|denied|SecurityError/i.test(String(err));
-  showScanErr(denied ? t('camBlocked') + ' ' + t('camBlockedSteps') : t('camFail') + '. ' + t('camFailPost'));
-  var r = document.getElementById('sc-start'); if (r) r.classList.remove('hidden');
+  function startCam() {
+    hideStatus();
+    var errEl = document.getElementById('sc-err'); if (errEl) errEl.style.display = 'none';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showScanErr(t('camFail') + '. ' + t('camFailPost')); return; }
+    if (typeof Html5Qrcode === 'undefined') { showScanErr(t('libMissing')); return; }
+    gotCode = false;
+    document.getElementById('sc-start').classList.add('hidden');
+    var box = document.getElementById('scanbox');
+    box.innerHTML = '';
+    var video = document.createElement('video');
+    video.id = 'sc-video';
+    video.autoplay = true; video.muted = true; video.playsInline = true;
+    video.setAttribute('autoplay', ''); video.setAttribute('muted', '');
+    video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
+    video.style.cssText = 'width:100%;border-radius:12px;background:#000;min-height:240px;display:block';
+    box.appendChild(video);
+    function got(st) {
+      liveStream = st;
+      video.srcObject = st;
+      var pp = video.play(); if (pp && pp.catch) pp.catch(function () {});
+      showStatus(t('scanLooking'));
+      hintTimer = setTimeout(function () { showStatus(t('scanLooking') + ' ' + t('scanHint')); }, 7000);
+      try {
+        var tr = st.getVideoTracks()[0];
+        if (tr && tr.getCapabilities) {
+          var caps = tr.getCapabilities(), adv = {};
+          if (caps.zoom) adv.zoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min || 1, 1.8));
+          if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) adv.focusMode = 'continuous';
+          if (Object.keys(adv).length) tr.applyConstraints({ advanced: [adv] }).catch(function () {});
+        }
+      } catch (e) {}
+      var g = document.createElement('div'); g.id = 'sc-guide';
+      g.style.cssText = 'position:absolute;left:4%;right:4%;top:20%;bottom:20%;border:3px dashed rgba(255,255,255,.9);border-radius:10px;pointer-events:none;box-shadow:0 0 0 2000px rgba(0,0,0,.18)';
+      box.appendChild(g);
+      liveDecode = setInterval(pass, 350);
+    }
+    function fail(err) {
+      var denied = /NotAllowedError|Permission|denied|SecurityError/i.test(String(err));
+      showScanErr(denied ? t('camBlocked') + ' ' + t('camBlockedSteps') : t('camFail') + '. ' + t('camFailPost'));
+      document.getElementById('sc-start').classList.remove('hidden');
+    }
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } })
+      .then(got)
+      .catch(function () {
+        navigator.mediaDevices.getUserMedia({ audio: false, video: true }).then(got).catch(fail);
+      });
+  }
+  document.getElementById('sc-start').onclick = startCam;
 }
 function showScanErr(msg) { var e = document.getElementById('sc-err'); if (e) { e.textContent = msg; e.style.display = 'block'; } }
 
@@ -2591,7 +2491,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.18.1';
+var APP_VER = '1.18.2';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -3914,10 +3814,10 @@ function streetKey(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036
 function natCmp(a, b) { return streetKey(a).localeCompare(streetKey(b), undefined, { numeric: true }); }
 function nextJob(s) { var td = todayStr(), n = DB.jobs.filter(function (j) { return j.site === s && !j.done && j.date >= td; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; })[0]; return n ? n.date : ''; }
 function adRows() {
-  var q = AD.q.toLowerCase();
+  var q = normQ(AD.q);
   return DB.sites.filter(function (s) {
     var inf = (DB.siteInfo || {})[s] || {};
-    if (q && s.toLowerCase().indexOf(q) < 0) return false;
+    if (q && normQ(s).indexOf(q) < 0) return false;
     if (AD.f === 'none' ? siteFreq(s) : AD.f && siteFreq(s) !== AD.f) return false;
     if (AD.key && !inf.key) return false;
     if (AD.nogps && siteCoords(s)) return false;
@@ -4712,9 +4612,9 @@ Object.assign(TR.nl, { lgChoose: 'Kies je naam', adPinHint: 'Gebruik de admin-pi
 Object.assign(TR.fr, { lgChoose: 'Choisissez votre nom', adPinHint: 'Utilisez le PIN admin que vous avez d\u00e9fini.', frPin: 'Vous utilisez encore le PIN admin par d\u00e9faut. Changez-le dans Param\u00e8tres (engrenage) > PIN admin.', frGeoOn: 'Le contr\u00f4le de position est ACTIV\u00c9 : les employ\u00e9s ne peuvent pointer qu\u2019\u00e0 moins de {r} m de l\u2019adresse et doivent autoriser la position. D\u00e9sactivable dans Param\u00e8tres.', frGeoOff: 'Le contr\u00f4le de position est D\u00c9SACTIV\u00c9. Activable dans Param\u00e8tres.', frAs2: ' Ou importez-en beaucoup depuis Excel.', frJs2: ' Ou importez les travaux depuis Excel (onglet Jobs).' });
 
 /* ===== v1.17.3: ask for camera permission at most once ===== */
-Object.assign(TR.en, { liveScan: 'Live scanner (may ask camera permission)',  liveCam: 'Live camera preview (may ask permission)', a2hs: 'Tip: add this app to your Home Screen (Share, then Add to Home Screen). ' });
-Object.assign(TR.nl, { liveScan: 'Live scanner (kan cameratoestemming vragen)',  liveCam: 'Live camerabeeld (kan toestemming vragen)', a2hs: 'Tip: zet deze app op je beginscherm (Deel, dan Zet op beginscherm). Dan onthoudt de telefoon de cameratoestemming.' });
-Object.assign(TR.fr, { liveScan: 'Scanner en direct (peut demander l\u2019autorisation cam\u00e9ra)',  liveCam: 'Aper\u00e7u cam\u00e9ra en direct (peut demander l\u2019autorisation)', a2hs: 'Astuce : ajoutez l\u2019appli \u00e0 l\u2019\u00e9cran d\u2019accueil (Partager, puis Sur l\u2019\u00e9cran d\u2019accueil). Le t\u00e9l\u00e9phone m\u00e9morise alors l\u2019autorisation cam\u00e9ra.' });
+Object.assign(TR.en, { liveScan: 'Start live scan', camFailPost: 'Allow camera access, then tap the scan button again.',  liveCam: 'Live camera preview (may ask permission)', a2hs: 'Tip: add this app to your Home Screen (Share, then Add to Home Screen). ' });
+Object.assign(TR.nl, { liveScan: 'Start live scan', camFailPost: 'Geef cameratoegang en tik daarna opnieuw op de scanknop.',  liveCam: 'Live camerabeeld (kan toestemming vragen)', a2hs: 'Tip: zet deze app op je beginscherm (Deel, dan Zet op beginscherm). Dan onthoudt de telefoon de cameratoestemming.' });
+Object.assign(TR.fr, { liveScan: 'D\u00e9marrer le scan en direct', camFailPost: 'Autorisez la cam\u00e9ra, puis touchez \u00e0 nouveau le bouton de scan.',  liveCam: 'Aper\u00e7u cam\u00e9ra en direct (peut demander l\u2019autorisation)', a2hs: 'Astuce : ajoutez l\u2019appli \u00e0 l\u2019\u00e9cran d\u2019accueil (Partager, puis Sur l\u2019\u00e9cran d\u2019accueil). Le t\u00e9l\u00e9phone m\u00e9morise alors l\u2019autorisation cam\u00e9ra.' });
 var _setSession37 = setSession;
 setSession = function (s) { if (!s && typeof hardStopScanner === 'function') hardStopScanner(); return _setSession37.apply(this, arguments); };
 function releaseCameras() { try { if (typeof stopCamStream === 'function') stopCamStream(); } catch (e) {} try { hardStopScanner(); } catch (e) {} }
@@ -5117,7 +5017,7 @@ rPhotos = function () {
   var job = S.params.job || (os ? os.site : '') || (jobs.length === 1 ? jobs[0] : '');
   kind = kind || w2kind(job);
   if (job && jobs.indexOf(job) < 0) jobs.unshift(job);
-  var mine = DB.photos.filter(function (p) { return p.worker === session.name && (!job || p.job === job); }).sort(function (a, b) { return b.ts - a.ts; });
+  var mine = DB.photos.filter(function (p) { return p.worker === session.name && (p.kind || 'before') === kind && (!job || p.job === job); }).sort(function (a, b) { return b.ts - a.ts; });
   var grid = mine.length ? '<div class="grid">' + mine.map(function (p) {
     return '<div class="ph"><img src="' + p.dataUrl + '" alt=""><button class="del" data-id="' + p.id + '">' + t('del') + '</button><div class="cap"><span class="tag tag-' + p.kind + '">' + t(p.kind).toUpperCase() + '</span> ' + esc(p.job) + ' - ' + fmtDT(p.ts) + '</div></div>';
   }).join('') + '</div>' : (job ? '<p class="muted center">' + t('noPhotos') + '</p>' : '');
@@ -5167,14 +5067,14 @@ Wheel.sheet = function (o) {
     var items = (w.items || []).slice(); if (!w.noSort) items.sort(function (a, b) { return String(a.label).localeCompare(String(b.label), undefined, { numeric: true }); });
     var strip = w.key === 'd'; if (!strip) req.push({ key: w.key, label: w.label || '' });
     sec.innerHTML = (w.label ? '<div class="w2sec" style="margin:10px 4px 6px">' + esc(w.label) + '</div>' : '') +
-      (!strip && items.length > 5 ? '<div class="w2search"><span>' + ic('search', 20) + '</span><input type="text" class="w2q" autocomplete="off" placeholder="' + t('w2Search') + '"></div>' : '') +
+      (!strip ? '<div class="w2search"><span>' + ic('search', 20) + '</span><input type="text" class="w2q" autocomplete="off" placeholder="' + t('w2Search') + '"></div>' : '') +
       '<div class="' + (strip ? 'w2days' : 'w2lst') + '"></div>';
     hold.appendChild(sec);
     var lst = sec.querySelector(strip ? '.w2days' : '.w2lst'), q = sec.querySelector('.w2q');
     state[w.key] = w.value; items.forEach(function (it) { if (it.v === w.value) state['_l_' + w.key] = it.label; });
     function paint() {
-      var f = q ? q.value.toLowerCase() : '';
-      lst.innerHTML = items.filter(function (it) { return !f || String(it.label).toLowerCase().indexOf(f) >= 0; }).map(function (it, i) {
+      var f = q ? normQ(q.value) : '';
+      lst.innerHTML = items.filter(function (it) { return !f || normQ(it.label).indexOf(f) >= 0; }).map(function (it, i) {
         return strip ? '<button type="button" class="w2dy' + (it.v === state[w.key] ? ' sel' : '') + '" data-v="' + esc(it.v) + '">' + esc(it.label) + '</button>'
           : '<button type="button" class="w2li w2o' + (it.v === state[w.key] ? ' sel' : '') + '" data-v="' + esc(it.v) + '"><span class="w2tx"><b>' + esc(it.label) + '</b>' + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</span>' + (it.v === state[w.key] ? '<span class="w2go on">' + ic('check', 22, 3) + '</span>' : '') + '</button>';
       }).join('');
