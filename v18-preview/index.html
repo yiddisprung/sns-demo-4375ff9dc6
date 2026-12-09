@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.18.4</title>
+<title>Spik en Span - worker app v1.18.5</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2500,8 +2500,8 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.18.4';
-var APP_DATE = '8 Dec 2026';
+var APP_VER = '1.18.5';
+var APP_DATE = '9 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
   notifBefore: 'Take your before pictures', notifAfter: 'Take your after pictures',
@@ -2727,20 +2727,24 @@ function geoOnce(q) {
 }
 /* house numbers matter: the exact address is what check-in compares the worker's position with */
 /* resolves {list:[..]}; {list:[], err:true} when the geocoder itself failed (so the UI can say slow/unreachable instead of no results) */
-function addrSuggest(q, onRetry) {
+function addrSuggest(q, onSlow) {
+  var t0 = Date.now(), slowed = false;
+  function slow() { if (!slowed) { slowed = true; if (onSlow) { try { onSlow(); } catch (e) {} } } }
   return geoOnce(q).then(function (list) {
     if (list.length) return { list: list };
     var vars = accentVariants(q), i = 0, stripped = stripAcc(q);
     if (stripped !== q) vars.unshift(stripped);
     vars = vars.slice(0, 12);
     function next() {
-      if (i >= vars.length) return { list: [] };
+      if (i >= vars.length || Date.now() - t0 > 12000) return { list: [] };
+      if (Date.now() - t0 > 6000) slow();
       return geoOnce(vars[i++]).then(function (l2) { return l2.length ? { list: l2 } : next(); });
     }
     return next();
   }, function () {
     /* first calls can come back empty on a cold connection: one automatic retry */
-    if (onRetry) { try { onRetry(); } catch (e) {} }
+    slow();
+    if (Date.now() - t0 > 12000) return { list: [], err: true };
     return geoOnce(q).then(function (list) { return { list: list }; }, function () { return { list: [], err: true }; });
   });
 }
@@ -4560,7 +4564,7 @@ function openAddAddress() {
         st.textContent = '';
         sg.innerHTML = list.map(function (a, k) { return '<button type="button" class="sg" data-k="' + k + '" style="display:block;width:100%;text-align:left;min-height:48px;padding:10px 14px;border:0;border-bottom:1px solid #eef2f7;background:#fff;font-size:16px">' + esc(a) + '</button>'; }).join('');
         sg.style.display = 'block';
-        sg.querySelectorAll('.sg').forEach(function (b) { b.onclick = function () { var pick = list[+b.getAttribute('data-k')]; sg.style.display = 'none'; if (!hasNum(pick)) { q.value = pick.split(',')[0] + ' '; st.textContent = t('anAddNum'); q.focus(); return; } q.value = pick; locate(q.value); }; });
+        sg.querySelectorAll('.sg').forEach(function (b) { b.onclick = function () { var pick = list[+b.getAttribute('data-k')]; sg.style.display = 'none'; if (!hasNum(pick)) { q.value = pick.split(',')[0]; st.textContent = t('anAddNum'); q.focus(); return; } q.value = pick; locate(q.value); }; });
       });
     }, 300);
   });
