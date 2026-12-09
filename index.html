@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.18.2</title>
+<title>Spik en Span - worker app v1.18.3</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -600,8 +600,6 @@ function load() {
     if (!db.sites) db.sites = [];
     if (!db.jobs) db.jobs = [];
     (function () { var seen = {}; db.jobs.forEach(function (j) { if (!j.id || seen[j.id]) j.id = uid(); seen[j.id] = 1; }); })();
-    if (db.workers['Sara']) delete db.workers['Sara'];
-    if (db.workers['Test']) delete db.workers['Test'];  // one-time cleanup of a leftover test worker
     db.photos = (db.photos || []).filter(function (p) { return p.dataUrl !== 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; });  // drop broken seeded placeholder photo
     if (!db.requests) db.requests = [];
     if (!db.series) db.series = [];
@@ -2491,7 +2489,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.18.2';
+var APP_VER = '1.18.3';
 var APP_DATE = '8 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
