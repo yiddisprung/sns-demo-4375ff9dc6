@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.18.3</title>
+<title>Spik en Span - worker app v1.18.5</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -456,7 +456,7 @@ a{color:var(--brand)}.linklike{color:var(--brand)}
 .w2sec2{display:flex;gap:8px;margin:6px 0 110px;flex-wrap:wrap}
 .w2sm{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 16px;border-radius:16px;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:15px;border:0;text-decoration:none;font-family:inherit}
 .w2bar{position:fixed;left:0;right:0;bottom:0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(rgba(242,243,245,0),var(--bg) 35%);z-index:20;max-width:460px;margin:0 auto}
-.w2bar.fixed{bottom:84px;padding-bottom:8px}
+.w2bar.fixed{bottom:calc(118px + env(safe-area-inset-bottom));padding-bottom:8px}
 .w2hbtn{width:100%;min-height:88px;border:0;border-radius:24px;background:var(--navy);color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;gap:12px;font-family:inherit;box-shadow:0 10px 26px rgba(12,21,48,.3)}
 .w2hbtn.out{background:var(--miss)}.w2hbtn.blue{background:var(--brand);min-height:72px;font-size:21px}
 body.w2job:not(.dk) .w2bar{background:linear-gradient(rgba(242,243,245,0),var(--bg) 35%)}
@@ -1461,6 +1461,17 @@ function rScan() {
   var dir = S.params.dir || 'out';
   var test = dir === 'test';
   var mode = dir === 'in' ? t('modeIn') : dir === 'count' ? t('modeCount') : t('modeOut');
+  var recent = '';
+  if (!test) {
+    var moves = DB.stockMoves.filter(function (m) { return m.worker === session.name; }).slice(-8).reverse();
+    if (moves.length) {
+      recent = '<div class="card"><div style="font-weight:700;margin-bottom:4px">' + t('myRecent') + '</div>' +
+        moves.map(function (m) {
+          var p = DB.products[m.barcode];
+          return '<div class="row"><div><div class="t">' + esc(p ? p.name : m.barcode) + '</div><div class="d">' + fmtDT(m.ts) + '</div></div><div class="v"><span class="tag tag-' + m.dir + '">' + m.dir.toUpperCase() + '</span> ' + m.units + ' ' + t('units') + '</div></div>';
+        }).join('') + '</div>';
+    }
+  }
   return page(test ? t('testScanTitle') : t('scanBox'), session.name,
     '<button class="back" id="sc-cancel">' + t('cancel') + '</button>' +
     '<div class="card">' +
@@ -1471,7 +1482,7 @@ function rScan() {
     '<div class="note hidden" id="sc-status" style="background:#e8f5e9;color:#1b5e20"></div>' +
     '<div class="err" id="sc-err"></div>' +
     '<button class="btn btn-primary btn-big" id="sc-start">' + t('liveScan') + '</button>' +
-    '</div>');
+    '</div>' + recent);
 }
 function bScan() {
   var dir = S.params.dir || 'out';
@@ -2435,7 +2446,7 @@ function render() {
   var wnav = session && session.role === 'worker' && S.screen !== 'cam';
   if (wnav) {
     var act = (S.screen === 'photos' || S.screen === 'cam') ? 'photos' : S.screen === 'scan' ? 'scan' : 'home';
-    html += '<div style="height:120px"></div><div class="bnav">' +
+    html += '<div data-navsp style="height:calc(140px + env(safe-area-inset-bottom))"></div><div class="bnav">' +
       '<button id="bn-home" class="' + (act === 'home' ? 'on' : '') + '"><span class="ic">&#127968;</span>' + t('navHome') + '</button>' +
       '<button id="bn-photos" class="' + (act === 'photos' ? 'on' : '') + '"><span class="ic">&#128247;</span>' + t('tabPhotos') + '</button>' +
       '<button id="bn-scan" class="' + (act === 'scan' ? 'on' : '') + '"><span class="ic" style="letter-spacing:1px">&#9602;&#9604;&#9606;</span>' + t('navScan') + '</button></div>';
@@ -2489,8 +2500,8 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.18.3';
-var APP_DATE = '8 Dec 2026';
+var APP_VER = '1.18.5';
+var APP_DATE = '9 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
   notifBefore: 'Take your before pictures', notifAfter: 'Take your after pictures',
@@ -2680,23 +2691,61 @@ function fetchJSON(url, ms) {
   });
 }
 function hasNum(a) { return /\d/.test(String(a).split(',')[0]); }
+/* street names alone also match: pick the street first, add the number after */
+function fmtGeo(a) { var m = /^(.*?)\s*\(([^()]*)\)\s*$/.exec(String(a)); return m ? m[1] + ', ' + m[2] : a; }
+function stripAcc(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 function photonSuggest(q) {
-  return fetchJSON('https://photon.komoot.io/api/?limit=8&lang=en&bbox=2.5,49.45,6.5,51.6&q=' + encodeURIComponent(q)).then(function (j) {
+  return fetchJSON('https://photon.komoot.io/api/?limit=8&lang=en&lat=51.2194&lon=4.4026&bbox=2.5,49.45,6.5,51.6&q=' + encodeURIComponent(q)).then(function (j) {
     return ((j && j.features) || []).map(function (f) {
-      var p = f.properties || {}; if (!p.street || !p.housenumber) return null;
-      return p.street + ' ' + p.housenumber + ', ' + (p.postcode ? p.postcode + ' ' : '') + (p.city || p.name || '');
+      var p = f.properties || {};
+      if (p.street && p.housenumber) return p.street + ' ' + p.housenumber + ', ' + (p.postcode ? p.postcode + ' ' : '') + (p.city || p.name || '');
+      if (p.name && (p.osm_key === 'highway' || p.osm_value === 'street')) { var town = p.city || p.district || p.county || ''; return p.name + (town && stripAcc(town) !== stripAcc(p.name) ? ', ' + town : ''); }
+      return null;
     }).filter(Boolean);
-  }).catch(function () { return []; });
+  });
 }
-/* house numbers matter: the exact address is what check-in compares the worker's position with */
-function addrSuggest(q) {
+/* Belgian street names carry accents (Belgiëlei, Lamorinièrestraat): when the plain query finds nothing, retry with accent variants */
+function accentVariants(q) {
+  var map = { a: ['\u00e0', '\u00e2'], e: ['\u00eb', '\u00e9', '\u00e8'], i: ['\u00ef', '\u00ee'], o: ['\u00f6', '\u00f4'], u: ['\u00fc', '\u00f9'], c: ['\u00e7'] };
+  var out = [], lc = String(q).toLowerCase();
+  /* later positions first: the accent usually sits in the street name itself */
+  for (var i = q.length - 1; i >= 0 && out.length < 18; i--) {
+    var opts = map[lc[i]]; if (!opts) continue;
+    for (var k = 0; k < opts.length && out.length < 18; k++) { var v = q.slice(0, i) + opts[k] + q.slice(i + 1); if (out.indexOf(v) < 0) out.push(v); }
+  }
+  return out;
+}
+function geoOnce(q) {
   var wantNum = /\d/.test(q);
-  return fetchJSON('https://geo.api.vlaanderen.be/geolocation/v4/Suggestion?q=' + encodeURIComponent(q) + '&c=6').then(function (j) { return (j && j.SuggestionResult) || []; }, function () { return []; }).then(function (a) {
+  return fetchJSON('https://geo.api.vlaanderen.be/geolocation/v4/Suggestion?q=' + encodeURIComponent(q) + '&c=6').then(function (j) { return ((j && j.SuggestionResult) || []).map(fmtGeo); }).then(function (a) {
     if (a.length && (!wantNum || a.some(hasNum))) return a;
     return photonSuggest(q).then(function (b) {
       var out = a.filter(function (x) { return !wantNum || hasNum(x); }).concat(b.filter(function (x) { return a.indexOf(x) < 0; }));
       return out.length ? out : a;
-    });
+    }, function () { return a; });
+  });
+}
+/* house numbers matter: the exact address is what check-in compares the worker's position with */
+/* resolves {list:[..]}; {list:[], err:true} when the geocoder itself failed (so the UI can say slow/unreachable instead of no results) */
+function addrSuggest(q, onSlow) {
+  var t0 = Date.now(), slowed = false;
+  function slow() { if (!slowed) { slowed = true; if (onSlow) { try { onSlow(); } catch (e) {} } } }
+  return geoOnce(q).then(function (list) {
+    if (list.length) return { list: list };
+    var vars = accentVariants(q), i = 0, stripped = stripAcc(q);
+    if (stripped !== q) vars.unshift(stripped);
+    vars = vars.slice(0, 12);
+    function next() {
+      if (i >= vars.length || Date.now() - t0 > 12000) return { list: [] };
+      if (Date.now() - t0 > 6000) slow();
+      return geoOnce(vars[i++]).then(function (l2) { return l2.length ? { list: l2 } : next(); });
+    }
+    return next();
+  }, function () {
+    /* first calls can come back empty on a cold connection: one automatic retry */
+    slow();
+    if (Date.now() - t0 > 12000) return { list: [], err: true };
+    return geoOnce(q).then(function (list) { return { list: list }; }, function () { return { list: [], err: true }; });
   });
 }
 function addrLocateRaw(q) {
@@ -2714,8 +2763,15 @@ function addrLocateRaw(q) {
 }
 function addrLocate(q) {
   return new Promise(function (res) {
-    var done = false, tm = setTimeout(function () { if (!done) { done = true; res(null); } }, 8000);
-    addrLocateRaw(q).then(function (c) { if (!done) { done = true; clearTimeout(tm); res(c); } }, function () { if (!done) { done = true; clearTimeout(tm); res(null); } });
+    var done = false, tm = setTimeout(function () { if (!done) { done = true; res(null); } }, 12000);
+    var tries = [q].concat(accentVariants(q).slice(0, 3)), i = 0;
+    (function go() {
+      if (i >= tries.length) { if (!done) { done = true; clearTimeout(tm); res(null); } return; }
+      addrLocateRaw(tries[i++]).then(function (c) {
+        if (c) { if (!done) { done = true; clearTimeout(tm); res(c); } return; }
+        go();
+      }, function () { go(); });
+    })();
   });
 }
 function normSite(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[,.;]/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -2747,8 +2803,9 @@ function enhanceAddr() {
     var q = inp.value.trim(); if (q.length < 4) { hide(); return; }
     var my = ++seq;
     tm = setTimeout(function () {
-      addrSuggest(q).then(function (list) {
+      addrSuggest(q).then(function (res) {
         if (my !== seq) return;
+        var list = (res && res.list) || [];
         if (!list.length) { hide(); return; }
         box.innerHTML = list.map(function (a, k) { return '<button type="button" class="sg" data-k="' + k + '" style="display:block;width:100%;text-align:left;min-height:48px;padding:10px 14px;border:0;border-bottom:1px solid #eef2f6;background:#fff;font-size:16px;color:#0f172a">' + esc(a) + '</button>'; }).join('');
         box.style.display = 'block';
@@ -2787,7 +2844,7 @@ function enhanceAddr() {
       var ai = row.querySelector('.ae-in'), sg = row.querySelector('.ae-sg'), er = row.querySelector('.ae-err'), t2 = null, sq = 0;
       ai.addEventListener('input', function () {
         clearTimeout(t2); var q = ai.value.trim(); if (q.length < 4) { sg.innerHTML = ''; return; }
-        var my = ++sq; t2 = setTimeout(function () { addrSuggest(q).then(function (l) { if (my !== sq) return; sg.innerHTML = l.map(function (a, k) { return '<button type="button" class="sg" data-k="' + k + '" style="display:block;width:100%;text-align:left;min-height:48px;padding:10px 14px;border:0;border-bottom:1px solid #eef2f6;background:#fff;font-size:16px">' + esc(a) + '</button>'; }).join(''); sg.querySelectorAll('.sg').forEach(function (b) { b.onclick = function () { ai.value = l[+b.getAttribute('data-k')]; sg.innerHTML = ''; }; }); }); }, 300);
+        var my = ++sq; t2 = setTimeout(function () { addrSuggest(q).then(function (res) { var l = (res && res.list) || []; if (my !== sq) return; sg.innerHTML = l.map(function (a, k) { return '<button type="button" class="sg" data-k="' + k + '" style="display:block;width:100%;text-align:left;min-height:48px;padding:10px 14px;border:0;border-bottom:1px solid #eef2f6;background:#fff;font-size:16px">' + esc(a) + '</button>'; }).join(''); sg.querySelectorAll('.sg').forEach(function (b) { b.onclick = function () { ai.value = l[+b.getAttribute('data-k')]; sg.innerHTML = ''; }; }); }); }, 300);
       });
       row.querySelector('.ae-no').onclick = function () { window.go('admin', { tab: 'jobs' }); };
       row.querySelector('.ae-ok').onclick = function () {
@@ -3265,7 +3322,7 @@ function versionLineHTML(noVer) {
 function enhanceUI() {
   var app = document.getElementById('app'); if (!app) return;
   var login = !!app.querySelector('#li-wheel'); var wk = session && session.role === 'worker' && !app.querySelector('.verline') && ['home','schedule','requests','myhours'].indexOf(S.screen) >= 0;
-  if (wk) { var sp = app.querySelector('div[style*="height:120px"]'); var h = versionLineHTML(); if (sp) sp.insertAdjacentHTML('beforebegin', h); else app.insertAdjacentHTML('beforeend', h); }
+  if (wk) { var sp = app.querySelector('div[data-navsp]'); var h = versionLineHTML(); if (sp) sp.insertAdjacentHTML('beforebegin', h); else app.insertAdjacentHTML('beforeend', h); }
   if (!app.querySelector('.verline') && (login || (session && session.role === 'admin' && app.querySelector('#sp-reset')))) app.insertAdjacentHTML('beforeend', versionLineHTML(login));
 }
 
@@ -4498,13 +4555,17 @@ function openAddAddress() {
     var v = q.value.trim(); sg.style.display = 'none'; sg.innerHTML = ''; ++seq; if (v.length < 4) return;
     var my = seq;
     tm = setTimeout(function () {
-      addrSuggest(v).then(function (list) {
+      st.textContent = t('anSearching');
+      addrSuggest(v, function () { if (my === seq) st.textContent = t('anSlow'); }).then(function (res) {
         if (my !== seq) return;
+        var list = (res && res.list) || [];
+        if (res && res.err) { sg.style.display = 'none'; sg.innerHTML = ''; st.textContent = t('anNoNet'); return; }
         if (!list.length) { sg.style.display = 'none'; sg.innerHTML = ''; st.textContent = t('anNoRes'); return; }
+        st.textContent = '';
         sg.innerHTML = list.map(function (a, k) { return '<button type="button" class="sg" data-k="' + k + '" style="display:block;width:100%;text-align:left;min-height:48px;padding:10px 14px;border:0;border-bottom:1px solid #eef2f7;background:#fff;font-size:16px">' + esc(a) + '</button>'; }).join('');
         sg.style.display = 'block';
-        sg.querySelectorAll('.sg').forEach(function (b) { b.onclick = function () { var pick = list[+b.getAttribute('data-k')]; sg.style.display = 'none'; if (!hasNum(pick)) { q.value = pick.split(',')[0] + ' '; st.textContent = t('anAddNum'); q.focus(); return; } q.value = pick; locate(q.value); }; });
-      }).catch(function () { if (my !== seq) return; sg.style.display = 'none'; sg.innerHTML = ''; st.textContent = t('anNoNet'); });
+        sg.querySelectorAll('.sg').forEach(function (b) { b.onclick = function () { var pick = list[+b.getAttribute('data-k')]; sg.style.display = 'none'; if (!hasNum(pick)) { q.value = pick.split(',')[0]; st.textContent = t('anAddNum'); q.focus(); return; } q.value = pick; locate(q.value); }; });
+      });
     }, 300);
   });
   d.querySelector('#an-here').onclick = function () {
@@ -4556,6 +4617,9 @@ Object.assign(TR.fr, { sk_supAlready: '{x} d\u00e9j\u00e0 demand\u00e9', lblMiss
 Object.assign(TR.en, { anAddNum: 'Now type the house number' });
 Object.assign(TR.nl, { anAddNum: 'Typ nu het huisnummer' });
 Object.assign(TR.fr, { anAddNum: 'Tapez maintenant le num\u00e9ro' });
+Object.assign(TR.en, { anSearching: 'Searching...', anSlow: 'The search is slow. Trying again...' });
+Object.assign(TR.nl, { anSearching: 'Zoeken...', anSlow: 'Zoeken is traag. Opnieuw proberen...' });
+Object.assign(TR.fr, { anSearching: 'Recherche...', anSlow: 'La recherche est lente. Nouvel essai...' });
 
 /* ===== v1.17.0: clean start, first-run guide ===== */
 Object.assign(TR.en, { frTitle: 'Get started', frSub: 'The app is empty. Do these steps in order.', frW: 'Add your first worker', frWs: 'Give each worker a name and a 4-digit PIN. They use these to log in on their phone.', frA: 'Add an address', frAs: 'Search the street and number. The location is saved with it.', frJ: 'Add a job', frJs: 'Pick a worker, a date and an address.', frL: 'Log in as the worker', frLs: 'Log out here, then on the start screen pick the worker name and type the PIN.', frGo: 'Open', frDone: 'Done', frNoWorkers: 'No workers yet. Your admin adds workers first: tap "Admin login" below, then Workers.', frHide: 'Hide this guide', frWNone: 'No workers yet. Add the first worker with the form below.', frJNeedW: 'Add a worker first (Workers tab), then you can plan a job.', frJNeedA: 'Add an address first (Addresses tab), then you can plan a job.' });
@@ -5025,8 +5089,9 @@ rPhotos = function () {
     (jobs.length > 6 ? '<div class="w2search">' + ic('search', 22) + '<input type="text" id="ph-q" placeholder="' + t('w2Search') + '" autocomplete="off"></div>' : '') +
     '<div class="w2sec">' + t('w2Mine') + '</div><div id="ph-list">' + rows + '</div>' +
     '<div class="seg" style="margin-top:12px"><button id="seg-before" class="' + (kind === 'before' ? 'on' : '') + '">' + t('before') + '</button><button id="seg-after" class="' + (kind === 'after' ? 'on' : '') + '">' + t('after') + '</button></div>' +
-    '<div class="btn btn-outline" style="position:relative;overflow:hidden">' + ic('image', 20) + ' ' + t('uploadLib') + '<input type="file" id="ph-file" accept="image/*" multiple style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;font-size:40px"></div>' +
-    grid + '<div style="height:150px"></div><div class="w2bar fixed"><button class="w2hbtn blue" id="ph-cam">' + ic('camera', 26) + (kind === 'after' ? t('takeAfter') : t('takeBefore')) + '</button></div>');
+    '<div class="w2hbtn blue" style="position:relative;overflow:hidden;margin-top:12px;cursor:pointer">' + ic('image', 26) + ' ' + t('uploadLib') + '<input type="file" id="ph-file" accept="image/*" multiple style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;font-size:40px"></div>' +
+    '<button class="w2hbtn blue" id="ph-cam" style="margin-top:10px">' + ic('camera', 26) + (kind === 'after' ? t('takeAfter') : t('takeBefore')) + '</button>' +
+    grid);
 };
 bPhotos = function () {
   var kind = S.params.kind, os = openSession(session.name), jobs = photoJobs(session.name);
@@ -5118,7 +5183,7 @@ render = function () { _renderBase40b.apply(this, arguments); try { enhanceAssig
 
 /* address suggestions: Antwerp first, then the rest of the province, then the rest */
 var _addrSuggest40 = addrSuggest;
-addrSuggest = function (q) { return _addrSuggest40(q).then(function (a) { if (!Array.isArray(a)) return a; var sc = function (x) { var s = String(x && (x.label || x.text || x.formatted || x) || ''); return /antwerp/i.test(s) ? 0 : /\b2\d{3}\b/.test(s) ? 1 : 2; }; return a.map(function (x, i) { return [x, i]; }).sort(function (u, v) { return sc(u[0]) - sc(v[0]) || u[1] - v[1]; }).map(function (u) { return u[0]; }); }); };
+addrSuggest = function (q, onRetry) { return _addrSuggest40(q, onRetry).then(function (res) { if (!res || !Array.isArray(res.list)) return res; var a = res.list; var sc = function (x) { var s = String(x && (x.label || x.text || x.formatted || x) || ''); return /antwerp/i.test(s) ? 0 : /\b2\d{3}\b/.test(s) ? 1 : 2; }; res.list = a.map(function (x, i) { return [x, i]; }).sort(function (u, v) { return sc(u[0]) - sc(v[0]) || u[1] - v[1]; }).map(function (u) { return u[0]; }); return res; }); };
 /* any Save button that fails validation says so loudly: toast + scroll to the message */
 document.addEventListener('click', function (ev) {
   var b = ev.target && ev.target.closest ? ev.target.closest('#aw-go,#aj-go,#an-save,#aa-go,.ae-ok') : null; if (!b) return;
