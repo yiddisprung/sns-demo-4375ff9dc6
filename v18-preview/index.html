@@ -1445,11 +1445,31 @@ function bStock() {
    One-button live scanner. The camera stream is owned directly with plain
    getUserMedia (html5-qrcode's own camera path showed a black feed on iOS
    Safari). Decoding reuses the bundled Html5Qrcode file decoder on canvas
-   frames grabbed from the video. Tracks always stop on leaving the screen,
-   on backgrounding (m37 releaseCameras) and on logout. */
+   frames grabbed from the video. The stream stays WARM between scans on the
+   stock screens (paused video, tracks open) so iOS does not re-ask camera
+   permission on every scan; tracks stop when leaving the stock screens,
+   after SCAN_WARM_MS idle, on long backgrounding (m37) and on logout. */
 var liveStream = null, liveDecode = null;
+var SCAN_WARM_MS = 60000, warmTimer = null;
+var SCAN_WARM_SCREENS = { scan: 1, confirm: 1, newproduct: 1, editproduct: 1, home: 1 };
+function scanWarmHere() {
+  if (!session) return false;
+  if (SCAN_WARM_SCREENS[S.screen]) return true;
+  if (S.screen === 'admin' && (!S.params.tab || S.params.tab === 'stock')) return true;
+  return false;
+}
+function pauseScanner() {
+  window.__scanCb = null;
+  if (liveDecode) { clearInterval(liveDecode); liveDecode = null; }
+  if (!liveStream) return;
+  try { var v = document.getElementById('sc-video'); if (v) v.pause(); } catch (e) {}
+  try { var stb = document.getElementById('sc-start'); if (stb) stb.classList.remove('hidden'); } catch (e) {}
+  if (warmTimer) clearTimeout(warmTimer);
+  warmTimer = setTimeout(function () { warmTimer = null; hardStopScanner(); }, SCAN_WARM_MS);
+}
 function stopScanner(cb) { hardStopScanner(cb); }
 function hardStopScanner(cb) {
+  if (warmTimer) { clearTimeout(warmTimer); warmTimer = null; }
   window.__scanCb = null;
   if (liveDecode) { clearInterval(liveDecode); liveDecode = null; }
   if (liveStream) { try { liveStream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} liveStream = null; }
@@ -1494,13 +1514,13 @@ function bScan() {
   var helper = null, busy = false, fullFrame = false;
   function showStatus(msg) { statusEl.textContent = msg; statusEl.classList.remove('hidden'); }
   function hideStatus() { statusEl.classList.add('hidden'); }
-  document.getElementById('sc-cancel').onclick = function () { stopScanner(function () { if (session.role === 'worker') go('home'); else go('admin', { tab: 'stock', dir: dir }); }); };
+  document.getElementById('sc-cancel').onclick = function () { pauseScanner(); if (session.role === 'worker') go('home'); else go('admin', { tab: 'stock', dir: dir }); };
   function onDecoded(decoded) {
     if (gotCode) return; gotCode = true;
     if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
     if (test) { showStatus(t('decodedIs') + decoded); setTimeout(function () { gotCode = false; }, 800); return; }
     hideStatus();
-    stopScanner(function () { handleScan(decoded, dir); });
+    pauseScanner(); handleScan(decoded, dir);
   }
   window.__scanCb = onDecoded;
   /* one decode pass: centre crop and full frame alternate, ~3x per second */
@@ -1532,6 +1552,7 @@ function bScan() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showScanErr(t('camFail') + '. ' + t('camFailPost')); return; }
     if (typeof Html5Qrcode === 'undefined') { showScanErr(t('libMissing')); return; }
     gotCode = false;
+    if (warmTimer) { clearTimeout(warmTimer); warmTimer = null; }
     document.getElementById('sc-start').classList.add('hidden');
     var box = document.getElementById('scanbox');
     box.innerHTML = '';
@@ -1544,7 +1565,7 @@ function bScan() {
     box.appendChild(video);
     function got(st) {
       liveStream = st;
-      video.srcObject = st;
+      try { video.srcObject = st; } catch (e) {}
       var pp = video.play(); if (pp && pp.catch) pp.catch(function () {});
       showStatus(t('scanLooking'));
       hintTimer = setTimeout(function () { showStatus(t('scanLooking') + ' ' + t('scanHint')); }, 7000);
@@ -1567,11 +1588,26 @@ function bScan() {
       showScanErr(denied ? t('camBlocked') + ' ' + t('camBlockedSteps') : t('camFail') + '. ' + t('camFailPost'));
       document.getElementById('sc-start').classList.remove('hidden');
     }
-    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } })
-      .then(got)
-      .catch(function () {
-        navigator.mediaDevices.getUserMedia({ audio: false, video: true }).then(got).catch(fail);
-      });
+    /* reuse the warm stream if it is still live: no new permission prompt */
+    var warm = null;
+    try { var wt = liveStream && liveStream.getVideoTracks()[0]; if (wt && wt.readyState === 'live') warm = liveStream; } catch (e) {}
+    if (warm) { got(warm); return; }
+    liveStream = null;
+    function ask() {
+      navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } })
+        .then(got)
+        .catch(function () {
+          navigator.mediaDevices.getUserMedia({ audio: false, video: true }).then(got).catch(fail);
+        });
+    }
+    /* if the browser already knows camera is denied, skip the pointless prompt and show the steps */
+    if (navigator.permissions && navigator.permissions.query) {
+      try {
+        navigator.permissions.query({ name: 'camera' }).then(function (ps) {
+          if (ps && ps.state === 'denied') fail(new Error('NotAllowedError')); else ask();
+        }, ask);
+      } catch (e) { ask(); }
+    } else ask();
   }
   document.getElementById('sc-start').onclick = startCam;
 }
@@ -2412,7 +2448,7 @@ function runSelfTest() {
 function render() {
   var app = document.getElementById('app');
   refreshDB(); materialize();
-  stopScanner();
+  if (liveStream && scanWarmHere()) pauseScanner(); else stopScanner();
   stopCamStream();
   if (session && !sessionValid(session)) {
     var wasAdmin = session.role === 'admin';
@@ -4685,7 +4721,15 @@ Object.assign(TR.fr, { liveScan: 'D\u00e9marrer le scan en direct', camFailPost:
 var _setSession37 = setSession;
 setSession = function (s) { if (!s && typeof hardStopScanner === 'function') hardStopScanner(); return _setSession37.apply(this, arguments); };
 function releaseCameras() { try { if (typeof stopCamStream === 'function') stopCamStream(); } catch (e) {} try { hardStopScanner(); } catch (e) {} }
-document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible') releaseCameras(); });
+/* backgrounding: iOS suspends the camera anyway, but only hard-stop after 2 min away -
+   a quick app switch no longer costs the worker a new permission grant on return */
+var BG_CAM_MS = 120000, bgCamTimer = null;
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState !== 'visible') {
+    if (bgCamTimer) clearTimeout(bgCamTimer);
+    bgCamTimer = setTimeout(function () { bgCamTimer = null; if (document.visibilityState !== 'visible') releaseCameras(); }, BG_CAM_MS);
+  } else if (bgCamTimer) { clearTimeout(bgCamTimer); bgCamTimer = null; }
+});
 window.addEventListener('pagehide', releaseCameras);
 function isInstalled() { try { return !!(window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; } }
 function enhanceCamHint() {
