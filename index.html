@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.18.7</title>
+<title>Spik en Span - worker app v1.18.8</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -630,10 +630,140 @@ body.dk.wk-v3.wk-gallery #ph-cam{color:#102a21}
 .wk-v3.wk-gallery div.w2hbtn{background:var(--wk-paper);color:var(--wk-green);border:1px solid var(--wk-line)}
 .wk-v3.wk-gallery .ph .del{min-height:44px;min-width:44px}
 .wk-v3 .toast{max-width:85vw}
-.wk-v3 .wk-stock #sc-start:not(.hidden)+#sc-cancel{display:none}
+.wk-v3 .wk-stock #sc-start:not(.hidden)~#sc-cancel{display:none}
 
 body.wk-v3.wk-layout #app>.wk-legacy-pane{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 0 14px}
 .wk-v3 #upd-app{font-size:11px;min-width:52px;padding:0 6px}
+
+/* Workday worker shell: flat work sheets, strong typography, genuine daylight-first identity. */
+body.workday,body.dk.workday{--wk-bg:#f3f6f7;--wk-paper:#fff;--wk-ink:#142833;--wk-muted:#52636e;--wk-line:#d8e2e5;--wk-green:#006d62;--wk-pale:#e1f4ef;--wk-strong:#163c39;--wd-accent:#d3f5ab;background:var(--wk-bg)!important;color:var(--wk-ink)!important;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.workday #app{max-width:480px;padding-left:22px;padding-right:22px;background:var(--wk-paper);font-size:16px;line-height:1.5}
+.workday .topbar{margin-left:-22px!important;margin-right:-22px!important;padding:8px 14px!important;min-height:60px!important;background:#fff!important;border-bottom:1px solid var(--wk-line)!important;box-shadow:none!important;color:var(--wk-ink)!important;z-index:2}
+.workday .topbar .brand{gap:7px;flex-wrap:nowrap}.workday .topbar .who{display:none!important}.wd-mark{width:37px;height:37px;background:#006d62;color:#fff;display:grid;place-items:center;border-radius:10px;flex-shrink:0}.wd-mark svg{width:27px;height:27px}.wd-wordmark{display:flex;flex-direction:column;line-height:1.05;white-space:nowrap;letter-spacing:-.05em}.wd-wordmark b{font-size:18px;font-weight:850;color:#142833}.wd-wordmark b span{color:#006d62}.wd-wordmark small{font-size:9px;font-weight:800;letter-spacing:.18em;color:#52636e;margin-top:3px}
+.workday .topbar button{border:0!important;background:transparent!important;color:#163c39!important;font-size:12px!important;font-weight:700!important;min-width:42px!important;min-height:44px!important;padding:0 6px!important}
+.workday .topbar [id*=lang]{border:0!important;color:#142833!important;background:transparent!important;min-height:44px!important}
+.workday .wk-main{gap:18px;padding-top:14px}.workday .wk-head h1,.workday .wd-login h1{font-size:34px!important;line-height:1.06!important;letter-spacing:-.055em;font-weight:800;color:#142833;margin:5px 0 8px;overflow-wrap:anywhere}
+.workday .wk-main h2{color:#142833;font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.2}
+.workday .wk-kicker,.wd-overline{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.10em;color:#006d62}
+.workday .wk-muted{font-size:15px;line-height:1.45;color:#52636e}
+.workday .wk-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;gap:12px}
+.workday .wk-list{gap:0}.workday .wk-row{border:0;border-bottom:1px solid #d8e2e5;background:#fff;border-radius:0;box-shadow:none;padding:17px 0;min-height:70px}
+.workday .wd-site-row{display:grid;grid-template-columns:52px minmax(0,1fr) 22px;gap:9px;align-items:start}.wd-time{font-size:14px;font-weight:750;color:#006d62;font-variant-numeric:tabular-nums;padding-top:3px}
+.workday .wk-row-main{gap:5px}.workday .wk-row strong{font-size:18px;line-height:1.25;color:#142833}.wd-status{font-size:12px;color:#52636e;font-weight:650}.wd-status.done{color:#006d62}.wd-status.live{color:#006d62}.workday .wk-chevron{align-self:center}
+.workday .wk-progress{gap:8px;font-size:14px;color:#142833}.workday .wk-track{height:4px;background:#d8e2e5}.workday .wk-track span{background:#006d62}
+.workday .wk-active{background:#006d62;color:#fff;border:0;border-radius:12px;padding:18px;gap:8px}.workday .wk-active .wk-kicker{color:#d3f5ab}.workday .wk-active strong{font-size:21px}.workday .wk-active .wk-primary{background:#d3f5ab!important;color:#163c39!important;border-color:#d3f5ab!important;min-height:48px!important}
+.workday .wk-completed{border-top:1px solid var(--wk-line)!important}.workday .wk-completed summary{min-height:52px;color:#142833}
+.workday .wk-btn{border-radius:8px;min-height:52px;box-shadow:none!important;font-size:16px;letter-spacing:-.01em}.workday .wk-primary,.workday.dk .wk-primary{background:#006d62!important;color:#fff!important;border:1px solid #006d62!important;min-height:56px}
+.workday .wk-secondary{color:#006d62;background:#fff!important;border:1px solid #d8e2e5!important}.workday .wk-quiet{color:#006d62!important}
+.workday .wk-back{padding:0;min-height:44px;color:#006d62;font-size:15px}.workday .wk-job .wk-head h1{font-size:28px!important}
+.workday .wk-stage{border-top:4px solid #006d62!important;padding-top:14px!important}.workday .wk-stage h2{font-size:27px;line-height:1.15}.workday .wk-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-top:1px solid var(--wk-line);padding-top:12px;align-items:start}.workday .wk-step{min-height:0;background:transparent;outline:0;border-radius:0;padding:0;display:grid;justify-items:center;gap:5px;text-align:center}.workday .wk-step-num{width:30px;height:30px;min-width:30px;background:#f3f6f7;border:1px solid var(--wk-line);color:#52636e}.workday .wk-step.current .wk-step-num{border:2px solid #006d62;background:#e1f4ef;color:#006d62}.workday .wk-step.done .wk-step-num,.workday.dk .wk-step.done .wk-step-num{background:#006d62;color:#fff;border-color:#006d62}.workday .wk-step strong{font-size:12px;line-height:1.2;overflow-wrap:anywhere}.workday .wk-step small{font-size:10px;line-height:1.15}.workday .wk-details{border-bottom:1px solid var(--wk-line)!important;padding-bottom:14px!important}.workday .wk-thumbs img{border-radius:6px}
+.workday .wk-pill{border-radius:3px;font-size:12px;padding:4px 8px;color:#142833}.workday .wk-pill.live,.workday .wk-pill.done{color:#006d62;background:#e1f4ef}
+body.workday.wk-layout #app>.wk-footer,body.workday.wk-layout #app>.bnav{margin-left:-22px;margin-right:-22px;width:calc(100% + 44px);border:0;border-top:1px solid #d8e2e5;padding-left:22px;padding-right:22px;background:#fff;box-shadow:none}
+.workday .bnav button{border-radius:0;color:#52636e;position:relative;font-size:12px;min-height:54px}.workday .bnav button.on{background:transparent;color:#006d62;font-weight:800}.workday .bnav button.on:before{content:'';position:absolute;top:-5px;width:30px;height:3px;border-radius:2px;background:#006d62}
+.workday .wk-local{font-size:11px;color:#52636e;line-height:1.3}
+.workday .wk-scanbox{min-height:220px;background:#142833;border-radius:14px;position:relative}.workday .wk-scanbox:empty{min-height:220px}.workday .wk-scanbox:empty:after{width:65%;height:100px;border:2px solid #d3f5ab;border-radius:12px;background:repeating-linear-gradient(90deg,#d3f5ab 0 2px,transparent 2px 6px);opacity:.5;mask-image:linear-gradient(transparent 8%,#000 20%,#000 80%,transparent 92%)}
+.workday .wk-history{padding:14px 0}.workday .wk-confirm{border-top:4px solid #006d62!important;padding-top:16px!important}.workday .wk-stock-total{border:0;border-radius:8px;background:#e1f4ef}.workday .wk-count button{border-radius:8px}
+.workday .wk-camera .wk-cam-main{background:#006d62!important;color:#fff!important;border-color:#006d62!important;border-radius:8px!important}.workday .wk-cam-captured .wk-cam-main{background:#fff!important;color:#006d62!important;border:1px solid #d8e2e5!important}.workday .wk-camera .wk-capture{padding:0;border-top:4px solid #006d62!important;padding-top:14px!important}
+.workday .wd-login{display:grid;gap:14px;padding-top:16px}.wd-login-head h1{margin-top:5px}.wd-login-head p{margin:0;color:#52636e}.workday .wd-search{display:flex;align-items:center;gap:10px;background:#f3f6f7;color:#52636e;padding:0 11px;border:1px solid #d8e2e5;border-radius:8px;min-height:56px;box-sizing:border-box}.workday .wd-search input{border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important;padding:12px 0!important;min-width:0;font-size:17px;color:#142833!important}.wd-search input:focus{outline:none!important}.wd-search:focus-within{outline:2px solid #006d62}.wd-search button{min-width:44px;height:44px;border:0;background:transparent;font-size:25px;color:#52636e}.wd-search button[hidden]{display:none}
+.wd-count{font-size:13px;font-weight:700;color:#52636e}.workday .wd-workers{border-top:1px solid #d8e2e5}.workday .wd-worker{display:grid;grid-template-columns:42px minmax(0,1fr) 20px;align-items:center;gap:12px;padding:12px 0;border:0;border-bottom:1px solid #d8e2e5;border-radius:0;background:#fff;box-shadow:none;color:#142833;width:100%;margin:0;min-height:64px;text-align:left}.workday .av{width:42px;height:42px;border-radius:8px;background:#e1f4ef;color:#006d62;font-weight:800;display:grid;place-items:center}
+.workday .wd-admin,.workday .wd-logout{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;width:100%;background:#fff;border:1px solid #d8e2e5;border-radius:8px;color:#006d62;font-weight:700;font-size:15px}.workday .wd-logout{color:#9e342c}
+.workday .wd-pin-back{display:flex;align-items:center;gap:9px;min-height:44px;width:fit-content;color:#006d62;background:transparent;border:0;font-size:15px;text-align:left}.workday .pinwho{gap:10px;color:#142833}.workday .pinwho b{font-size:26px;letter-spacing:-.04em}.workday .pinwho .av{width:64px;height:64px;font-size:25px;background:#006d62;color:#fff;border-radius:12px}.workday .pinpad3 button{height:66px;background:#f3f6f7!important;color:#142833!important;border:0!important;border-radius:8px!important;font-size:27px!important}.workday .pin-dots i.on{background:#006d62!important;border-color:#006d62!important}
+.wd-person{display:flex;gap:13px;align-items:center;background:#e1f4ef;border-radius:12px;padding:16px}.wd-person div{display:grid}.wd-person small{color:#52636e;font-size:12px}.wd-person strong{color:#142833;font-size:19px}.wd-menu{border-top:1px solid var(--wk-line)}.wd-menu-row{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) 20px;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid #d8e2e5;background:#fff;color:#142833;padding:14px 0;min-height:64px;font:inherit}.wd-menu-icon{display:grid;place-items:center;width:40px;height:40px;color:#006d62;background:#e1f4ef;border-radius:8px}
+.wd-local-note{border-left:3px solid #006d62;padding:8px 12px;background:#f3f6f7;font-size:13px;color:#52636e;line-height:1.4}.workday .wd-thread{display:grid;gap:10px;align-content:start;min-height:100px}.workday .wd-message .composer{position:static!important;inset:auto!important;margin:0!important;background:#fff!important;border-top:1px solid #d8e2e5;padding:12px 0!important}.workday textarea,.workday input[type=text],.workday input[type=password]{font-size:16px!important;background:#f3f6f7!important;color:#142833!important;border:1px solid #d8e2e5!important;border-radius:8px!important}
+.workday .wd-message .bub{background:#f3f6f7!important;color:#142833!important;border-radius:8px!important;padding:12px;max-width:90%}.workday .wd-message .bub.me{background:#e1f4ef!important;justify-self:end}.workday .wd-thread .bub.them{justify-self:start}
+.workday .wk-legacy-pane{color:#142833}.workday .wk-legacy-pane .card{background:#fff!important;color:#142833!important;border:0!important;border-bottom:1px solid #d8e2e5!important;border-radius:0!important;box-shadow:none!important;padding:14px 0!important}.workday .wk-legacy-pane .muted,.workday .wk-legacy-pane .d,.workday .wk-legacy-pane .small{color:#52636e!important}.workday .wk-legacy-pane h1{font-size:32px!important;color:#142833!important}.workday .wk-legacy-pane .btn-primary,.workday .wd-message .btn-primary{background:#006d62!important;color:white!important;border-radius:8px!important;min-height:48px!important}.workday .wk-legacy-pane .back{color:#006d62!important;min-height:44px}
+.workday button[hidden]{display:none!important}
+@media(max-width:350px){.workday #app{padding-left:14px;padding-right:14px}.workday .topbar{margin-left:-14px!important;margin-right:-14px!important;padding:7px 8px!important}.wd-mark{width:32px;height:32px}.wd-wordmark b{font-size:15px}.wd-wordmark small{font-size:8px}.workday .wk-head h1,.workday .wd-login h1{font-size:29px!important}.workday .wk-steps{gap:2px}.workday .wk-step strong{font-size:11px}.workday .wd-site-row{grid-template-columns:44px minmax(0,1fr) 18px}.workday .wk-row strong{font-size:16px}body.workday.wk-layout #app>.wk-footer,body.workday.wk-layout #app>.bnav{margin-left:-14px;margin-right:-14px;width:calc(100% + 28px);padding-left:14px;padding-right:14px}}
+
+/* Message entry: never scroll header, back or navigation out of reach; only the transcript scrolls. */
+body.workday.wk-layout #app>.wd-message{overflow:hidden;gap:8px;padding-top:5px;padding-bottom:8px}
+.workday .wd-message>.wk-back,.workday .wd-message>.wk-head,.workday .wd-message>.wd-local-note,.workday .wd-message>.composer{flex:0 0 auto}
+.workday .wd-message>.wk-head h1{font-size:27px!important;margin:2px 0}
+.workday .wd-message>.wd-local-note{font-size:12px;padding:5px 9px}
+.workday .wd-message>.wd-thread{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 6px}
+.workday .wd-message .composer{padding:7px 0!important}
+.workday .wd-message .composer textarea{min-height:42px;max-height:80px;margin:0 0 5px!important}
+@media(max-height:560px){body.workday.wk-layout #app>.wd-message{gap:4px;padding-top:0}.workday .wd-message>.wk-head .wd-overline{display:none}.workday .wd-message>.wk-head h1{font-size:21px!important}.workday .wd-message>.wk-back{min-height:36px}.workday .wd-message>.wd-local-note{font-size:11px;padding:3px 6px}.workday .wd-message .composer textarea{max-height:48px}}
+
+/* Final daylight consistency, eliminating inherited legacy dark controls. */
+.workday .wd-search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+body.dk.workday .wd-message .composer .btn-outline,.workday .wd-message .composer .btn-outline{background:#fff!important;color:#006d62!important;border:1px solid #d8e2e5!important;border-radius:8px!important;box-shadow:none!important;min-height:48px!important}
+body.dk.workday .wd-pin-back,.workday .wd-pin-back{background:transparent!important;color:#006d62!important;border:0!important;box-shadow:none!important}
+body.dk.workday .pinwho #pin-lbl,.workday .pinwho #pin-lbl{color:#52636e!important}
+body.dk.workday .pin-dots i,.workday .pin-dots i{border-color:#9bb9b4!important;box-shadow:none!important}
+body.dk.workday .pinpad3 button,.workday .pinpad3 button{box-shadow:none!important}
+body.dk.workday .wk-step.current,.workday .wk-step.current{outline:0!important;background:transparent!important}
+.workday .wk-main,.workday .wk-legacy-pane,.workday .wd-thread{scrollbar-color:#d8e2e5 transparent}
+
+/* No empty black camera surface after permission denial, and consistent daylight errors. */
+body.dk.workday .err,.workday .err{color:#8e2924!important;background:#fff0ee!important;border:1px solid #edcec9!important;border-radius:8px!important;box-shadow:none!important;font-size:14px!important;font-weight:650!important}
+.workday .wk-stock #scanbox:empty{display:none}
+.workday .wk-stock #scanbox:not(:empty){border-radius:12px;background:#142833}
+
+/* System/selected dark theme: same Workday geometry and hierarchy, independent accessible palette. */
+body.dk.workday{
+ --wk-bg:#0d191e;--wk-paper:#14262d;--wk-ink:#edf5f2;--wk-muted:#b8cbd0;
+ --wk-line:#3c535a;--wk-green:#91dfce;--wk-pale:#23453e;--wk-strong:#d4ede6;--wd-accent:#d3f5ab;
+ --wd-action:#76d3bd;--wd-action-ink:#102d29;
+ background:var(--wk-bg)!important;color:var(--wk-ink)!important;color-scheme:dark
+}
+body.dk.workday #app{background:var(--wk-paper);color:var(--wk-ink)}
+body.dk.workday .topbar{background:var(--wk-paper)!important;color:var(--wk-ink)!important;border-color:var(--wk-line)!important}
+body.dk.workday .wd-mark{background:#08776b;color:#fff}
+body.dk.workday .wd-wordmark b{color:var(--wk-ink)}body.dk.workday .wd-wordmark b span{color:var(--wk-green)}body.dk.workday .wd-wordmark small{color:var(--wk-muted)}
+body.dk.workday .topbar button,body.dk.workday .topbar [id*=lang]{color:var(--wk-ink)!important;background:transparent!important}
+body.dk.workday .wk-head h1,body.dk.workday .wd-login h1,body.dk.workday .wk-main h2,body.dk.workday .wk-row strong{color:var(--wk-ink)!important}
+body.dk.workday .wk-kicker,body.dk.workday .wd-overline,body.dk.workday .wd-time{color:var(--wk-green)}
+body.dk.workday .wk-muted,body.dk.workday .wd-status,body.dk.workday .wk-local,body.dk.workday .wd-login-head p,body.dk.workday .wd-count{color:var(--wk-muted)}
+body.dk.workday .wk-row,body.dk.workday .wd-worker,body.dk.workday .wd-menu-row{background:var(--wk-paper);border-color:var(--wk-line);color:var(--wk-ink)!important}
+body.dk.workday .wd-workers,body.dk.workday .wd-menu,body.dk.workday .wk-completed,body.dk.workday .wk-details,body.dk.workday .wk-steps,body.dk.workday .wk-history{border-color:var(--wk-line)!important}
+body.dk.workday .wk-progress,body.dk.workday .wk-completed summary{color:var(--wk-ink)}
+body.dk.workday .wk-track{background:var(--wk-line)}body.dk.workday .wk-track span{background:var(--wk-green)}
+body.dk.workday .wk-active{background:#164940;color:#f4fffb}body.dk.workday .wk-active .wk-kicker{color:#d3f5ab}
+body.dk.workday .wk-active .wk-primary{background:#d3f5ab!important;color:#163c39!important;border-color:#d3f5ab!important}
+body.dk.workday .wk-primary,body.dk.workday .wk-primary:focus-visible{background:var(--wd-action)!important;color:var(--wd-action-ink)!important;border-color:var(--wd-action)!important}
+body.dk.workday .wk-secondary,body.dk.workday .wk-camera .wk-cam-captured .wk-cam-main{background:var(--wk-paper)!important;color:var(--wk-green)!important;border-color:var(--wk-line)!important}
+body.dk.workday .wk-quiet,body.dk.workday .wk-back,body.dk.workday .wd-status.done,body.dk.workday .wd-status.live{color:var(--wk-green)!important}
+body.dk.workday .wk-pill{background:var(--wk-bg);color:var(--wk-muted)}body.dk.workday .wk-pill.live,body.dk.workday .wk-pill.done{background:var(--wk-pale);color:var(--wk-green)}
+body.dk.workday .wk-stage,body.dk.workday .wk-confirm,body.dk.workday .wk-camera .wk-capture{border-color:var(--wk-green)!important}
+body.dk.workday .wk-step-num{background:var(--wk-bg);border-color:var(--wk-line);color:var(--wk-muted)}
+body.dk.workday .wk-step.current .wk-step-num{border-color:var(--wk-green);background:var(--wk-pale);color:var(--wk-green)}
+body.dk.workday .wk-step.done .wk-step-num{background:var(--wd-action);border-color:var(--wd-action);color:var(--wd-action-ink)}
+body.dk.workday.wk-layout #app>.wk-footer,body.dk.workday.wk-layout #app>.bnav{background:var(--wk-paper);border-top-color:var(--wk-line)}
+body.dk.workday .bnav button{color:var(--wk-muted)}body.dk.workday .bnav button.on{color:var(--wk-green)}body.dk.workday .bnav button.on:before{background:var(--wk-green)}
+body.dk.workday .wk-stock-total{background:var(--wk-pale);color:var(--wk-ink)}body.dk.workday .wk-count button{background:var(--wk-pale);color:var(--wk-green);border-color:var(--wk-line)}
+body.dk.workday .wk-camera .wk-cam-main{background:var(--wd-action)!important;color:var(--wd-action-ink)!important;border-color:var(--wd-action)!important}
+body.dk.workday .wk-camera #cam-start,body.dk.workday .wk-camera .wk-cam-captured .wk-cam-main,body.dk.workday .wk-cam-captured .wk-cam-main,body.dk.workday .wk-footer #cam-done2.wk-secondary{background:var(--wk-paper)!important;color:var(--wk-green)!important;border-color:var(--wk-line)!important}
+body.dk.workday .wk-footer #cam-done2.wk-primary{color:var(--wd-action-ink)!important;background:var(--wd-action)!important;border-color:var(--wd-action)!important}
+body.dk.workday .wd-search{background:var(--wk-bg);color:var(--wk-muted);border-color:var(--wk-line)}
+body.dk.workday .wd-search input{color:var(--wk-ink)!important;background:transparent!important}body.dk.workday .wd-search button{color:var(--wk-muted)}
+body.dk.workday .wd-search:focus-within{outline-color:var(--wk-green)}
+body.dk.workday .av,body.dk.workday .wd-menu-icon{background:var(--wk-pale);color:var(--wk-green)}
+body.dk.workday .wd-admin,body.dk.workday .wd-logout{background:var(--wk-paper);border-color:var(--wk-line);color:var(--wk-green)}
+body.dk.workday .wd-logout{color:#ffc5c1}
+body.dk.workday .wd-pin-back{background:transparent!important;color:var(--wk-green)!important}
+body.dk.workday .pinwho b{color:var(--wk-ink)}body.dk.workday .pinwho #pin-lbl{color:var(--wk-muted)!important}
+body.dk.workday .pinwho .av{background:#08776b;color:#fff}
+body.dk.workday .pinpad3 button{background:#20373e!important;color:var(--wk-ink)!important;border-color:var(--wk-line)!important}
+body.dk.workday .pin-dots i{border-color:#9bb9b4!important}body.dk.workday .pin-dots i.on{background:var(--wk-green)!important;border-color:var(--wk-green)!important}
+body.dk.workday .wd-person{background:var(--wk-pale)}body.dk.workday .wd-person small{color:var(--wk-muted)}body.dk.workday .wd-person strong{color:var(--wk-ink)}
+body.dk.workday .wd-local-note{border-color:var(--wk-green);background:var(--wk-bg);color:var(--wk-muted)}
+body.dk.workday .wd-message .composer{background:var(--wk-paper)!important;border-top-color:var(--wk-line)}
+body.dk.workday textarea,body.dk.workday input[type=text],body.dk.workday input[type=password]{background:var(--wk-bg)!important;color:var(--wk-ink)!important;border-color:var(--wk-line)!important}
+body.dk.workday input::placeholder,body.dk.workday textarea::placeholder{color:var(--wk-muted)!important;opacity:1}
+body.dk.workday .wd-message .bub{background:#20373e!important;color:var(--wk-ink)!important}body.dk.workday .wd-message .bub.me{background:var(--wk-pale)!important;color:var(--wk-ink)!important}
+body.dk.workday .wd-message .bub .btime{color:var(--wk-muted)!important}
+body.dk.workday .wd-message .composer .btn-outline{background:var(--wk-paper)!important;color:var(--wk-green)!important;border-color:var(--wk-line)!important}
+body.dk.workday .wd-message .btn-primary,body.dk.workday .wk-legacy-pane .btn-primary{background:var(--wd-action)!important;color:var(--wd-action-ink)!important}
+body.dk.workday .wk-legacy-pane,body.dk.workday .wk-legacy-pane h1{color:var(--wk-ink)!important}
+body.dk.workday .wk-legacy-pane .card{background:var(--wk-paper)!important;color:var(--wk-ink)!important;border-bottom-color:var(--wk-line)!important}
+body.dk.workday .wk-legacy-pane .muted,body.dk.workday .wk-legacy-pane .d,body.dk.workday .wk-legacy-pane .small{color:var(--wk-muted)!important}
+body.dk.workday .wk-legacy-pane .back{color:var(--wk-green)!important}
+body.dk.workday .err{color:#ffd5d1!important;background:#48292b!important;border-color:#895255!important}
+body.dk.workday .wk-main,body.dk.workday .wk-legacy-pane,body.dk.workday .wd-thread{scrollbar-color:#50666b transparent}
+
+.workday #upd-app{min-width:44px!important}
+#app.adm .bd-open{min-height:44px}
 
 </style>
 </head>
@@ -1615,6 +1745,7 @@ function scanWarmHere() {
   return false;
 }
 function pauseScanner() {
+  if(session&&session.role==='worker')wdTorchRelease();
   window.__scanCb = null;
   if (liveDecode) { clearInterval(liveDecode); liveDecode = null; }
   if (!liveStream) return;
@@ -1625,6 +1756,7 @@ function pauseScanner() {
 }
 function stopScanner(cb) { hardStopScanner(cb); }
 function hardStopScanner(cb) {
+  if(session&&session.role==='worker')wdTorchRelease();
   if (warmTimer) { clearTimeout(warmTimer); warmTimer = null; }
   window.__scanCb = null;
   if (liveDecode) { clearInterval(liveDecode); liveDecode = null; }
@@ -1740,6 +1872,7 @@ function bScan() {
       var g = document.createElement('div'); g.id = 'sc-guide';
       g.style.cssText = 'position:absolute;left:4%;right:4%;top:20%;bottom:20%;border:3px dashed rgba(255,255,255,.9);border-radius:10px;pointer-events:none;box-shadow:0 0 0 2000px rgba(0,0,0,.18)';
       box.appendChild(g);
+      if(workerScan)wdTorchSync(st.getVideoTracks()[0]);
       liveDecode = setInterval(pass, 350);
     }
     function fail(err) {
@@ -1747,6 +1880,7 @@ function bScan() {
       var denied = /NotAllowedError|Permission|denied|SecurityError/i.test(String(err));
       showScanErr(denied ? t('camBlocked') + ' ' + t('camBlockedSteps') : t('camFail') + '. ' + t('camFailPost'));
       document.getElementById('sc-start').classList.remove('hidden');
+      if(workerScan){box.innerHTML='';wdTorchRelease();}
     }
     /* reuse the warm stream if it is still live: no new permission prompt */
     var warm = null;
@@ -2140,7 +2274,7 @@ function rAdmin() {
     body = '<div class="card"><div style="font-weight:700;margin-bottom:4px">' + t('assignJob') + '</div>' +
       '<label class="f">' + t('workerLbl') + '</label>' + pickerHTML('pk-ajw', '', t('searchPh')) +
       '<label class="f">' + t('addressLbl') + '</label>' + pickerHTML('pk-ajs', '', t('searchPh')) +
-      '<label class="f">' + t('startDate') + '</label><input type="date" id="aj-date" value="' + (S.params.ajDate || td) + '">' +
+      '<label class="f" for="aj-date">' + t('startDate') + '</label><input type="date" id="aj-date" value="' + (S.params.ajDate || td) + '">' +
       repeatHTML('aj', f0) +
       '<label class="f">' + t('noteForWorker') + '</label><input type="text" id="aj-note" autocomplete="off" placeholder="' + t('notePh') + '">' +
       extraHTML('aj', f0) +
@@ -2638,6 +2772,7 @@ function render() {
     else if (S.screen === 'scan') { html = rScan(); bind = bScan; }
     else if (S.screen === 'schedule') { html = rSchedule(); bind = bSchedule; }
     else if (S.screen === 'requests') { html = rRequests(); bind = bRequests; }
+    else if (S.screen === 'more') { html = rWorkMore(); bind = bWorkMore; }
     else if (S.screen === 'myhours') { html = rMyHours(); bind = bMyHours; }
     else { html = rHome(); bind = bHome; }
   }
@@ -2698,7 +2833,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.18.7';
+var APP_VER = '1.18.8';
 var APP_DATE = '23 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -3608,7 +3743,7 @@ function versionLineHTML(noVer) {
   return '<div class="verline">' + (noVer ? '' : t('versionLine') + ' ' + APP_VER + ' &middot; ') + '<button id="upd-app" class="linklike">' + t('updBtn') + '</button></div>';
 }
 function enhanceUI() {
-  /* update button lives in the top bar on every screen (v1.18.7); nothing to inject here anymore */
+  /* update button lives in the top bar on every screen (v1.18.8); nothing to inject here anymore */
 }
 
 /* ---------- Wheel component (item 34) ----------
@@ -3999,7 +4134,7 @@ function boardHTML(filter) {
   var kp = [['missed', t('bdMissed'), 'st-missed', '\u2716'], ['progress', t('bdProg'), 'st-prog', '\u25B6'], ['done', t('bdDone'), 'st-done', '\u2714'], ['todo', t('bdTodo'), 'st-todo', '\u25CF']];
   var h = '<div class="card bd"><div class="bd-h"><b>' + t('bdTitle') + '</b><span class="muted small">' + t('bdAuto') + '</span></div>' +
     '<div class="kpis">' + kp.map(function (k) { return '<button class="kpi ' + k[2] + (filter === k[0] ? ' sel' : '') + '" data-f="' + k[0] + '"><b>' + cnt[k[0]] + '</b><span>' + k[3] + ' ' + (k[0] === 'progress' && !cnt.progress ? t('bdNoneProg') : k[1]) + '</span></button>'; }).join('') + '</div>' +
-    '<div class="bd-set muted small">' + t('bdMissedAfter') + ' <input type="time" id="bd-missed" value="' + missedHour() + '"></div>' +
+    '<div class="bd-set muted small"><label for="bd-missed">' + t('bdMissedAfter') + '</label> <input type="time" id="bd-missed" value="' + missedHour() + '"></div>' +
     '<div class="bd-chips"><button class="chip' + (!filter ? ' on' : '') + '" data-f="">' + t('bdAll') + '</button></div>';
   var shown = jobs.filter(function (j) { return !filter || boardStatus(j) === filter; });
   if (!shown.length) h += '<p class="muted">' + t('bdNoJobs') + '</p>';
@@ -5605,13 +5740,13 @@ function wkShowMore(){
  d.querySelectorAll('[data-wk-route]').forEach(function(b){b.onclick=function(){var r=b.getAttribute('data-wk-route');closeSheet();go(r);};});
 }
 rHome=function(){
- var td=todayStr(),tom=S.params&&S.params.day==='tom',date=tom?addDays(td,1):td,os=openSession(session.name);
+ var td=todayStr(),tom=false,date=td,os=openSession(session.name);
  var jobs=DB.jobs.filter(function(j){return j.worker===session.name&&j.date===date;}),done=jobs.filter(function(j){return j.done;}),todo=jobs.filter(function(j){return !j.done&&!(os&&os.jobId===j.id);});
  todo.sort(function(a,b){return String(a.time||'99:99').localeCompare(String(b.time||'99:99'));});
  var active=os&&DB.jobs.find(function(j){return j.id===os.jobId;}),progress=jobs.length?Math.round(done.length*100/jobs.length):0;
  var resume=os?'<section class="wk-active"><div class="wk-kicker">'+wkText('wkActive')+' · '+esc(fmtTime(os.inTs))+' <span id="wk-active-timer" data-t="'+os.inTs+'"></span></div><strong>'+esc(os.site)+'</strong>'+(active?'<button type="button" class="wk-btn wk-primary jopen" data-job="'+esc(active.id)+'">'+wkText('wkResume')+' '+ic('chev',20)+'</button>':wkBtn('h-out',t('wkFinish'),'check','wk-primary')+quickPhotos(os))+'</section>':'';
  var empty=!todo.length&&!done.length&&!os?'<section class="wk-card" id="sd-empty"><strong>'+wkText(tom?'noJobsTomorrow':'wkNoActive')+'</strong><p class="wk-muted">'+wkText('sdNothing')+'</p>'+(!tom?wkBtn('h-in',t('w2Free'),'pin','wk-secondary'):'')+'</section>':'';
- return page('',session.name,'<main class="wk-main"><header class="wk-head"><span class="wk-kicker">'+esc(fmtDay(date))+'</span><h1>'+esc(t('w2Hi')+' '+w2short(session.name).split(' ')[0])+'</h1></header><div class="wk-tabs"><button id="hd-today" class="'+(!tom?'on':'')+'">'+wkText('tabToday')+'</button><button id="hd-tom" class="'+(tom?'on':'')+'">'+wkText('tabTomorrow')+'</button></div><div class="wk-progress"><span>'+done.length+' / '+jobs.length+' '+wkText('wkCompleted')+'</span><div class="wk-track"><span style="width:'+progress+'%"></span></div></div>'+resume+'<h2>'+wkText('wkJobs')+'</h2>'+(todo.length?'<p class="wk-muted">'+wkText('wkChoose')+'</p><div class="wk-list">'+todo.map(function(j){return wkCard(j,os);}).join('')+'</div>':'')+empty+(done.length?'<details class="wk-card wk-completed"><summary>'+wkText('wkCompleted')+' ('+done.length+')</summary><div class="wk-list">'+done.map(function(j){return wkCard(j,os);}).join('')+'</div></details>':'')+wkLocal()+'</main>');
+ return page('',session.name,'<main class="wk-main wd-home"><header class="wk-head"><span class="wd-overline">'+wkText('wdToday')+'</span><h1>'+esc(t('w2Hi')+' '+w2short(session.name).split(' ')[0])+'</h1><p class="wk-muted">'+esc(fmtDay(date))+'</p></header><div class="wk-progress"><span>'+done.length+' / '+jobs.length+' '+wkText('wdJobsDone')+'</span><div class="wk-track"><span style="width:'+progress+'%"></span></div></div>'+resume+'<h2>'+wkText('wdReady')+'</h2>'+(todo.length?'<p class="wk-muted">'+wkText('wkChoose')+'</p><div class="wk-list">'+todo.map(function(j){return wkCard(j,os);}).join('')+'</div>':'')+empty+(done.length?'<details class="wk-card wk-completed"><summary>'+wkText('wkCompleted')+' ('+done.length+')</summary><div class="wk-list">'+done.map(function(j){return wkCard(j,os);}).join('')+'</div></details>':'')+wkLocal()+'</main>');
 };
 function wkFinishClick(os,b){
  if(!os||!b||b.disabled)return;
@@ -5624,8 +5759,7 @@ bHome=function(){
  var o=document.getElementById('h-out');if(o)o.onclick=function(){wkFinishClick(openSession(session.name),o);};
  document.querySelectorAll('.qp').forEach(function(b){b.onclick=function(){go('cam',{kind:b.getAttribute('data-kind'),job:b.getAttribute('data-job')});};});
  var h=document.getElementById('h-in');if(h)h.onclick=function(){go('checkin');};
- document.getElementById('hd-today').onclick=function(){go('home',{day:'today'});};
- document.getElementById('hd-tom').onclick=function(){go('home',{day:'tom'});};
+
  var timer=document.getElementById('wk-active-timer');if(timer){clearInterval(_jobTimer);var tick=function(){var el=document.getElementById('wk-active-timer');if(!el){clearInterval(_jobTimer);return;}var n=Math.max(0,Math.floor((Date.now()-(+el.getAttribute('data-t')))/1000)),z=function(x){return ('0'+x).slice(-2);};el.textContent=' · '+z(Math.floor(n/3600))+':'+z(Math.floor(n/60)%60)+':'+z(n%60);};tick();_jobTimer=setInterval(tick,1000);}
 };
 rJob=function(){
@@ -5644,7 +5778,7 @@ rJob=function(){
  var detail=(j.note?'<p>'+esc(j.note)+'</p>':'')+(j.sub?'<p>'+esc(j.sub)+'</p>':'');
  var inf=(DB.siteInfo||{})[j.site]||{};if(inf.note)detail+='<p>'+esc(inf.note)+'</p>';
  var maps='https://maps.google.com/?q='+encodeURIComponent(j.site);
- var details='<section class="wk-card wk-details">'+(active||completed?'<details><summary>'+wkText('wkDetails')+'</summary><div class="wk-detail-inner">'+detail+'<a class="wk-btn wk-secondary" href="'+maps+'" target="_blank" rel="noopener">'+ic('pin',20)+' '+wkText('wkDirections')+'</a></div></details>':'<h2>'+wkText('wkDetails')+'</h2>'+detail+'<a class="wk-btn wk-secondary" href="'+maps+'" target="_blank" rel="noopener">'+ic('pin',20)+' '+wkText('wkDirections')+'</a>')+'</section>';
+ var details='<section class="wk-card wk-details">'+(active||completed?'<details><summary>'+wkText('wkDetails')+'</summary><div class="wk-detail-inner">'+detail+'<a class="wk-btn wk-secondary" href="'+maps+'" aria-label="'+wkText('wkDirections')+' · '+esc(j.site)+'" target="_blank" rel="noopener">'+ic('pin',20)+' '+wkText('wkDirections')+'</a></div></details>':'<h2>'+wkText('wkDetails')+'</h2>'+detail+'<a class="wk-btn wk-secondary" href="'+maps+'" aria-label="'+wkText('wkDirections')+' · '+esc(j.site)+'" target="_blank" rel="noopener">'+ic('pin',20)+' '+wkText('wkDirections')+'</a>')+'</section>';
  return page('',session.name,'<main class="wk-main wk-job"><button id="jb-back" class="wk-back">'+ic('back',20)+' '+wkNavText('back')+'</button><header class="wk-head"><span class="wk-kicker">'+esc(fmtDay(j.date))+(j.time?' · '+esc(j.time):'')+'</span><h1>'+esc(j.site)+'</h1>'+(active?'<span class="wk-pill live">'+wkText('wkActive')+' <span id="jb-timer" data-t="'+os.inTs+'"></span></span>':completed?'<span class="wk-pill done">'+wkText('wkCompleted')+'</span>':'')+'</header>'+(!active&&!completed?details:'')+'<section class="wk-card w2stp wk-stage"><div class="wk-kicker">'+wkText('wkSteps')+'</div><h2>'+wkText(key)+'</h2>'+(hint?'<p class="wk-muted">'+wkText(hint)+'</p>':'')+tracker+thumb+'</section>'+(active||completed?details:'')+'<div class="wk-actions"><button class="wk-btn wk-secondary" id="jb-photos">'+ic('image',20)+' '+wkText('photosBtn')+'</button></div><div class="wk-err ci-err err" role="alert" style="display:none"></div></main><div class="wk-footer">'+opt+foot+'</div>');
 };
 bJob=function(){
@@ -5690,7 +5824,7 @@ rScan=function(){
    var unit=pending.unitSize,available=stockShown(pending.key);
    return page('',session.name,'<main class="wk-main wk-stock"><button class="wk-back" id="wk-stock-cancel">'+ic('back',20)+' '+wkNavText('cancel')+'</button><header class="wk-head"><span class="wk-kicker">'+wkText('wkStock')+'</span><h1>'+wkText('wkStockConfirm')+'</h1></header><section class="wk-card wk-confirm"><div class="wk-kicker">'+wkText(pending.kind==='box'?'wkCarton':'wkItem')+'</div><h2>'+esc(p.name)+'</h2><p class="wk-muted">'+(pending.kind==='box'?'1 '+wkText('wkCarton')+' = '+unit+' '+wkText('units'):'1 '+wkText('wkItem')+' = 1 '+wkText('units'))+'</p><div class="wk-count"><button id="wk-minus" aria-label="Decrease quantity">−</button><output id="wk-qty">1</output><button id="wk-plus" aria-label="Increase quantity">+</button></div><div class="wk-stock-total"><span>'+wkText('wkTotal')+'</span><b id="wk-total">'+unit+'</b></div><p class="wk-muted">'+wkText('wkAvailable')+': '+available+'</p><div class="err" role="alert" id="wk-stock-err" style="display:none"></div></section>'+wkLocal()+'</main><div class="wk-footer">'+wkBtn('wk-stock-confirm',t('wkStockConfirm'),'check','wk-primary')+'</div>');
  }
- return page('',session.name,'<main class="wk-main wk-stock"><header class="wk-head"><span class="wk-kicker">'+wkText('wkStock')+'</span><h1>'+wkText('wkScan')+'</h1><p class="wk-muted">'+wkText('wkScanHelp')+'</p></header><section class="wk-card wk-scan-card"><div id="scanbox" class="wk-scanbox" style="position:relative"></div><div id="scanbox-file" style="display:none"></div><div class="note hidden" id="sc-status" role="status"></div><div class="err" id="sc-err" role="alert"></div>'+wkBtn('sc-start',t('wkScanAction'),'camera','wk-primary')+wkBtn('sc-cancel',String(t('cancel')).replace(/&larr;|←/g,'').trim(),null,'wk-quiet')+'</section>'+wkHistory()+wkLocal()+'</main>');
+ return page('',session.name,'<main class="wk-main wk-stock"><header class="wk-head"><span class="wk-kicker">'+wkText('wkStock')+'</span><h1>'+wkText('wkScan')+'</h1><p class="wk-muted">'+wkText('wkScanHelp')+'</p></header><section class="wk-card wk-scan-card"><div id="scanbox" class="wk-scanbox" style="position:relative"></div><div id="scanbox-file" style="display:none"></div><div class="note hidden" id="sc-status" role="status"></div><div class="err" id="sc-err" role="alert"></div>'+wkBtn('sc-start',t('wkScanAction'),'camera','wk-primary')+'<button type="button" hidden id="wd-torch" class="wk-btn wk-secondary" aria-pressed="false">'+wkText('wdTorch')+'</button>'+wkBtn('sc-cancel',String(t('cancel')).replace(/&larr;|←/g,'').trim(),null,'wk-quiet')+'</section>'+wkHistory()+wkLocal()+'</main>');
 };
 bScan=function(){
  if(!session||session.role!=='worker'||S.params.dir==='test')return _wkBScan.apply(this,arguments);
@@ -5794,6 +5928,70 @@ render=function(){_wkRenderMore.apply(this,arguments);if(!session||session.role!
  if(S.screen==='photos'&&S.params.returnJob&&wkJobForWorker(S.params.returnJob)){var head=document.querySelector('#app .today-h')||document.querySelector('#app h1');if(head){var b=document.createElement('button');b.id='wk-gallery-back';b.className='wk-back';b.textContent=t('wkCapture');head.insertAdjacentElement('beforebegin',b);b.onclick=function(){go('job',{jobId:S.params.returnJob,fromDay:S.params.returnDay||'today'});};}}
  if(S.screen!=='scan'||S.params.pending)window._wkScanEpoch=(window._wkScanEpoch||0)+1;
 };
+
+/* Workday v1.18.8: worker-only presentation and route fixes. */
+Object.assign(TR.en,{wdFind:'Find your name',wdSearch:'Search workers',wdClear:'Clear search',wdChange:'Change worker',wdToday:'Workday',wdReady:'Your sites today',wdSite:'Site timer',wdSchedule:'Upcoming schedule',wdMore:'Tools & support',wdMe:'Signed in as',wdMsg:'Message Avi',wdLocalMsg:'Messages are stored on this device only. This test does not send them to Avi’s phone.',wdTorch:'Flashlight',wdTorchOff:'Flashlight off',wdTorchFail:'Flashlight unavailable',wdJobsDone:'sites completed',wdResults:'workers found',wdStep:'Current step',wdPhotos:'Photo proof',wdWelcome:'Welcome to your workday',wdNoResults:'Try another name.',wdMoreHint:'Everything else you need for your workday.',wdHoursHint:'Site time is not a paid-hours calculation.'});
+Object.assign(TR.nl,{wdFind:'Zoek je naam',wdSearch:'Zoek werknemer',wdClear:'Wis zoekopdracht',wdChange:'Andere werknemer',wdToday:'Werkdag',wdReady:'Jouw locaties vandaag',wdSite:'Locatietijd',wdSchedule:'Komende planning',wdMore:'Hulpmiddelen & hulp',wdMe:'Aangemeld als',wdMsg:'Bericht aan Avi',wdLocalMsg:'Berichten blijven op dit toestel. Deze test verstuurt ze niet naar Avi’s telefoon.',wdTorch:'Zaklamp',wdTorchOff:'Zaklamp uit',wdTorchFail:'Zaklamp niet beschikbaar',wdJobsDone:'locaties klaar',wdResults:'werknemers gevonden',wdStep:'Huidige stap',wdPhotos:'Fotobewijs',wdWelcome:'Welkom op je werkdag',wdNoResults:'Probeer een andere naam.',wdMoreHint:'Alles wat je verder nodig hebt voor je werkdag.',wdHoursHint:'Locatietijd is geen berekening van betaalde uren.'});
+Object.assign(TR.fr,{wdFind:'Trouvez votre nom',wdSearch:'Rechercher un employé',wdClear:'Effacer la recherche',wdChange:'Changer d’employé',wdToday:'Journée de travail',wdReady:'Vos sites aujourd’hui',wdSite:'Temps sur site',wdSchedule:'Planning à venir',wdMore:'Outils et assistance',wdMe:'Connecté en tant que',wdMsg:'Message à Avi',wdLocalMsg:'Les messages restent sur cet appareil. Ce test ne les envoie pas au téléphone d’Avi.',wdTorch:'Lampe',wdTorchOff:'Éteindre la lampe',wdTorchFail:'Lampe indisponible',wdJobsDone:'sites terminés',wdResults:'employés trouvés',wdStep:'Étape actuelle',wdPhotos:'Justificatifs photo',wdWelcome:'Bienvenue dans votre journée',wdNoResults:'Essayez un autre nom.',wdMoreHint:'Tout le reste pour votre journée de travail.',wdHoursHint:'Le temps sur site ne calcule pas les heures payées.'});
+function wdBrand(){return '<span class="wd-mark" aria-hidden="true"><svg width="29" height="29" viewBox="0 0 32 32" fill="none"><path d="M7 7h15l-4 5H7a3 3 0 0 0 0 6h13a6 6 0 0 1 0 12H5l4-5h11a1 1 0 1 0 0-2H7a8 8 0 1 1 0-16Z" fill="currentColor"/><path d="M25 2v9M20.5 6.5h9" stroke="#D3F5AB" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="wd-wordmark"><b>spik<span> &amp; </span>span</b><small>WORKDAY</small></span>';}
+var _wdLgPaint=lgPaint;
+lgPaint=function(){
+ var box=document.getElementById('lg');if(!box)return;
+ if(LG.name){_wdLgPaint.apply(this,arguments);var back=document.getElementById('lg-back');if(back){back.innerHTML=ic('back',20)+' '+wkText('wdChange');back.classList.add('wd-pin-back');}box.className='wd-login wd-pin';return;}
+ box.className='wd-login';
+ box.innerHTML='<header class="wd-login-head"><div class="wd-overline">'+wkText('wdWelcome')+'</div><h1>'+wkText('wdFind')+'</h1><p>'+wkText('lgTap')+'</p></header><label class="wd-search" for="lg-q">'+ic('search',22)+'<input type="search" autocapitalize="off" autocomplete="off" autocorrect="off" id="lg-q" aria-label="'+wkText('wdSearch')+'" placeholder="'+wkText('wdSearch')+'" value="'+esc(LG.q||'')+'"><button type="button" id="wd-clear" aria-label="'+wkText('wdClear')+'">×</button></label><div id="wd-count" role="status" class="wd-count"></div><div class="wd-workers" id="wd-worker-list"></div><button class="wd-admin" id="ad-link">'+ic('users',20)+' '+wkText('adminLogin')+' '+ic('chev',18)+'</button>'+wkLocal();
+ var qi=document.getElementById('lg-q'),list=document.getElementById('wd-worker-list'),clear=document.getElementById('wd-clear');
+ function filter(){LG.q=qi.value;var q=normQ(LG.q),all=activeWorkers().slice().sort(function(a,b){return a.localeCompare(b,LANG,{sensitivity:'base'});}),shown=all.filter(function(n){return !q||normQ(n).indexOf(q)>=0;});clear.hidden=!qi.value;
+  document.getElementById('wd-count').textContent=shown.length+' '+(shown.length===1?({en:'worker found',nl:'werknemer gevonden',fr:'employé trouvé'}[LANG]||t('wdResults')):t('wdResults'));
+  list.innerHTML=shown.length?shown.map(function(n){return '<button class="lgrow wd-worker" data-n="'+esc(n)+'"><span class="av">'+esc(initials(n))+'</span><b>'+esc(n)+'</b>'+ic('chev',20)+'</button>';}).join(''):'<p class="wd-empty">'+wkText(all.length?'lgNoMatch':'lgNone')+(all.length?' · '+wkText('wdNoResults'):'')+'</p>';
+ }
+ qi.addEventListener('input',filter);clear.onclick=function(){qi.value='';filter();qi.focus();};
+ list.onclick=function(ev){var b=ev.target.closest('.lgrow');if(!b)return;var n=b.getAttribute('data-n');if(activeWorkers().indexOf(n)<0)return;LG.name=n;LG.pin='';LG.stage='';vib();lgPaint();window.scrollTo(0,0);};
+ document.getElementById('ad-link').onclick=lgAdmin;filter();
+};
+wkCard=function(j,os){
+ var st=wkStatus(j,os);return '<button class="wk-row wd-site-row jopen" data-job="'+esc(j.id)+'"><span class="wd-time">'+(j.time?esc(j.time):'—')+'</span><span class="wk-row-main"><strong>'+esc(j.site)+'</strong>'+(j.note?'<span class="wk-muted">'+esc(j.note)+'</span>':'')+(j.sub?'<span class="wk-muted">'+esc(j.sub)+'</span>':'')+'<span class="wd-status '+st.c+'">'+wkText(st.k)+'</span></span><span class="wk-chevron">'+ic(j.done?'check':'chev',20)+'</span></button>';
+};
+wkShowMore=function(){if(session&&session.role==='worker')go('more');};
+function rWorkMore(){
+ var items=[['photos','wkPhotos','camera'],['schedule','wdSchedule','clock'],['myhours','myHoursLink','activity'],['requests','wdMsg','msg']];return page('',session.name,'<main class="wk-main wd-more"><header class="wk-head"><div class="wd-overline">'+wkText('wdToday')+'</div><h1>'+wkText('wkMore')+'</h1><p class="wk-muted">'+wkText('wdMoreHint')+'</p></header><section class="wd-person"><span class="av">'+esc(initials(session.name))+'</span><div><small>'+wkText('wdMe')+'</small><strong>'+esc(session.name)+'</strong></div></section><h2>'+wkText('wdMore')+'</h2><div class="wd-menu">'+items.map(function(x){return '<button class="wd-menu-row" data-wk-route="'+x[0]+'"><span class="wd-menu-icon">'+ic(x[2],23)+'</span><strong>'+wkText(x[1])+'</strong>'+ic('chev',20)+'</button>';}).join('')+'</div><button type="button" id="wd-logout" class="wd-logout">'+wkText('logout')+'</button>'+wkLocal()+'</main>');
+}
+function bWorkMore(){document.querySelectorAll('[data-wk-route]').forEach(function(b){b.onclick=function(){go(b.getAttribute('data-wk-route'));};});document.getElementById('wd-logout').onclick=function(){closeSheet();setSession(null);go('login');};}
+rRequests=function(){return page('',session.name,'<main class="wk-main wd-message"><button id="rq-back" class="wk-back">'+ic('back',20)+' '+wkText('wkMore')+'</button><header class="wk-head"><div class="wd-overline">'+wkText('wdMore')+'</div><h1>'+wkText('wdMsg')+'</h1></header><div class="wd-local-note" role="note">'+wkText('wdLocalMsg')+'</div><section id="mt" class="wd-thread">'+bubblesHTML(session.name,'worker')+'</section>'+composerHTML('mw').replace('id="mw-ph"','id="mw-ph" aria-label="'+wkText('msgPhoto')+'"')+'</main>');};
+bRequests=function(){
+ var owner=session.name,box=document.querySelector('.wd-message');document.getElementById('rq-back').onclick=function(){go('more');};
+ msgMarkRead(owner,'worker');
+ bindComposer('mw',owner,'worker',function(){if(session&&session.role==='worker'&&session.name===owner&&S.screen==='requests')go('requests');});
+ // Keep global bands outside the scroller; only the message pane scrolls.
+ requestAnimationFrame(function(){if(box&&box.isConnected){var thread=box.querySelector('#mt');if(thread)thread.scrollTop=thread.scrollHeight;}});
+};
+var _wdGo=go;
+go=function(screen,params){if(session&&session.role==='worker'){closeSheet();if(screen==='home')params={day:'today'};}return _wdGo.call(this,screen,params);};
+var _wdRender=render;
+render=function(){
+ _wdRender.apply(this,arguments);
+ var worker=!!(session&&session.role==='worker'),app=document.getElementById('app'),brand=app.querySelector('.topbar .brand');
+ document.body.classList.toggle('workday',worker||!session);
+ if(!worker&&!session)document.body.classList.add('wd-signin');else document.body.classList.remove('wd-signin');
+ if(!worker&&session)return;
+ if(brand)brand.innerHTML=wdBrand();
+ var upd=app.querySelector('#upd-app');if(upd){upd.textContent='↻ '+t('wkUpdate');upd.title=t('updBtn')+' · v'+APP_VER;upd.setAttribute('aria-label',upd.title);}
+ var nav=app.querySelector('.bnav');if(nav&&worker){nav.querySelectorAll('button').forEach(function(b){var n=b.getAttribute('data-n');if(n==='more')b.onclick=function(){go('more');};});}
+ if(worker){
+  var back={schedule:'sc2-back',myhours:'mh-back',requests:'rq-back'};
+  var id=back[S.screen];if(id){var b=document.getElementById(id);if(b){b.innerHTML=ic('back',20)+' '+wkText('wkMore');b.onclick=function(){go('more');};}}
+  if(S.screen==='photos'&&!S.params.returnJob){var p=document.querySelector('.wk-legacy-pane .back');if(p){p.innerHTML=ic('back',20)+' '+wkText('wkMore');p.onclick=function(){go('more');};}}
+  if(S.screen==='myhours'){var pane=app.querySelector('.wk-legacy-pane');if(pane){var n=document.createElement('p');n.className='wd-local-note';n.textContent=t('wdHoursHint');pane.appendChild(n);}}
+ }
+};
+function wdTorchSync(track){
+ var b=document.getElementById('wd-torch');if(!b||!session||session.role!=='worker'||S.screen!=='scan')return;
+ var caps;try{caps=track&&track.getCapabilities&&track.getCapabilities();}catch(e){}
+ if(!caps||!caps.torch||typeof track.applyConstraints!=='function')return;
+ b.hidden=false;var on=false;
+ b.onclick=function(){var requested=!on;b.disabled=true;track.applyConstraints({advanced:[{torch:requested}]}).then(function(){on=requested;b.setAttribute('aria-pressed',String(on));b.textContent=t(on?'wdTorchOff':'wdTorch');},function(){b.textContent=t('wdTorchFail');}).finally(function(){b.disabled=false;});};
+}
+function wdTorchRelease(){try{var b=document.getElementById('wd-torch'),tr=liveStream&&liveStream.getVideoTracks()[0];if(tr&&tr.getCapabilities&&tr.getCapabilities().torch){var result=tr.applyConstraints({advanced:[{torch:false}]});if(result&&result.catch)result.catch(function(){});}if(b){b.hidden=true;b.setAttribute('aria-pressed','false');}}catch(e){}}
 
 parseDeep(location.hash);
 render();

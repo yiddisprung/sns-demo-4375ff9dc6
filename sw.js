@@ -1,4 +1,4 @@
-/* v1.18.7: reuse the existing offline cache; successful network responses replace it. */
+/* v1.18.8: reuse the existing offline cache; successful network responses replace it. */
 var CACHE = 'sns-v1.18.6';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
