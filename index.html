@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
 </script>
-<title>Spik en Span - worker app v1.18.8</title>
+<title>Spik en Span - worker app v1.18.9</title>
 <style>
   :root { --teal:#0f766e; --teal-dark:#115e59; --amber:#d97706; --bg:#eef2f5; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --red:#dc2626; --green:#16a34a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -765,6 +765,45 @@ body.dk.workday .wk-main,body.dk.workday .wk-legacy-pane,body.dk.workday .wd-thr
 .workday #upd-app{min-width:44px!important}
 #app.adm .bd-open{min-height:44px}
 
+/* Login is intentionally compact: root never displays the worker list. */
+.workday .wd-login-root{max-width:436px;margin:0 auto;width:100%;padding-top:32px;gap:20px}
+.workday .wd-selector{display:flex;align-items:center;text-align:left;gap:12px;width:100%;min-height:76px;padding:14px;background:#fff;color:#142833;border:1.5px solid #006d62;border-radius:12px;box-shadow:none;font:inherit;box-sizing:border-box}
+.workday .wd-selector-copy{display:grid;gap:2px;flex:1;min-width:0}.workday .wd-selector-copy strong{font-size:19px;line-height:1.22;color:#142833}.workday .wd-selector-copy small{color:#52636e;font-size:13px;line-height:1.25}
+.workday .wd-select-icon{display:grid;place-items:center;min-width:42px;width:42px;height:42px;border-radius:9px;color:#006d62;background:#e1f4ef}
+.workday .wd-selector>svg{flex-shrink:0;color:#006d62}
+.workday .wd-login-root .wd-admin{margin-top:8px}
+body.workday.wd-picking{height:var(--wd-picker-height,100dvh);overflow:hidden}
+body.workday.wd-picking #app{height:var(--wd-picker-height,100dvh);min-height:0;max-height:var(--wd-picker-height,100dvh);overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
+body.workday.wd-picking #app>.topbar{flex:0 0 auto;margin-bottom:0}
+body.workday.wd-picking #app>#lg.wd-picker{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:12px 0 calc(10px + env(safe-area-inset-bottom))}
+.workday .wd-picker-top{display:grid;gap:10px;flex:0 0 auto}
+.workday .wd-picker-top .wd-login-head h1{font-size:29px!important;margin:2px 0 3px}
+.workday .wd-picker-top .wd-pin-back{min-height:44px;font-weight:650;gap:6px;max-width:100%;white-space:normal}
+.workday .wd-picker-top .wd-login-head p{font-size:14px}
+.workday .wd-picker .wd-workers{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:8px}
+.workday .wd-picker .wd-worker{min-height:60px;padding:9px 0}
+.workday .wd-picker .wd-picker-top #wd-picker-title:focus{outline:none!important}
+body.dk.workday .wd-selector{background:var(--wk-paper);color:var(--wk-ink);border-color:var(--wk-green)}
+body.dk.workday .wd-selector-copy strong{color:var(--wk-ink)}body.dk.workday .wd-selector-copy small{color:var(--wk-muted)}
+body.dk.workday .wd-select-icon{background:var(--wk-pale);color:var(--wk-green)}body.dk.workday .wd-selector>svg{color:var(--wk-green)}
+@media(max-height:560px){body.workday.wd-picking #app>#lg.wd-picker{gap:6px;padding-top:4px}.workday .wd-picker-top{gap:5px}.workday .wd-picker-top .wd-login-head h1{font-size:22px!important}.workday .wd-picker-top .wd-login-head p{display:none}.workday .wd-picker-top .wd-search{min-height:48px}.workday .wd-picker-top .wd-pin-back{min-height:44px}.workday .wd-picker .wd-worker{min-height:54px}}
+.workday .wk-main.wd-free{gap:12px}
+.workday .wd-free .wk-head h1{font-size:29px!important}
+.workday .wd-address-list{min-height:110px;max-height:300px;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--wk-line)}
+.workday .wd-address-row{display:grid;grid-template-columns:42px minmax(0,1fr) 18px;gap:11px;align-items:center;min-height:64px;width:100%;text-align:left;background:var(--wk-paper);color:var(--wk-ink);border:0;border-bottom:1px solid var(--wk-line);padding:11px 4px;font:inherit}
+.workday .wd-address-row.selected{background:var(--wk-pale)}
+.workday .wd-address-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;color:var(--wk-green);background:var(--wk-pale)}
+.workday .wd-address-row strong{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.workday .wd-free #wd-ci-choice{display:grid;gap:2px}.workday .wd-free #wd-ci-choice[hidden]{display:none}
+.workday .wd-free #wd-ci-choice small{font-size:12px}.workday .wd-free #wd-ci-choice strong{font-size:16px;color:var(--wk-ink);overflow-wrap:anywhere}
+@media(max-height:560px){.workday .wd-address-list{max-height:180px}}
+
+.workday .topbar .sns-logo{max-width:125px;max-height:42px;width:auto;object-fit:contain}
+@media(max-width:350px){.workday .topbar .sns-logo{max-width:89px;max-height:36px}}
+.workday .wd-login-root .wd-login-head{margin-bottom:6px}
+
+.toast{pointer-events:none!important}
+
 </style>
 </head>
 <body>
@@ -1005,12 +1044,12 @@ function getLoc() {
       navigator.geolocation.getCurrentPosition(
         function (p) { finish({ lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) }); },
         function () { finish(null); },
-        { timeout: 8000, maximumAge: 30000, enableHighAccuracy: true }
+        { timeout: 8000, maximumAge: 0, enableHighAccuracy: true }
       );
     } catch (e) { finish(null); }
   });
 }
-function locText(loc) { return loc ? t('locSaved') + loc.acc + t('locSavedM') : t('noLoc'); }
+function locText(loc,g) { var result=loc?t('locSavedWorker'):t('noLoc');return result+(g&&(!Number.isFinite(g.dist)||g.flagged)?' · '+t('wdUnverified'):''); }
 var SITE_COORDS = {};
 var DEMO_COORDS = { 'Kammenstraat 12, Antwerpen': [51.21544, 4.40799], 'Meir 45, Antwerpen': [51.21795, 4.40835], 'Turnhoutsebaan 210, Wijnegem': [51.22693, 4.50928], 'Groenplaats 3, Antwerpen': [51.21887, 4.40123] };
 function geoDist(lat1, lon1, lat2, lon2) {
@@ -1114,6 +1153,7 @@ function isMainS(se, date) {
   if (date < se.start || (se.end && date > se.end)) return false;
   var f = se.freq, wd = dparse(date).getDay();
   if (f === 'once') return date === se.start;
+  if (f === 'daily') return true;
   if (f === 'weekly') return (se.days || []).indexOf(wd) >= 0;
   if (f === 'biweekly') return (se.days || []).indexOf(wd) >= 0 && weekIdx(se.start, date) % 2 === 0;
   if (f === 'monthly') { var d = dparse(date), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return d.getDate() === Math.min(+se.start.slice(8), dim); }
@@ -1173,6 +1213,7 @@ function statusTag(j) {
 }
 function ruleText(se) {
   var names = (se.days || []).slice().sort(function (a, b) { return ((a + 6) % 7) - ((b + 6) % 7); }).map(dayShort).join(', ');
+  if (se.freq === 'daily') return t('freqDaily');
   if (se.freq === 'weekly') return t('freqWeekly') + ': ' + names;
   if (se.freq === 'biweekly') return t('freqBi') + ': ' + names;
   if (se.freq === 'monthly') return t('freqMonthly') + ' (' + t('dayN') + ' ' + +se.start.slice(8) + ')';
@@ -1183,7 +1224,7 @@ function workerSelect(id, cur) {
   return '<select class=\"sel\" id=\"' + id + '\">' + Object.keys(DB.workers).map(function (w) { return '<option value=\"' + esc(w) + '\"' + (w === cur ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join('') + '</select>';
 }
 function repeatHTML(p, v) {
-  var fr = [['once', 'freqOnce'], ['weekly', 'freqWeekly'], ['biweekly', 'freqBi'], ['monthly', 'freqMonthly']];
+  var fr = [['once', 'freqOnce'], ['daily','freqDaily'], ['weekly', 'freqWeekly'], ['biweekly', 'freqBi'], ['monthly', 'freqMonthly']];
   var showDays = v.freq === 'weekly' || v.freq === 'biweekly';
   return '<label class=\"f\">' + t('repeatLbl') + '</label><select class=\"sel\" id=\"' + p + '-freq\">' + fr.map(function (x) { return '<option value=\"' + x[0] + '\"' + (v.freq === x[0] ? ' selected' : '') + '>' + t(x[1]) + '</option>'; }).join('') + '</select>' +
     '<div class=\"chips\" id=\"' + p + '-days\"' + (showDays ? '' : ' style=\"display:none\"') + '>' + [1, 2, 3, 4, 5, 6, 0].map(function (d) { return '<button type=\"button\" class=\"chip dchip' + ((v.days || []).indexOf(d) >= 0 ? ' on' : '') + '\" data-d=\"' + d + '\">' + esc(dayShort(d)) + '</button>'; }).join('') + '</div>';
@@ -1411,7 +1452,7 @@ function doCheckout(os, btn) {
     var g = geoCheck(site0, loc);
     if (!g.ok) {
       if (btn) { btn.disabled = false; btn.textContent = t('checkOut'); }
-      wkCheckoutError(btn,g.reason === 'noloc' ? t('noGeo') : t('tooFar') + ': ' + g.dist + ' m (' + t('max') + ' ' + g.radius + ' m)');
+      wkCheckoutError(btn,g.reason === 'noloc' ? t('noGeo') : t('tooFarWorker'));
       return;
     }
     var previous=Object.assign({},os),jobPrevious=j&&Object.assign({},j);
@@ -1419,7 +1460,7 @@ function doCheckout(os, btn) {
     if(j){j.done=true;j.doneTs=Date.now();}
     save(); if(!wkSessionStored(os,j)){Object.keys(os).forEach(function(k){delete os[k];});Object.assign(os,previous);if(j&&jobPrevious){Object.keys(j).forEach(function(k){delete j[k];});Object.assign(j,jobPrevious);}if(btn){btn.disabled=false;btn.textContent=t('wkFinish');}wkCheckoutError(btn,t('wkNotSaved'));return;}
     np.then(function () { notifyJob('after', site0); });
-    go('home'); toast(t('checkedOutToast') + locText(loc));
+    go('home'); toast(t('checkedOutToast') + locText(loc,g));
   });
 }
 function bHome() {
@@ -1496,12 +1537,12 @@ function bCheckin() {
       var g = geoCheck(site, loc);
       if (!g.ok) {
         b.disabled = false; b.textContent = t('checkInNow');
-        e.textContent = g.reason === 'noloc' ? t('noGeo') : t('tooFar') + ': ' + g.dist + ' m (' + t('max') + ' ' + g.radius + ' m)';
+        e.textContent = g.reason === 'noloc' ? t('noGeo') : t('tooFarWorker');
         e.style.display = 'block'; return;
       }
       if (g.nocoords) toast(t('geoNoCoords'));
       DB.sessions.push({ id: uid(), worker: session.name, site: site, jobId: jobId, inTs: Date.now(), inLoc: loc, outTs: null, outLoc: null, flagged: !!g.flagged, noLoc: !loc });
-      save(); np.then(function () { notifyJob('before', site); }); toast(t('checkedInToast') + locText(loc)); go('home');
+      save(); np.then(function () { notifyJob('before', site); }); toast(t('checkedInToast') + locText(loc,g)); go('home');
     });
   };
 }
@@ -2833,7 +2874,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.18.8';
+var APP_VER = '1.18.9';
 var APP_DATE = '23 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -3504,6 +3545,7 @@ function impDate(v) {
 function impFreq(v) {
   v = String(v || '').trim().toLowerCase(); if (!v) return 'once';
   if (/^(once|one|eenmalig|1x|une fois|unique|single)/.test(v)) return 'once';
+  if (/^(daily|every day|dagelijks|elke dag|quotidien|chaque jour|tous les jours)$/.test(v)) return 'daily';
   if (/(2 weeks|2 weken|two weeks|biweekly|bi-weekly|2 semaines|14|om de week|every other|toutes les 2)/.test(v)) return 'biweekly';
   if (/(week|wekelijks|hebdo|chaque semaine)/.test(v)) return 'weekly';
   if (/(month|maand|mensuel)/.test(v)) return 'monthly';
@@ -3667,12 +3709,15 @@ function bMyHours() {
       var box = document.createElement('div'); box.style.cssText = 'width:100%;margin-top:8px';
       box.innerHTML = '<input type="text" class="hf-in" autocomplete="off" placeholder="' + esc(t('flagPh')) + '"><div class="err hf-err"></div><button class="btn btn-primary hf-ok" style="margin-top:6px">' + t('flagSend') + '</button>';
       row.appendChild(box);
+      var pending=null;
       box.querySelector('.hf-ok').onclick = function () {
         var txt = box.querySelector('.hf-in').value.trim(), er = box.querySelector('.hf-err');
         if (!txt) { er.textContent = t('enterFlagText'); er.style.display = 'block'; return; }
         var s = DB.sessions.find(function (x) { return x.id === id; }); if (!s) return;
-        DB.requests.push({ id: uid(), ts: Date.now(), worker: session.name, type: 'hours', sessionId: id, date: dayStr(s.inTs), text: s.site + ' ' + fmtTime(s.inTs) + '-' + (s.outTs ? fmtTime(s.outTs) : '?') + ': ' + txt, status: 'open' });
-        save(); toast(t('flagSent')); go('myhours');
+        var full=s.site+' '+fmtTime(s.inTs)+'-'+(s.outTs?fmtTime(s.outTs):'?')+': '+txt;
+        if(!pending||pending.text!==full)pending={id:uid(),ts:Date.now(),worker:session.name,type:'hours',sessionId:id,date:dayStr(s.inTs),text:full,status:'open'};
+        if(!wdCommitLocalRecord('requests',pending)){er.textContent=t('wdLocalSaveFail');er.style.display='block';return;}
+        go('myhours');toast(t('flagSent'));
       };
     };
   });
@@ -3743,7 +3788,7 @@ function versionLineHTML(noVer) {
   return '<div class="verline">' + (noVer ? '' : t('versionLine') + ' ' + APP_VER + ' &middot; ') + '<button id="upd-app" class="linklike">' + t('updBtn') + '</button></div>';
 }
 function enhanceUI() {
-  /* update button lives in the top bar on every screen (v1.18.8); nothing to inject here anymore */
+  /* update button lives in the top bar on every screen (v1.18.9); nothing to inject here anymore */
 }
 
 /* ---------- Wheel component (item 34) ----------
@@ -4026,7 +4071,7 @@ render = function () { _renderBase6.apply(this, arguments); try { fixWorkerNav()
 function checkInNow(site, jobId, btn) {
   var j = DB.jobs.find(function (x) { return x.id === jobId; });
   var worker=session&&session.role==='worker'?session.name:null;
-  if(!worker||btn.disabled||openSession(worker)||(jobId&&(!j||j.worker!==worker||j.done||j.date>todayStr()))) return;
+  if(!worker||btn.disabled||openSession(worker)||(!jobId&&DB.sites.indexOf(site)<0)||(jobId&&(!j||j.worker!==worker||j.done||j.date>todayStr()))) return;
   var label = btn.textContent; btn.disabled = true; btn.textContent = t('savingLoc');
   var holder = btn.parentNode, er = holder.querySelector('.ci-err');
   if (!er) { er = document.createElement('div'); er.className = 'err ci-err'; holder.appendChild(er); }
@@ -4035,16 +4080,16 @@ function checkInNow(site, jobId, btn) {
   getLoc().then(function (loc) {
     if(!session||session.role!=='worker'||session.name!==worker||!document.body.contains(btn))return;
     refreshDB();if(!storeOK){btn.disabled=false;btn.textContent=label;er.textContent=t('wkNotSaved');er.style.display='block';return;}var nowJob=jobId&&DB.jobs.find(function(x){return x.id===jobId;});
-    if(openSession(worker)||(jobId&&(!nowJob||nowJob.worker!==worker||nowJob.done||nowJob.site!==site||nowJob.date>todayStr()))){btn.disabled=false;btn.textContent=label;return;}
+    if(openSession(worker)||(!jobId&&DB.sites.indexOf(site)<0)||(jobId&&(!nowJob||nowJob.worker!==worker||nowJob.done||nowJob.site!==site||nowJob.date>todayStr()))){btn.disabled=false;btn.textContent=label;return;}
     var g = geoCheck(site, loc);
-    if (!g.ok) { btn.disabled = false; btn.textContent = label; er.textContent = g.reason === 'noloc' ? t('noGeo') : t('tooFar') + ': ' + g.dist + ' m (' + t('max') + ' ' + g.radius + ' m)'; er.style.display = 'block'; return; }
+    if (!g.ok) { btn.disabled = false; btn.textContent = label; er.textContent = g.reason === 'noloc' ? t('noGeo') : t('tooFarWorker'); er.style.display = 'block'; return; }
     if (g.nocoords) toast(t('geoNoCoords'));
     var fresh={ id: uid(), worker: worker, site: site, jobId: jobId || null, inTs: Date.now(), inLoc: loc, outTs: null, outLoc: null, flagged: !!g.flagged, noLoc: !loc };
     DB.sessions.push(fresh); save();
     if(!wkSessionStored(fresh)){DB.sessions=DB.sessions.filter(function(x){return x.id!==fresh.id;});btn.disabled=false;btn.textContent=label;er.textContent=t('wkNotSaved');er.style.display='block';return;}
     np.then(function () { notifyJob('before', site); });
     if (jobId) go('job', { jobId: jobId }); else go('home');
-    toast(t('checkedInToast') + locText(loc));
+    toast(t('checkedInToast') + locText(loc,g));
   });
 }
 
@@ -4292,7 +4337,7 @@ function siteFreq(s) {
   var f = {}; (DB.series || []).forEach(function (x) { if (x.site === s && !x.end) f[x.freq] = 1; });
   var k = Object.keys(f); return k.length ? k[0] : '';
 }
-function freqName(f) { return { weekly: t('freqWeekly'), biweekly: t('freqBi'), monthly: t('freqMonthly') }[f] || '\u2014'; }
+function freqName(f) { return { daily:t('freqDaily'), weekly: t('freqWeekly'), biweekly: t('freqBi'), monthly: t('freqMonthly') }[f] || '\u2014'; }
 function streetKey(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 function natCmp(a, b) { return streetKey(a).localeCompare(streetKey(b), undefined, { numeric: true }); }
 function nextJob(s) { var td = todayStr(), n = DB.jobs.filter(function (j) { return j.site === s && !j.done && j.date >= td; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; })[0]; return n ? n.date : ''; }
@@ -4308,7 +4353,7 @@ function adRows() {
   }).sort(function (a, b) { return AD.dir * natCmp(a, b); });
 }
 function adHTML() {
-  var rows = adRows(), chips = [['', t('adAll')], ['weekly', t('freqWeekly')], ['biweekly', t('freqBi')], ['monthly', t('freqMonthly')], ['none', t('adFNone')]];
+  var rows = adRows(), chips = [['', t('adAll')], ['daily',t('freqDaily')], ['weekly', t('freqWeekly')], ['biweekly', t('freqBi')], ['monthly', t('freqMonthly')], ['none', t('adFNone')]];
   return '<div class="card ad"><div class="ad-top"><input type="text" id="ad-q" placeholder="' + esc(t('adSearch')) + '" value="' + esc(AD.q) + '"><button class="btn btn-outline ad-imp" id="ad-imp">' + t('adImportGo') + '</button></div>' +
     '<div class="fd-chips">' + chips.map(function (c) { return '<button class="chip adf' + (AD.f === c[0] ? ' on' : '') + '" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') +
     '<button class="chip adk' + (AD.key ? ' on' : '') + '" id="ad-k">&#128273; ' + t('adKeyOnly') + '</button><button class="chip adk' + (AD.nogps ? ' on' : '') + '" id="ad-g">' + t('adNoGps') + '</button></div>' +
@@ -4966,12 +5011,11 @@ function enhanceUnknown() {
     var code = window._unkCode, b = document.createElement('div'); b.id = 'uk-box'; b.style.marginTop = '8px';
     b.innerHTML = '<div class="muted small">' + t('ukCode') + ': ' + esc(code) + '</div><label class="btn btn-primary" style="display:block;text-align:center;margin-top:6px">&#128247; ' + t('ukSend') + '<input type="file" accept="image/*" capture="environment" id="uk-file" style="display:none"></label>';
     er.insertAdjacentElement('afterend', b);
-    document.getElementById('uk-file').onchange = function () {
-      var f = this.files[0]; if (!f) return;
-      readPhoto(f, function (d) {
-        if (!d) { toast(t('ukNeedPhoto')); return; }
-        DB.unknownScans = DB.unknownScans || []; DB.unknownScans.push({ id: uid(), ts: Date.now(), worker: session.name, code: code, photo: d, status: 'open' });
-        save(); window._unkCode = null; toast(t('ukSent')); go('home');
+    var owner=session.name,pending=null,input=document.getElementById('uk-file');input.setAttribute('aria-label',t('ukSend'));
+    input.onchange=function(){var f=input.files[0];input.value='';if(!f)return;input.disabled=true;
+      readPhoto(f,function(d){input.disabled=false;if(!input.isConnected||!session||session.role!=='worker'||session.name!==owner||S.screen!=='scan'||window._unkCode!==code)return;
+        if(!d){toast(t('ukNeedPhoto'));return;}if(!pending||pending.photo!==d)pending={id:uid(),ts:Date.now(),worker:owner,code:code,photo:d,status:'open'};
+        if(!wdCommitLocalRecord('unknownScans',pending)){toast(t('wdLocalSaveFail'));return;}window._unkCode=null;go('scan',{dir:'out'});toast(t('ukSent'));
       });
     };
   }
@@ -5240,7 +5284,9 @@ function lgPaint() {
     var paint = function () { dots.forEach(function (d, i) { d.className = i < LG.pin.length ? 'on' : ''; }); };
     var lbl = document.getElementById('pin-lbl');
     if (LG.stage === 'new1' || LG.stage === 'new2') lbl.textContent = t(LG.stage === 'new1' ? 'pinChoose' : 'pinAgain');
+    var renderedLG=LG, renderedName=LG.name, renderedEpoch=typeof wdPINPaintEpoch==='number'?wdPINPaintEpoch:0;
     var submit = function () {
+      if(LG!==renderedLG||LG.name!==renderedName||(typeof wdPINPaintEpoch==='number'&&wdPINPaintEpoch!==renderedEpoch)||session||LG.pin.length!==4)return;
       var w = DB.workers[LG.name];
       if (LG.stage === 'new1') { LG.first = LG.pin; LG.stage = 'new2'; LG.pin = ''; lgPaint(); return; }
       if (LG.stage === 'new2') {
@@ -5364,11 +5410,13 @@ function composerHTML(pre) {
   return '<div class="composer"><div id="' + pre + '-pv" class="pv"></div><textarea id="' + pre + '-in" rows="2" placeholder="' + esc(t('msgPh')) + '"></textarea><div class="btnrow"><div class="btn btn-outline" style="position:relative;overflow:hidden;flex:0 0 120px;margin:0">' + ic('camera', 22) + ' ' + t('msgPhoto') + '<input type="file" id="' + pre + '-ph" accept="image/*" capture="environment" style="position:absolute;inset:0;opacity:0;font-size:40px"></div><button class="btn btn-primary" id="' + pre + '-go" style="margin:0">' + ic('send', 22) + ' ' + t('msgSend') + '</button></div></div>';
 }
 function bindComposer(pre, worker, from, after) {
-  var photo = null, ph = document.getElementById(pre + '-ph'), pv = document.getElementById(pre + '-pv');
-  ph.onchange = function () { var f = ph.files && ph.files[0]; ph.value = ''; if (!f) return; shrinkPhoto(f, function (d) { photo = d; pv.innerHTML = d ? '<img src="' + d + '" alt=""><button class="chip" id="' + pre + '-rm">' + ic('x', 16) + '</button>' : ''; var rm = document.getElementById(pre + '-rm'); if (rm) rm.onclick = function () { photo = null; pv.innerHTML = ''; }; }); };
+  var photo = null,pending=null,owner=session&&session.name,role=session&&session.role,ph=document.getElementById(pre+'-ph'),pv=document.getElementById(pre+'-pv');
+  ph.onchange = function () { var f = ph.files && ph.files[0]; ph.value = ''; if (!f) return; shrinkPhoto(f, function (d) { if(!ph.isConnected||!session||session.name!==owner||session.role!==role)return;photo = d; pv.innerHTML = d ? '<img src="' + d + '" alt=""><button class="chip" id="' + pre + '-rm">' + ic('x', 16) + '</button>' : ''; var rm = document.getElementById(pre + '-rm'); if (rm) rm.onclick = function () { photo = null; pv.innerHTML = ''; }; }); };
   document.getElementById(pre + '-go').onclick = function () {
     var tx = document.getElementById(pre + '-in').value.trim(); if (!tx && !photo) return;
-    msgAdd(worker, from, tx, photo); vib(); after();
+    if(!session||session.name!==owner||session.role!==role)return;
+    if(!pending||pending.text!==tx||(pending.photo||null)!==photo){pending={id:uid(),ts:Date.now(),worker:worker,from:from,text:tx,read:false};if(photo)pending.photo=photo;}
+    if(!wdCommitLocalRecord('msgs',pending)){toast(t('wdLocalSaveFail'));return;}vib();after();
   };
 }
 /* worker: one thread with Avi (replaces the supplies form) */
@@ -5391,7 +5439,7 @@ function admRequestsCard() {
 }
 function openThread(w) {
   msgMarkRead(w, 'admin');
-  var d = openSheet(t('msgTo') + w, '<div id="mt" class="mtsheet">' + bubblesHTML(w, 'admin') + '</div>' + composerHTML('ma') + (msgThread(w).some(function (m) { return m.legacy && m.status !== 'done'; }) ? '<button class="btn btn-gray" id="ma-done">' + t('msgDone') + ' (' + t('msgLegacy') + ')</button>' : ''));
+  var d = openSheet(t('msgTo') + w, '<div id="mt" class="mtsheet">' + bubblesHTML(w, 'admin') + '</div>' + '<p class="muted small">'+esc(t('msgLocal'))+'</p>' + composerHTML('ma') + (msgThread(w).some(function (m) { return m.legacy && m.status !== 'done'; }) ? '<button class="btn btn-gray" id="ma-done">' + t('msgDone') + ' (' + t('msgLegacy') + ')</button>' : ''));
   bindComposer('ma', w, 'admin', function () { closeSheet(); openThread(w); render(); });
   var dn = document.getElementById('ma-done'); if (dn) dn.onclick = function () { (DB.requests || []).forEach(function (r) { if (r.worker === w && r.status !== 'done') r.status = 'done'; }); save(); closeSheet(); render(); };
   var mt = document.getElementById('mt'); if (mt) mt.scrollTop = mt.scrollHeight;
@@ -5745,8 +5793,8 @@ rHome=function(){
  todo.sort(function(a,b){return String(a.time||'99:99').localeCompare(String(b.time||'99:99'));});
  var active=os&&DB.jobs.find(function(j){return j.id===os.jobId;}),progress=jobs.length?Math.round(done.length*100/jobs.length):0;
  var resume=os?'<section class="wk-active"><div class="wk-kicker">'+wkText('wkActive')+' · '+esc(fmtTime(os.inTs))+' <span id="wk-active-timer" data-t="'+os.inTs+'"></span></div><strong>'+esc(os.site)+'</strong>'+(active?'<button type="button" class="wk-btn wk-primary jopen" data-job="'+esc(active.id)+'">'+wkText('wkResume')+' '+ic('chev',20)+'</button>':wkBtn('h-out',t('wkFinish'),'check','wk-primary')+quickPhotos(os))+'</section>':'';
- var empty=!todo.length&&!done.length&&!os?'<section class="wk-card" id="sd-empty"><strong>'+wkText(tom?'noJobsTomorrow':'wkNoActive')+'</strong><p class="wk-muted">'+wkText('sdNothing')+'</p>'+(!tom?wkBtn('h-in',t('w2Free'),'pin','wk-secondary'):'')+'</section>':'';
- return page('',session.name,'<main class="wk-main wd-home"><header class="wk-head"><span class="wd-overline">'+wkText('wdToday')+'</span><h1>'+esc(t('w2Hi')+' '+w2short(session.name).split(' ')[0])+'</h1><p class="wk-muted">'+esc(fmtDay(date))+'</p></header><div class="wk-progress"><span>'+done.length+' / '+jobs.length+' '+wkText('wdJobsDone')+'</span><div class="wk-track"><span style="width:'+progress+'%"></span></div></div>'+resume+'<h2>'+wkText('wdReady')+'</h2>'+(todo.length?'<p class="wk-muted">'+wkText('wkChoose')+'</p><div class="wk-list">'+todo.map(function(j){return wkCard(j,os);}).join('')+'</div>':'')+empty+(done.length?'<details class="wk-card wk-completed"><summary>'+wkText('wkCompleted')+' ('+done.length+')</summary><div class="wk-list">'+done.map(function(j){return wkCard(j,os);}).join('')+'</div></details>':'')+wkLocal()+'</main>');
+ var empty=!todo.length&&!done.length&&!os?'<section class="wk-card" id="sd-empty"><strong>'+wkText('wkNoActive')+'</strong>'+(!tom?wkBtn('h-in',t('wdFreeVisit'),'pin','wk-primary'):'')+'</section>':'';
+ return page('',session.name,'<main class="wk-main wd-home"><header class="wk-head"><h1>'+wkText('wdToday')+'</h1><p class="wk-muted">'+esc(fmtDay(date))+'</p></header>'+(jobs.length?'<div class="wk-progress"><span>'+done.length+' / '+jobs.length+' '+wkText('wdJobsDone')+'</span><div class="wk-track"><span style="width:'+progress+'%"></span></div></div>':'')+resume+(todo.length?'<p class="wk-muted">'+wkText('wkChoose')+'</p><div class="wk-list">'+todo.map(function(j){return wkCard(j,os);}).join('')+'</div>':'')+empty+(done.length?'<details class="wk-card wk-completed"><summary>'+wkText('wkCompleted')+' ('+done.length+')</summary><div class="wk-list">'+done.map(function(j){return wkCard(j,os);}).join('')+'</div></details>':'')+wkLocal()+'</main>');
 };
 function wkFinishClick(os,b){
  if(!os||!b||b.disabled)return;
@@ -5779,7 +5827,7 @@ rJob=function(){
  var inf=(DB.siteInfo||{})[j.site]||{};if(inf.note)detail+='<p>'+esc(inf.note)+'</p>';
  var maps='https://maps.google.com/?q='+encodeURIComponent(j.site);
  var details='<section class="wk-card wk-details">'+(active||completed?'<details><summary>'+wkText('wkDetails')+'</summary><div class="wk-detail-inner">'+detail+'<a class="wk-btn wk-secondary" href="'+maps+'" aria-label="'+wkText('wkDirections')+' · '+esc(j.site)+'" target="_blank" rel="noopener">'+ic('pin',20)+' '+wkText('wkDirections')+'</a></div></details>':'<h2>'+wkText('wkDetails')+'</h2>'+detail+'<a class="wk-btn wk-secondary" href="'+maps+'" aria-label="'+wkText('wkDirections')+' · '+esc(j.site)+'" target="_blank" rel="noopener">'+ic('pin',20)+' '+wkText('wkDirections')+'</a>')+'</section>';
- return page('',session.name,'<main class="wk-main wk-job"><button id="jb-back" class="wk-back">'+ic('back',20)+' '+wkNavText('back')+'</button><header class="wk-head"><span class="wk-kicker">'+esc(fmtDay(j.date))+(j.time?' · '+esc(j.time):'')+'</span><h1>'+esc(j.site)+'</h1>'+(active?'<span class="wk-pill live">'+wkText('wkActive')+' <span id="jb-timer" data-t="'+os.inTs+'"></span></span>':completed?'<span class="wk-pill done">'+wkText('wkCompleted')+'</span>':'')+'</header>'+(!active&&!completed?details:'')+'<section class="wk-card w2stp wk-stage"><div class="wk-kicker">'+wkText('wkSteps')+'</div><h2>'+wkText(key)+'</h2>'+(hint?'<p class="wk-muted">'+wkText(hint)+'</p>':'')+tracker+thumb+'</section>'+(active||completed?details:'')+'<div class="wk-actions"><button class="wk-btn wk-secondary" id="jb-photos">'+ic('image',20)+' '+wkText('photosBtn')+'</button></div><div class="wk-err ci-err err" role="alert" style="display:none"></div></main><div class="wk-footer">'+opt+foot+'</div>');
+ return page('',session.name,'<main class="wk-main wk-job"><button id="jb-back" class="wk-back">'+ic('back',20)+' '+wkNavText('back')+'</button><header class="wk-head"><span class="wk-kicker">'+esc(fmtDay(j.date))+(j.time?' · '+esc(j.time):'')+'</span><h1>'+esc(j.site)+'</h1>'+(active?'<span class="wk-pill live">'+wkText('wkActive')+' <span id="jb-timer" data-t="'+os.inTs+'"></span></span>':completed?'<span class="wk-pill done">'+wkText('wkCompleted')+'</span>':'')+'</header>'+(!active&&!completed?details:'')+'<section class="wk-card w2stp wk-stage"><div class="wk-kicker">'+wkText('wkSteps')+'</div><h2>'+wkText(key)+'</h2>'+(hint?'<p class="wk-muted">'+wkText(hint)+'</p>':'')+tracker+thumb+'<p class="wk-local">'+wkText('wdInternal')+'</p></section>'+(active||completed?details:'')+'<div class="wk-actions"><button class="wk-btn wk-secondary" id="jb-photos">'+ic('image',20)+' '+wkText('photosBtn')+'</button></div><div class="wk-err ci-err err" role="alert" style="display:none"></div></main><div class="wk-footer">'+opt+foot+'</div>');
 };
 bJob=function(){
  var j=wkJobForWorker(S.params.jobId),os=openSession(session.name),day=S.params.fromDay||'today';
@@ -5891,7 +5939,7 @@ render=function(){
    nav.innerHTML=[['hm','home','tabToday'],['st','box','wkStock'],['more','more','wkMore']].map(function(a){return '<button data-n="'+a[0]+'" class="'+(act===a[0]?'on':'')+'">'+ic(a[1],22)+'<span>'+wkText(a[2])+'</span></button>';}).join('');
    nav.querySelectorAll('button').forEach(function(b){b.onclick=function(){var n=b.getAttribute('data-n');if(n==='hm')go('home');else if(n==='st')go('scan',{dir:'out'});else wkShowMore();};});
  }
- document.body.classList.toggle('wk-focus',sc==='job'||sc==='cam'||(sc==='scan'&&!!S.params.pending));
+ document.body.classList.toggle('wk-focus',sc==='job'||sc==='cam'||sc==='checkin'||(sc==='scan'&&!!S.params.pending));
  if(sc==='cam'){
    var native=document.getElementById('cam-native');if(native&&native.parentNode){native.parentNode.classList.add('wk-cam-main');native.setAttribute('aria-label',t('wkCamera'));for(var ni=0;ni<native.parentNode.childNodes.length;ni++){if(native.parentNode.childNodes[ni].nodeType===3){native.parentNode.childNodes[ni].textContent=t('wkCamera');break;}}}
    var start=document.getElementById('cam-start');if(start)start.textContent=t('wkLive');
@@ -5929,32 +5977,58 @@ render=function(){_wkRenderMore.apply(this,arguments);if(!session||session.role!
  if(S.screen!=='scan'||S.params.pending)window._wkScanEpoch=(window._wkScanEpoch||0)+1;
 };
 
-/* Workday v1.18.8: worker-only presentation and route fixes. */
+/* Workday v1.18.9: worker-only presentation and route fixes. */
 Object.assign(TR.en,{wdFind:'Find your name',wdSearch:'Search workers',wdClear:'Clear search',wdChange:'Change worker',wdToday:'Workday',wdReady:'Your sites today',wdSite:'Site timer',wdSchedule:'Upcoming schedule',wdMore:'Tools & support',wdMe:'Signed in as',wdMsg:'Message Avi',wdLocalMsg:'Messages are stored on this device only. This test does not send them to Avi’s phone.',wdTorch:'Flashlight',wdTorchOff:'Flashlight off',wdTorchFail:'Flashlight unavailable',wdJobsDone:'sites completed',wdResults:'workers found',wdStep:'Current step',wdPhotos:'Photo proof',wdWelcome:'Welcome to your workday',wdNoResults:'Try another name.',wdMoreHint:'Everything else you need for your workday.',wdHoursHint:'Site time is not a paid-hours calculation.'});
 Object.assign(TR.nl,{wdFind:'Zoek je naam',wdSearch:'Zoek werknemer',wdClear:'Wis zoekopdracht',wdChange:'Andere werknemer',wdToday:'Werkdag',wdReady:'Jouw locaties vandaag',wdSite:'Locatietijd',wdSchedule:'Komende planning',wdMore:'Hulpmiddelen & hulp',wdMe:'Aangemeld als',wdMsg:'Bericht aan Avi',wdLocalMsg:'Berichten blijven op dit toestel. Deze test verstuurt ze niet naar Avi’s telefoon.',wdTorch:'Zaklamp',wdTorchOff:'Zaklamp uit',wdTorchFail:'Zaklamp niet beschikbaar',wdJobsDone:'locaties klaar',wdResults:'werknemers gevonden',wdStep:'Huidige stap',wdPhotos:'Fotobewijs',wdWelcome:'Welkom op je werkdag',wdNoResults:'Probeer een andere naam.',wdMoreHint:'Alles wat je verder nodig hebt voor je werkdag.',wdHoursHint:'Locatietijd is geen berekening van betaalde uren.'});
 Object.assign(TR.fr,{wdFind:'Trouvez votre nom',wdSearch:'Rechercher un employé',wdClear:'Effacer la recherche',wdChange:'Changer d’employé',wdToday:'Journée de travail',wdReady:'Vos sites aujourd’hui',wdSite:'Temps sur site',wdSchedule:'Planning à venir',wdMore:'Outils et assistance',wdMe:'Connecté en tant que',wdMsg:'Message à Avi',wdLocalMsg:'Les messages restent sur cet appareil. Ce test ne les envoie pas au téléphone d’Avi.',wdTorch:'Lampe',wdTorchOff:'Éteindre la lampe',wdTorchFail:'Lampe indisponible',wdJobsDone:'sites terminés',wdResults:'employés trouvés',wdStep:'Étape actuelle',wdPhotos:'Justificatifs photo',wdWelcome:'Bienvenue dans votre journée',wdNoResults:'Essayez un autre nom.',wdMoreHint:'Tout le reste pour votre journée de travail.',wdHoursHint:'Le temps sur site ne calcule pas les heures payées.'});
-function wdBrand(){return '<span class="wd-mark" aria-hidden="true"><svg width="29" height="29" viewBox="0 0 32 32" fill="none"><path d="M7 7h15l-4 5H7a3 3 0 0 0 0 6h13a6 6 0 0 1 0 12H5l4-5h11a1 1 0 1 0 0-2H7a8 8 0 1 1 0-16Z" fill="currentColor"/><path d="M25 2v9M20.5 6.5h9" stroke="#D3F5AB" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="wd-wordmark"><b>spik<span> &amp; </span>span</b><small>WORKDAY</small></span>';}
+function wdBrand(){return snsLogoHTML().replace('alt=""','alt="Spik en Span"');}
 var _wdLgPaint=lgPaint;
+/* Compact login root; dedicated full-screen name picker; existing exact PIN flow. */
+Object.assign(TR.en,{wdChooseName:'Choose your name',wdSignIn:'Sign in',wdSignInHint:'Choose your name, then enter your PIN.',wdPickerTitle:'Choose your name',wdPickerHint:'Search or select your name from the list.',wdPickerBack:'Back to sign in',wdSelectWorker:'Select worker'});
+Object.assign(TR.nl,{wdChooseName:'Kies je naam',wdSignIn:'Aanmelden',wdSignInHint:'Kies je naam en voer je pincode in.',wdPickerTitle:'Kies je naam',wdPickerHint:'Zoek of kies je naam in de lijst.',wdPickerBack:'Terug naar aanmelden',wdSelectWorker:'Kies werknemer'});
+Object.assign(TR.fr,{wdChooseName:'Choisissez votre nom',wdSignIn:'Connexion',wdSignInHint:'Choisissez votre nom, puis saisissez votre code PIN.',wdPickerTitle:'Choisissez votre nom',wdPickerHint:'Recherchez ou choisissez votre nom dans la liste.',wdPickerBack:'Retour à la connexion',wdSelectWorker:'Choisir un employé'});
+function wdPickerHeight(){if(!document.body.classList.contains('wd-picking'))return;var vv=window.visualViewport;document.body.style.setProperty('--wd-picker-height',Math.max(180,Math.floor(vv?vv.height:window.innerHeight))+'px');}
+if(window.visualViewport){window.visualViewport.addEventListener('resize',wdPickerHeight);window.visualViewport.addEventListener('scroll',wdPickerHeight);}
+window.addEventListener('resize',wdPickerHeight);
+var wdPINPaintEpoch=0;
 lgPaint=function(){
  var box=document.getElementById('lg');if(!box)return;
- if(LG.name){_wdLgPaint.apply(this,arguments);var back=document.getElementById('lg-back');if(back){back.innerHTML=ic('back',20)+' '+wkText('wdChange');back.classList.add('wd-pin-back');}box.className='wd-login wd-pin';return;}
- box.className='wd-login';
- box.innerHTML='<header class="wd-login-head"><div class="wd-overline">'+wkText('wdWelcome')+'</div><h1>'+wkText('wdFind')+'</h1><p>'+wkText('lgTap')+'</p></header><label class="wd-search" for="lg-q">'+ic('search',22)+'<input type="search" autocapitalize="off" autocomplete="off" autocorrect="off" id="lg-q" aria-label="'+wkText('wdSearch')+'" placeholder="'+wkText('wdSearch')+'" value="'+esc(LG.q||'')+'"><button type="button" id="wd-clear" aria-label="'+wkText('wdClear')+'">×</button></label><div id="wd-count" role="status" class="wd-count"></div><div class="wd-workers" id="wd-worker-list"></div><button class="wd-admin" id="ad-link">'+ic('users',20)+' '+wkText('adminLogin')+' '+ic('chev',18)+'</button>'+wkLocal();
+ box.onkeydown=null;
+ ++wdPINPaintEpoch;
+ var picking=!!(LG.pick&&!LG.name);
+ document.body.classList.toggle('wd-picking',picking);if(picking)wdPickerHeight();else document.body.style.removeProperty('--wd-picker-height');
+ if(LG.name){
+   _wdLgPaint.apply(this,arguments);var back=document.getElementById('lg-back');
+   if(back){back.innerHTML=ic('back',20)+' '+wkText('wdChange');back.classList.add('wd-pin-back');back.onclick=function(){LG.name='';LG.stage='';LG.pin='';LG.first='';LG.pick=true;LG.q='';lgPaint();};}
+   box.className='wd-login wd-pin';return;
+ }
+ if(!LG.pick){
+  box.className='wd-login wd-login-root';
+  box.innerHTML='<header class="wd-login-head"><h1>'+wkText('wdSignIn')+'</h1></header><button type="button" class="wd-selector" id="wd-open-picker" aria-haspopup="true"><span class="wd-select-icon">'+ic('users',24)+'</span><span class="wd-selector-copy"><strong>'+wkText('wdChooseName')+'</strong></span>'+ic('chev',24)+'</button><button class="wd-admin" id="ad-link">'+ic('users',20)+' '+wkText('adminLogin')+' '+ic('chev',18)+'</button>'+wkLocal();
+  document.getElementById('wd-open-picker').onclick=function(){LG.pick=true;LG.q='';lgPaint();var head=document.getElementById('wd-picker-title');if(head)head.focus({preventScroll:true});};
+  document.getElementById('ad-link').onclick=lgAdmin;
+  return;
+ }
+ box.className='wd-login wd-picker';
+ box.innerHTML='<div class="wd-picker-top"><button id="wd-picker-back" type="button" class="wd-pin-back">'+ic('back',20)+' '+wkText('wdPickerBack')+'</button><header class="wd-login-head"><h1 id="wd-picker-title" tabindex="-1">'+wkText('wdPickerTitle')+'</h1></header><div class="wd-search" role="search">'+ic('search',22)+'<input type="search" autocapitalize="off" autocomplete="off" autocorrect="off" id="lg-q" aria-label="'+wkText('wdSearch')+'" aria-controls="wd-worker-list" placeholder="'+wkText('wdSearch')+'" value="'+esc(LG.q||'')+'"><button type="button" id="wd-clear" aria-label="'+wkText('wdClear')+'">×</button></div><div id="wd-count" role="status" aria-live="polite" class="wd-count"></div></div><div class="wd-workers" id="wd-worker-list" role="region" aria-labelledby="wd-picker-title" tabindex="0"></div>';
  var qi=document.getElementById('lg-q'),list=document.getElementById('wd-worker-list'),clear=document.getElementById('wd-clear');
- function filter(){LG.q=qi.value;var q=normQ(LG.q),all=activeWorkers().slice().sort(function(a,b){return a.localeCompare(b,LANG,{sensitivity:'base'});}),shown=all.filter(function(n){return !q||normQ(n).indexOf(q)>=0;});clear.hidden=!qi.value;
+ function closePicker(){LG.pick=false;LG.q='';LG.pin='';LG.name='';LG.stage='';lgPaint();var b=document.getElementById('wd-open-picker');if(b)b.focus({preventScroll:true});}
+ document.getElementById('wd-picker-back').onclick=closePicker;
+ function filter(){LG.q=qi.value;var q=normQ(LG.q),all=activeWorkers().slice().sort(function(a,b){return a.localeCompare(b,LANG,{sensitivity:'base'})||a.localeCompare(b,LANG,{sensitivity:'variant'});}),shown=all.filter(function(n){return !q||normQ(n).indexOf(q)>=0;});clear.hidden=!qi.value;
   document.getElementById('wd-count').textContent=shown.length+' '+(shown.length===1?({en:'worker found',nl:'werknemer gevonden',fr:'employé trouvé'}[LANG]||t('wdResults')):t('wdResults'));
-  list.innerHTML=shown.length?shown.map(function(n){return '<button class="lgrow wd-worker" data-n="'+esc(n)+'"><span class="av">'+esc(initials(n))+'</span><b>'+esc(n)+'</b>'+ic('chev',20)+'</button>';}).join(''):'<p class="wd-empty">'+wkText(all.length?'lgNoMatch':'lgNone')+(all.length?' · '+wkText('wdNoResults'):'')+'</p>';
+  list.innerHTML=shown.length?shown.map(function(n){return '<button type="button" class="lgrow wd-worker" data-n="'+esc(n)+'"><span class="av" aria-hidden="true">'+esc(initials(n))+'</span><b>'+esc(n)+'</b>'+ic('chev',20)+'</button>';}).join(''):'<p class="wd-empty">'+wkText(all.length?'lgNoMatch':'lgNone')+(all.length?' · '+wkText('wdNoResults'):'')+'</p>';list.scrollTop=0;
  }
  qi.addEventListener('input',filter);clear.onclick=function(){qi.value='';filter();qi.focus();};
- list.onclick=function(ev){var b=ev.target.closest('.lgrow');if(!b)return;var n=b.getAttribute('data-n');if(activeWorkers().indexOf(n)<0)return;LG.name=n;LG.pin='';LG.stage='';vib();lgPaint();window.scrollTo(0,0);};
- document.getElementById('ad-link').onclick=lgAdmin;filter();
+ box.onkeydown=function(e){if(e.key==='Escape'){e.preventDefault();closePicker();}};
+ list.onclick=function(ev){var b=ev.target.closest('.lgrow');if(!b)return;var n=b.getAttribute('data-n');if(activeWorkers().indexOf(n)<0)return;LG.name=n;LG.pin='';LG.stage='';LG.first='';LG.pick=false;vib();lgPaint();window.scrollTo(0,0);};
+ filter();
 };
 wkCard=function(j,os){
  var st=wkStatus(j,os);return '<button class="wk-row wd-site-row jopen" data-job="'+esc(j.id)+'"><span class="wd-time">'+(j.time?esc(j.time):'—')+'</span><span class="wk-row-main"><strong>'+esc(j.site)+'</strong>'+(j.note?'<span class="wk-muted">'+esc(j.note)+'</span>':'')+(j.sub?'<span class="wk-muted">'+esc(j.sub)+'</span>':'')+'<span class="wd-status '+st.c+'">'+wkText(st.k)+'</span></span><span class="wk-chevron">'+ic(j.done?'check':'chev',20)+'</span></button>';
 };
 wkShowMore=function(){if(session&&session.role==='worker')go('more');};
 function rWorkMore(){
- var items=[['photos','wkPhotos','camera'],['schedule','wdSchedule','clock'],['myhours','myHoursLink','activity'],['requests','wdMsg','msg']];return page('',session.name,'<main class="wk-main wd-more"><header class="wk-head"><div class="wd-overline">'+wkText('wdToday')+'</div><h1>'+wkText('wkMore')+'</h1><p class="wk-muted">'+wkText('wdMoreHint')+'</p></header><section class="wd-person"><span class="av">'+esc(initials(session.name))+'</span><div><small>'+wkText('wdMe')+'</small><strong>'+esc(session.name)+'</strong></div></section><h2>'+wkText('wdMore')+'</h2><div class="wd-menu">'+items.map(function(x){return '<button class="wd-menu-row" data-wk-route="'+x[0]+'"><span class="wd-menu-icon">'+ic(x[2],23)+'</span><strong>'+wkText(x[1])+'</strong>'+ic('chev',20)+'</button>';}).join('')+'</div><button type="button" id="wd-logout" class="wd-logout">'+wkText('logout')+'</button>'+wkLocal()+'</main>');
+ var items=[['photos','wkPhotos','camera'],['schedule','wdSchedule','clock'],['myhours','myHoursLink','activity'],['requests','wdMsg','msg']];return page('',session.name,'<main class="wk-main wd-more"><header class="wk-head"><h1>'+wkText('wkMore')+'</h1></header><section class="wd-person"><span class="av">'+esc(initials(session.name))+'</span><div><small>'+wkText('wdMe')+'</small><strong>'+esc(session.name)+'</strong></div></section><h2>'+wkText('wdMore')+'</h2><div class="wd-menu">'+items.map(function(x){return '<button class="wd-menu-row" data-wk-route="'+x[0]+'"><span class="wd-menu-icon">'+ic(x[2],23)+'</span><strong>'+wkText(x[1])+'</strong>'+ic('chev',20)+'</button>';}).join('')+'</div><button type="button" id="wd-logout" class="wd-logout">'+wkText('logout')+'</button>'+wkLocal()+'</main>');
 }
 function bWorkMore(){document.querySelectorAll('[data-wk-route]').forEach(function(b){b.onclick=function(){go(b.getAttribute('data-wk-route'));};});document.getElementById('wd-logout').onclick=function(){closeSheet();setSession(null);go('login');};}
 rRequests=function(){return page('',session.name,'<main class="wk-main wd-message"><button id="rq-back" class="wk-back">'+ic('back',20)+' '+wkText('wkMore')+'</button><header class="wk-head"><div class="wd-overline">'+wkText('wdMore')+'</div><h1>'+wkText('wdMsg')+'</h1></header><div class="wd-local-note" role="note">'+wkText('wdLocalMsg')+'</div><section id="mt" class="wd-thread">'+bubblesHTML(session.name,'worker')+'</section>'+composerHTML('mw').replace('id="mw-ph"','id="mw-ph" aria-label="'+wkText('msgPhoto')+'"')+'</main>');};
@@ -5972,6 +6046,7 @@ render=function(){
  _wdRender.apply(this,arguments);
  var worker=!!(session&&session.role==='worker'),app=document.getElementById('app'),brand=app.querySelector('.topbar .brand');
  document.body.classList.toggle('workday',worker||!session);
+ if(session){document.body.classList.remove('wd-picking');document.body.style.removeProperty('--wd-picker-height');}
  if(!worker&&!session)document.body.classList.add('wd-signin');else document.body.classList.remove('wd-signin');
  if(!worker&&session)return;
  if(brand)brand.innerHTML=wdBrand();
@@ -5993,6 +6068,59 @@ function wdTorchSync(track){
 }
 function wdTorchRelease(){try{var b=document.getElementById('wd-torch'),tr=liveStream&&liveStream.getVideoTracks()[0];if(tr&&tr.getCapabilities&&tr.getCapabilities().torch){var result=tr.applyConstraints({advanced:[{torch:false}]});if(result&&result.catch)result.catch(function(){});}if(b){b.hidden=true;b.setAttribute('aria-pressed','false');}}catch(e){}}
 
+/* Truthful local-only demo wording, not production delivery or legal/payroll registration. */
+Object.assign(TR.en,{msgSend:'Save here',msgEmpty:'No saved messages yet.',flagSend:'Save request here',sendReq:'Save request here',flagSent:'Request saved here only — not sent.',reqSent:'Request saved here only — not sent.',ukSend:'Save product photo',ukSent:'Report saved here only — not sent.',ukPhotoOf:'Photo added by',unknownCode:'Unknown barcode. No stock changed.',flagged:'Request recorded',wdReady:'Today’s jobs',wdJobsDone:'jobs completed',myHoursLink:'Time on site',myHoursTitle:'Time on site',hoursNote:'Total from closed visits only. Missing check-outs excluded until corrected.',wdHoursHint:'Not a payroll total.',p6HoursW:'recorded hours on site',locSaved:'Location saved · accuracy ±',locSavedM:' m',wkLocation:'Location is requested when you start and finish.',geoNoCoords:'Site location not verified. Internal check-in allowed.',wdUnverified:'Site location not verified.',wdInternal:'Internal visit record only — not official CIaO registration or paid hours.',wdToday:'Today',wkNoActive:'No jobs assigned today',wdFreeVisit:'Check in at an address',wdAddress:'Choose an address',wdAddressHint:'Select a saved address for this visit.',wdAddressSearch:'Search address',wdAddressMissing:'No matching address. Ask Avi to add it.',wdAddressSelected:'Selected address',wdAddressCount:'addresses found',wdAddressOne:'address found',wdChooseFirst:'Choose an address first.',wdLocalSaveFail:'Not saved. Try again on this device.',wdSignIn:'Sign in',wdSignInHint:'Choose your name, then enter your PIN.',wdPickerHint:'Search or select your name from the list.'});
+Object.assign(TR.nl,{msgSend:'Hier opslaan',msgEmpty:'Nog geen opgeslagen berichten.',flagSend:'Aanvraag hier opslaan',sendReq:'Aanvraag hier opslaan',flagSent:'Aanvraag alleen hier opgeslagen — niet verstuurd.',reqSent:'Aanvraag alleen hier opgeslagen — niet verstuurd.',ukSend:'Productfoto opslaan',ukSent:'Melding alleen hier opgeslagen — niet verstuurd.',ukPhotoOf:'Foto toegevoegd door',unknownCode:'Onbekende barcode. Voorraad niet gewijzigd.',flagged:'Aanvraag geregistreerd',wdReady:'Jouw opdrachten vandaag',wdJobsDone:'opdrachten afgerond',myHoursLink:'Tijd op locatie',myHoursTitle:'Tijd op locatie',hoursNote:'Totaal van afgesloten bezoeken. Ontbrekend vertrek telt pas mee na correctie.',wdHoursHint:'Geen berekening van betaalde uren.',p6HoursW:'geregistreerde uren op locatie',locSaved:'Locatie opgeslagen · nauwkeurigheid ±',locSavedM:' m',wkLocation:'Locatie wordt gevraagd bij aankomst en vertrek.',geoNoCoords:'Locatie niet geverifieerd. Intern inchecken toegestaan.',wdUnverified:'Locatie niet geverifieerd.',wdInternal:'Interne bezoekregistratie — geen officiële CIaO-registratie of betaalde uren.',wdToday:'Vandaag',wkNoActive:'Geen opdrachten toegewezen vandaag',wdFreeVisit:'Inchecken op een adres',wdAddress:'Kies een adres',wdAddressHint:'Kies een opgeslagen adres voor dit bezoek.',wdAddressSearch:'Zoek adres',wdAddressMissing:'Geen passend adres. Vraag Avi om het toe te voegen.',wdAddressSelected:'Gekozen adres',wdAddressCount:'adressen gevonden',wdAddressOne:'adres gevonden',wdChooseFirst:'Kies eerst een adres.',wdLocalSaveFail:'Niet opgeslagen. Probeer opnieuw op dit toestel.',wdSignIn:'Aanmelden',wdSignInHint:'Kies je naam en voer je pincode in.',wdPickerHint:'Zoek of kies je naam in de lijst.'});
+Object.assign(TR.fr,{msgSend:'Enregistrer ici',msgEmpty:'Aucun message enregistré.',flagSend:'Enregistrer ici',sendReq:'Enregistrer ici',flagSent:'Demande enregistrée ici uniquement — non envoyée.',reqSent:'Demande enregistrée ici uniquement — non envoyée.',ukSend:'Enregistrer la photo du produit',ukSent:'Signalement enregistré ici uniquement — non envoyé.',ukPhotoOf:'Photo ajoutée par',unknownCode:'Code-barres inconnu. Stock non modifié.',flagged:'Demande enregistrée',wdReady:'Vos interventions du jour',wdJobsDone:'interventions terminées',myHoursLink:'Temps sur site',myHoursTitle:'Temps sur site',hoursNote:'Total des visites clôturées. Départs manquants exclus jusqu’à correction.',wdHoursHint:'Pas un total d’heures payées.',p6HoursW:'heures enregistrées sur site',locSaved:'Position enregistrée · précision ±',locSavedM:' m',wkLocation:'La position est demandée à l’arrivée et au départ.',geoNoCoords:'Lieu non vérifié. Arrivée interne autorisée.',wdUnverified:'Lieu non vérifié.',wdInternal:'Suivi interne de la visite — ni enregistrement officiel CIaO ni heures payées.',wdToday:'Aujourd’hui',wkNoActive:'Aucune intervention attribuée aujourd’hui',wdFreeVisit:'Pointer l’arrivée à une adresse',wdAddress:'Choisissez une adresse',wdAddressHint:'Choisissez une adresse enregistrée pour cette visite.',wdAddressSearch:'Rechercher une adresse',wdAddressMissing:'Aucune adresse correspondante. Demandez à Avi de l’ajouter.',wdAddressSelected:'Adresse choisie',wdAddressCount:'adresses trouvées',wdAddressOne:'adresse trouvée',wdChooseFirst:'Choisissez d’abord une adresse.',wdLocalSaveFail:'Non enregistré. Réessayez sur cet appareil.',wdSignIn:'Connexion',wdSignInHint:'Choisissez votre nom, puis saisissez votre code PIN.',wdPickerHint:'Recherchez ou choisissez votre nom dans la liste.'});
+/* A record is successful only when its exact fields can be read back. Retain the same
+   id in the mounted form on retry; never add a second row for the same attempt. */
+function wdCommitLocalRecord(table,record){
+ var exact=function(x){return !!x&&Object.keys(record).every(function(k){return x[k]===record[k];});};
+ function read(){try{var d=JSON.parse(localStorage.getItem(DB_KEY)||'{}');return (d[table]||[]).find(function(x){return x.id===record.id;});}catch(e){return null;}}
+ DB[table]=DB[table]||[];
+ var old=read();
+ if(old){if(!exact(old))return false;if(!DB[table].some(function(x){return x.id===record.id;}))DB[table].push(record);return true;}
+ if(!DB[table].some(function(x){return x.id===record.id;}))DB[table].push(record);
+ save();
+ if(exact(read())){storeOK=true;return true;}
+ DB[table]=DB[table].filter(function(x){return x.id!==record.id;});return false;
+}
+
+/* Existing known-address policy, worker-only free visit. Search directly instead of old wheel. */
+rCheckin=function(){
+ var selected=S.params.site&&DB.sites.indexOf(S.params.site)>=0?S.params.site:'';
+ return page('',session.name,'<main class="wk-main wd-free"><button id="ci-back" class="wk-back">'+ic('back',20)+' '+wkText('tabToday')+'</button><header class="wk-head"><h1>'+wkText('wdAddress')+'</h1><p class="wk-muted">'+wkText('wdAddressHint')+'</p></header><div class="wd-search" role="search">'+ic('search',21)+'<input type="search" autocapitalize="off" autocomplete="off" id="wd-ci-q" aria-label="'+wkText('wdAddressSearch')+'" aria-controls="wd-ci-list" placeholder="'+wkText('wdAddressSearch')+'"><button id="wd-ci-clear" type="button" aria-label="'+wkText('wdClear')+'" hidden>×</button></div><div class="wd-count" id="wd-ci-count" role="status"></div><div class="wd-address-list" id="wd-ci-list" role="region" aria-label="'+wkText('wdAddress')+'" tabindex="0"></div><section id="wd-ci-choice" class="wd-local-note"'+(selected?'':' hidden')+'><small>'+wkText('wdAddressSelected')+'</small><strong id="wd-ci-selected">'+esc(selected)+'</strong></section><p class="wk-local">'+wkText('wdInternal')+'</p></main><div class="wk-footer"><div id="ci-err" class="err ci-err" role="alert" style="display:none"></div><button id="ci-go" type="button" class="wk-btn wk-primary"'+(selected?'':' disabled')+'>'+wkText('checkInNow')+'</button></div>');
+};
+bCheckin=function(){
+ var q=document.getElementById('wd-ci-q'),list=document.getElementById('wd-ci-list'),btn=document.getElementById('ci-go'),clear=document.getElementById('wd-ci-clear'),error=document.getElementById('ci-err'),chosen=(S.params.site&&DB.sites.indexOf(S.params.site)>=0)?S.params.site:'',boundJob=S.params.jobId||null;
+ document.getElementById('ci-back').onclick=function(){go('home');};
+ function draw(){
+  var query=normQ(q.value),addresses=DB.sites.slice().sort(function(a,b){return a.localeCompare(b,LANG,{sensitivity:'base'});}),shown=addresses.filter(function(a){return !query||normQ(a).indexOf(query)>=0;});
+  clear.hidden=!q.value;document.getElementById('wd-ci-count').textContent=shown.length+' '+t(shown.length===1?'wdAddressOne':'wdAddressCount');
+  list.innerHTML=shown.length?shown.map(function(site){var on=site===chosen;return '<button type="button" class="wd-address-row'+(on?' selected':'')+'" aria-pressed="'+on+'" data-site="'+esc(site)+'"><span class="wd-address-icon">'+ic(on?'check':'pin',22)+'</span><strong>'+esc(site)+'</strong>'+ic('chev',18)+'</button>';}).join(''):'<p class="wd-empty">'+wkText('wdAddressMissing')+'</p>';
+ }
+ function selected(site){chosen=site;document.getElementById('wd-ci-choice').hidden=!site;document.getElementById('wd-ci-selected').textContent=site;btn.disabled=!site;error.style.display='none';draw();}
+ q.oninput=draw;clear.onclick=function(){q.value='';draw();q.focus();};
+ list.onclick=function(ev){var item=ev.target.closest('.wd-address-row');if(!item)return;var site=item.getAttribute('data-site');if(DB.sites.indexOf(site)<0)return;if(site!==chosen)boundJob=null;selected(site);q.blur();};
+ btn.onclick=function(){
+  if(!chosen||DB.sites.indexOf(chosen)<0||openSession(session.name)){error.textContent=t('wdChooseFirst');error.style.display='block';return;}
+  var j=boundJob&&DB.jobs.find(function(x){return x.id===boundJob&&x.worker===session.name&&x.site===chosen&&!x.done&&x.date<=todayStr();});
+  if(boundJob&&!j){error.textContent=t('wkNotMine');error.style.display='block';return;}
+  if(!j){var hits=DB.jobs.filter(function(x){return x.worker===session.name&&x.date===todayStr()&&x.site===chosen&&!x.done;});if(hits.length>1){go('home');return;}j=hits[0];}
+  checkInNow(chosen,j?j.id:null,btn);
+ };
+ draw();
+};
+
+Object.assign(TR.en,{wdSignIn:'Log in',wdFreeVisit:'Start an unplanned visit',wdAddressHint:'Select a saved address for this visit.',tooFarWorker:"You're too far from the job address. Move closer and try again.",locSavedWorker:'Location saved',noLoc:'Location could not be verified.',wdUnverified:'Site location not verified.'});
+Object.assign(TR.nl,{wdSignIn:'Inloggen',wdFreeVisit:'Start een ongepland bezoek',tooFarWorker:'Je bent te ver van het adres van de opdracht. Ga dichterbij en probeer opnieuw.',locSavedWorker:'Locatie opgeslagen',noLoc:'Locatie kon niet worden geverifieerd.',wdUnverified:'Locatie niet geverifieerd.'});
+Object.assign(TR.fr,{wdSignIn:'Connexion',wdFreeVisit:'Commencer une visite non planifiée',tooFarWorker:'Vous êtes trop loin de l’adresse de l’intervention. Rapprochez-vous et réessayez.',locSavedWorker:'Position enregistrée',noLoc:'Impossible de vérifier la position.',wdUnverified:'Lieu non vérifié.'});
+
+Object.assign(TR.en,{wdSearch:'Search your name',geoOnLbl:'Check visit location',geoNote:'A visit passes when measured distance is within the radius plus GPS accuracy. Missing coordinates or denied location follow the selected rules.',adminClose:'Record departure',closeAt:'Departure time',closedToast:'Departure saved here',closedByAdmin:'Departure recorded by admin',setTime:'Correct departure time',msgLocal:'Messages are saved on this device only; not delivered to other devices.'});
+Object.assign(TR.nl,{wdSearch:'Zoek je naam',geoOnLbl:'Controleer locatie van bezoek',geoNote:'Een bezoek is toegestaan als de gemeten afstand binnen de straal plus GPS-nauwkeurigheid valt. Bij ontbrekende coördinaten of geweigerde locatie gelden de gekozen regels.',adminClose:'Vertrek registreren',closeAt:'Vertrektijd',closedToast:'Vertrek hier opgeslagen',closedByAdmin:'Vertrek geregistreerd door admin',setTime:'Vertrektijd corrigeren',msgLocal:'Berichten blijven alleen op dit toestel en worden niet naar andere toestellen verstuurd.'});
+Object.assign(TR.fr,{wdSearch:'Recherchez votre nom',geoOnLbl:'Vérifier la position de la visite',geoNote:'La visite est autorisée si la distance mesurée respecte le rayon augmenté de la précision GPS. Les règles choisies s’appliquent en l’absence de coordonnées ou si la position est refusée.',adminClose:'Enregistrer le départ',closeAt:'Heure de départ',closedToast:'Départ enregistré ici',closedByAdmin:'Départ enregistré par l’administrateur',setTime:'Corriger l’heure de départ',msgLocal:'Les messages restent sur cet appareil et ne sont pas transmis aux autres appareils.'});
+
+Object.assign(TR.en,{freqDaily:'Every day'});Object.assign(TR.nl,{freqDaily:'Elke dag'});Object.assign(TR.fr,{freqDaily:'Chaque jour'});
 parseDeep(location.hash);
 render();
 
