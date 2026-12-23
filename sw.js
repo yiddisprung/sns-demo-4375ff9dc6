@@ -1,7 +1,8 @@
+/* v1.18.7: reuse the existing offline cache; successful network responses replace it. */
 var CACHE = 'sns-v1.18.6';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+  e.waitUntil(self.clients.claim());
 });
 /* network-first for the page, so a new version is never hidden behind an old copy; cache only as offline fallback */
 self.addEventListener('fetch', function (e) {
