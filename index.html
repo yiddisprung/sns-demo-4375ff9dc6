@@ -959,6 +959,10 @@ body.dk #adm-next .av-panel :is(input,select){background:var(--ad-surface);color
 body.dk #adm-next .av-panel .av-primary{color:#14322e}
 
 </style>
+<style id="worker-photo-fix">
+.wk-photo-gallery .wp-select-label{display:block;font-weight:650;font-size:14px;margin-bottom:6px;color:var(--ink)}.wk-photo-gallery #wp-target{display:block;width:100%;min-height:44px;margin:0 0 10px;font-size:16px;box-sizing:border-box}.wk-photo-gallery .wp-selected{overflow-wrap:anywhere;margin:8px 0}.wk-photo-gallery .wp-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.wk-photo-gallery .wp-kinds button{min-height:44px;white-space:normal}.wp-upload{position:relative;overflow:hidden}.wp-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.wp-list{display:grid;gap:12px}.wp-photo{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--line);padding:0 0 12px}.wp-photo:last-child{border-bottom:0;padding:0}.wp-photo img{width:92px;height:92px;object-fit:cover;border-radius:10px}.wp-photo small{display:block;margin-top:3px;overflow-wrap:anywhere}.wp-photo .wp-del{margin:4px 0;min-height:44px}.wp-detail-photos{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.wp-detail-photos h3{margin:0 0 8px;font-size:16px}.wp-detail-kind{margin:9px 0}.wp-detail-kind>strong{font-size:14px}.wp-detail-kind p{margin:5px 0}
+
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -1785,7 +1789,7 @@ function stopCamStream() {
 function rCam() {
   var kind = S.params.kind || 'before';
   var job = S.params.job || '';
-  if (!workerPhotoSiteAllowed(session.name, job, S.params.jobId)) return workerPhotosEmpty(true);
+  if (!wpContextValid(photoContext(job,S.params.jobId))) return workerPhotosEmpty(true);
   return page(t('photosTitle'), session.name,
     '<button class="back" id="cam-done">' + t('doneBtn') + '</button>' +
     '<div class="card">' +
@@ -1804,7 +1808,7 @@ function rCam() {
 function bCam() {
   var kind = S.params.kind || 'before';
   var job = S.params.job || '';
-  if (!workerPhotoSiteAllowed(session.name, job, S.params.jobId)) { var back=document.getElementById('photo-scope-back'); if(back) back.onclick=function(){go('photos');}; return; }
+  if (!wpContextValid(photoContext(job,S.params.jobId))) { var back=document.getElementById('photo-scope-back'); if(back) back.onclick=function(){go('photos');}; return; }
   var ctx = photoContext(job, S.params.jobId);
   var returnJob=S.params.returnJob,returnDay=S.params.returnDay;
   var wkCaptured=[],wkCamRoot=document.querySelector('.wk-camera');
@@ -1812,15 +1816,15 @@ function bCam() {
   var video = document.getElementById('cam-video');
   var errEl = document.getElementById('cam-err');
   function showErr(msg) { errEl.textContent = msg; errEl.style.display = 'block'; }
-  function finish() { stopCamStream(); if(returnJob&&wkJobForWorker(returnJob))go('job',{jobId:returnJob,fromDay:returnDay||'today'});else go('photos', { kind: kind, job: job, jobId: ctx.jobId }); }
+  function finish() { stopCamStream(); if(returnJob&&wkJobForWorker(returnJob))go('job',{jobId:returnJob,fromDay:returnDay||'today'});else go('photos', { kind: kind, job: job, jobId: ctx.jobId, sessionId:ctx.sessionId, wpTarget:'s:'+ctx.sessionId }); }
   function updDone() { var b=document.getElementById('cam-done2');if(b)b.textContent = t(returnJob?'wkCapture':'doneBtn') + (shots ? ' (' + shots + ')' : '');if(typeof wkCameraStatus==='function')wkCameraStatus(wkCaptured,returnJob,0,wkCamRoot); }
   document.getElementById('cam-done').onclick = finish;
   document.getElementById('cam-done2').onclick = finish;
   document.getElementById('camseg-before').onclick = function () { kind = 'before'; this.classList.add('on'); document.getElementById('camseg-after').classList.remove('on'); };
   document.getElementById('camseg-after').onclick = function () { kind = 'after'; this.classList.add('on'); document.getElementById('camseg-before').classList.remove('on'); };
-  function snap(dataUrl) {
-    var p = newJobPhoto(ctx, kind, dataUrl, Date.now()), pid = p.id;
-    if (!session || session.role !== 'worker' || session.name !== ctx.worker || !workerPhotoSiteAllowed(ctx.worker,ctx.site,ctx.jobId)) return;
+  function snap(dataUrl,captureKind) {
+    if(!wpContextValid(ctx)||!imageData(dataUrl)||!wkCamRoot||!wkCamRoot.isConnected||S.screen!=='cam')return;
+    var p = newJobPhoto(ctx, captureKind||kind, dataUrl, Date.now()), pid = p.id;
     DB.photos.push(p);
     save();
     wkCaptured.push(pid);shots++;
@@ -1835,7 +1839,8 @@ function bCam() {
     del.style.cssText = 'position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#c0392b;color:#fff;font-size:14px;line-height:1;cursor:pointer;padding:0';
     del.onclick = function () {
       if (del.textContent !== '?') { del.textContent = '?'; setTimeout(function () { del.textContent = '\u00d7'; }, 2000); return; }
-      DB.photos = DB.photos.filter(function (p) { return p.id !== pid; });
+      if(!wpContextValid(ctx)||!wkCamRoot.isConnected)return;
+      DB.photos = DB.photos.filter(function (p) { return p.id !== pid||!photoForSession(p,openSession(ctx.worker)); });
       save();
       wrap.remove();
       shots = Math.max(0, shots - 1);
@@ -1871,10 +1876,10 @@ function bCam() {
   document.getElementById('cam-file').onchange = function (ev) {
     var files = ev.target.files ? Array.prototype.slice.call(ev.target.files) : [];
     ev.target.value = '';
-    var i = 0;
+    var i = 0, captureKind=kind;
     (function next() {
-      if (i >= files.length) return;
-      compressPhoto(files[i++], function (dataUrl) { snap(dataUrl); next(); });
+      if (i >= files.length||!wpContextValid(ctx)||!wkCamRoot.isConnected) return;
+      wpCompress(files[i++]).then(function(dataUrl){snap(dataUrl,captureKind);next();},function(){if(wkCamRoot.isConnected)showErr(t('wpFileUnreadable'));next();});
     })();
   };
 }
@@ -3031,7 +3036,7 @@ document.addEventListener('click', function (e) {
   Promise.all([clear, upd]).then(function () { setTimeout(done, 400); }, done);
 });
 /* ===== Phase 1: quick fixes (v1.4) ===== */
-var APP_VER = '1.19.0';
+var APP_VER = '1.19.1';
 var APP_DATE = '23 Dec 2026';
 Object.assign(TR.en, {
   loginWrong: 'Name or PIN is wrong', updBtn: 'Update app', updating: 'Updating...',
@@ -4591,27 +4596,18 @@ Object.assign(TR.fr, { startTime: 'Heure de d\u00e9but (facultatif)', reqPhotosL
 function missedMinutes() { var m = (DB.settings || {}).missedMin; return m >= 0 && m <= 600 ? m : 30; }
 function photoReq(j) { if (!j) return false; if (j.reqPhotos === true || j.reqPhotos === false) return j.reqPhotos; return !!(DB.settings || {}).reqPhotosDefault; }
 function photoContext(site, explicitJob) {
-  var worker = session && session.role === 'worker' ? session.name : null;
-  var os = worker && openSession(worker);
-  var match = os && os.id && os.jobId && os.site === site &&
-    (!explicitJob || explicitJob === os.jobId);
-  return {worker:worker,site:site,sessionId:match ? os.id : null,jobId:match ? os.jobId : (explicitJob || null)};
+  var worker=session&&session.role==='worker'?session.name:null,os=worker&&wpOwnOpen(worker),requested=S.params||{};
+  var match=os&&os.site===site&&(!explicitJob||explicitJob===os.jobId)&&(!requested.sessionId||requested.sessionId===os.id);
+  return {worker:worker,site:site,sessionId:match?os.id:null,jobId:match?(os.jobId||null):(explicitJob||null),inTs:match?os.inTs:null};
 }
 function newJobPhoto(ctx,kind,dataUrl,ts) {
-  return {id:uid(),ts:ts,worker:ctx.worker,job:ctx.site,jobId:ctx.jobId,sessionId:ctx.sessionId,kind:kind,dataUrl:dataUrl};
+ return {id:uid(),ts:ts,worker:ctx.worker,job:ctx.site,jobId:ctx.jobId,sessionId:ctx.sessionId,kind:kind,dataUrl:dataUrl};
 }
 function photoForSession(p,os) {
-  if (!os || !p || p.worker !== os.worker || p.job !== os.site || p.ts < os.inTs ||
-      (p.kind !== 'before' && p.kind !== 'after')) return false;
-  if (Object.prototype.hasOwnProperty.call(p,'sessionId') ||
-      Object.prototype.hasOwnProperty.call(p,'jobId'))
-    return p.sessionId === os.id && p.jobId === os.jobId;
-  // Legacy data: allow only where one historical check-in window can own it.
-  var eligible = DB.sessions.filter(function (s) {
-    return s.worker === p.worker && s.site === p.job && s.inTs <= p.ts &&
-      (!s.outTs || p.ts <= s.outTs);
-  });
-  return eligible.length === 1 && eligible[0].id === os.id;
+ // Both explicit immutable identifiers, worker/site and visit interval must match.
+ return !!(p&&os&&os.id&&p.id&&p.worker===os.worker&&p.job===os.site&&Number.isFinite(p.ts)&&p.ts>=os.inTs&&(!os.outTs||p.ts<=os.outTs)&&
+  (p.kind==='before'||p.kind==='after')&&Object.prototype.hasOwnProperty.call(p,'jobId')&&Object.prototype.hasOwnProperty.call(p,'sessionId')&&p.sessionId===os.id&&p.jobId===(os.jobId||null)&&
+  (DB.sessions||[]).filter(function(s){return s.id===os.id;}).length===1&&(DB.photos||[]).filter(function(x){return x.id===p.id;}).length===1);
 }
 function imageData(v) {
   return typeof v === 'string' && /^data:image\/[^;]+;base64,[A-Za-z0-9+/=]+$/.test(v) &&
@@ -5994,7 +5990,7 @@ rJob=function(){
  var detail=(j.note?'<p>'+esc(j.note)+'</p>':'')+(j.sub?'<p>'+esc(j.sub)+'</p>':'');
  var inf=(DB.siteInfo||{})[j.site]||{};if(inf.note)detail+='<p>'+esc(inf.note)+'</p>';
  var maps='https://maps.google.com/?q='+encodeURIComponent(j.site);
- var details='<section class="wk-card wk-details">'+(active||completed?'<details><summary>'+wkText('wkDetails')+'</summary><div class="wk-detail-inner">'+detail+'<a class="wk-btn wk-secondary" href="'+maps+'" aria-label="'+wkText('wkDirections')+' · '+esc(j.site)+'" target="_blank" rel="noopener">'+ic('pin',20)+' '+wkText('wkDirections')+'</a></div></details>':'<h2>'+wkText('wkDetails')+'</h2>'+detail+'<a class="wk-btn wk-secondary" href="'+maps+'" aria-label="'+wkText('wkDirections')+' · '+esc(j.site)+'" target="_blank" rel="noopener">'+ic('pin',20)+' '+wkText('wkDirections')+'</a>')+'</section>';
+ var details='<section class="wk-card wk-details">'+(active||completed?'<details><summary>'+wkText('wkDetails')+'</summary><div class="wk-detail-inner">'+detail+wpDetailPhotos(ps)+'<a class="wk-btn wk-secondary" href="'+maps+'" aria-label="'+wkText('wkDirections')+' · '+esc(j.site)+'" target="_blank" rel="noopener">'+ic('pin',20)+' '+wkText('wkDirections')+'</a></div></details>':'<h2>'+wkText('wkDetails')+'</h2>'+detail+'<a class="wk-btn wk-secondary" href="'+maps+'" aria-label="'+wkText('wkDirections')+' · '+esc(j.site)+'" target="_blank" rel="noopener">'+ic('pin',20)+' '+wkText('wkDirections')+'</a>')+'</section>';
  return page('',session.name,'<main class="wk-main wk-job"><button id="jb-back" class="wk-back">'+ic('back',20)+' '+wkNavText('back')+'</button><header class="wk-head"><span class="wk-kicker">'+esc(fmtDay(j.date))+(j.time?' · '+esc(j.time):'')+'</span><h1>'+esc(j.site)+'</h1>'+(active?'<span class="wk-pill live">'+wkText('wkActive')+' <span id="jb-timer" data-t="'+os.inTs+'"></span></span>':completed?'<span class="wk-pill done">'+wkText('wkCompleted')+'</span>':'')+'</header>'+(!active&&!completed?details:'')+'<section class="wk-card w2stp wk-stage"><div class="wk-kicker">'+wkText('wkSteps')+'</div><h2>'+wkText(key)+'</h2>'+(hint?'<p class="wk-muted">'+wkText(hint)+'</p>':'')+tracker+thumb+'<p class="wk-local">'+wkText('wdInternal')+'</p></section>'+(active||completed?details:'')+'<div class="wk-actions"><button class="wk-btn wk-secondary" id="jb-photos">'+ic('image',20)+' '+wkText('photosBtn')+'</button></div><div class="wk-err ci-err err" role="alert" style="display:none"></div></main><div class="wk-footer">'+opt+foot+'</div>');
 };
 bJob=function(){
@@ -6004,17 +6000,17 @@ bJob=function(){
  if(!j)return;
  bind('jb-return',function(){go('home',{day:day});});
  bind('jb-other',function(){var a=openSession(session.name);if(a&&a.jobId&&wkJobForWorker(a.jobId))go('job',{jobId:a.jobId});else go('home');});
- bind('jb-photos',function(){go('photos',{job:j.site,jobId:j.id,returnJob:j.id});});
+ bind('jb-photos',function(){var cur=os&&os.jobId===j.id?os:null;go('photos',{job:j.site,jobId:j.id,sessionId:cur&&cur.id,returnJob:j.id,returnDay:day});});
  bind('jb-in',function(b){if(!openSession(session.name))checkInNow(j.site,j.id,b);});
  bind('jb-out',function(b){var a=openSession(session.name);if(a&&a.jobId===j.id)wkFinishClick(a,b);});
  bind('jb-optional-finish',function(b){var a=openSession(session.name);if(a&&a.jobId===j.id&&!photoReq(j))wkFinishClick(a,b);});
- function cap(k){go('cam',{kind:k,job:j.site,jobId:j.id,returnJob:j.id,returnDay:day});}
+ function cap(k){go('cam',{kind:k,job:j.site,jobId:j.id,sessionId:os&&os.id,returnJob:j.id,returnDay:day});}
  bind('jb-before',function(){cap('before');});bind('jb-after',function(){cap('after');});
  var tm=document.getElementById('jb-timer');if(tm){clearInterval(_jobTimer);var tick=function(){var el=document.getElementById('jb-timer');if(!el){clearInterval(_jobTimer);return;}var n=Math.max(0,Math.floor((Date.now()-(+el.getAttribute('data-t')))/1000)),z=function(x){return ('0'+x).slice(-2);};el.textContent=z(Math.floor(n/3600))+':'+z(Math.floor(n/60)%60)+':'+z(n%60);};tick();_jobTimer=setInterval(tick,1000);}
 };
 var _wkRCam=rCam;
 rCam=function(){
- if(!session||session.role!=='worker'||!workerPhotoSiteAllowed(session.name,S.params.job,S.params.jobId))return _wkRCam.apply(this,arguments);
+ if(!session||session.role!=='worker'||!wpContextValid(photoContext(S.params.job,S.params.jobId)))return _wkRCam.apply(this,arguments);
  var kind=S.params.kind||'before',job=S.params.job,context=!!S.params.returnJob;
  return page('',session.name,'<main class="wk-main wk-camera"><button id="cam-done" class="wk-back">'+ic('back',20)+' '+wkNavText('back')+'</button><header class="wk-head"><span class="wk-kicker">'+esc(job)+'</span><h1>'+wkText(kind==='before'?'wkBefore':'wkAfter')+'</h1><p class="wk-muted">'+wkText(kind==='before'?'wkBeforeHint':'wkAfterHint')+'</p></header><section class="wk-card wk-capture"><div class="wk-tabs'+(context?' hidden':'')+'"><button id="camseg-before" class="'+(kind==='before'?'on':'')+'">'+wkText('before')+'</button><button id="camseg-after" class="'+(kind==='after'?'on':'')+'">'+wkText('after')+'</button></div><video id="cam-video" autoplay playsinline muted style="width:100%;border-radius:14px;background:#000;min-height:180px;display:none"></video><div class="err" role="alert" id="cam-err"></div>'+wkBtn('cam-start',t('wkLive'),null,'wk-secondary')+wkBtn('cam-shut',t('takePhoto'),'camera','wk-primary hidden')+'<label class="wk-btn wk-secondary" style="position:relative;overflow:hidden">'+ic('image',20)+' '+wkText('wkLibrary')+'<input type="file" id="cam-file" aria-label="'+wkText('wkLibrary')+'" accept="image/*" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:40px"></label><p class="wk-muted" role="status" id="cam-count"></p><div id="cam-thumbs" class="wk-cam-thumbs"></div></section>'+wkLocal()+'</main><div class="wk-footer">'+wkBtn('cam-done2',t(context?'wkCapture':'doneBtn'),null,'wk-secondary')+'</div>');
 };
@@ -6136,7 +6132,7 @@ function wkCheckoutError(btn,msg){var holder=btn&&btn.parentNode,er=holder&&hold
 var _wkGo=go;
 go=function(screen,params){var old=S&&S.params,from=session&&session.role==='worker'&&S.screen==='photos'&&old&&old.returnJob;
  if(session&&session.role==='worker'){var notice=document.querySelector('.toast');if(notice)notice.remove();clearTimeout(toastTimer);}
- if(from&&wkJobForWorker(from)&&(screen==='photos'||screen==='cam')&&params&&params.job===old.job){params.returnJob=from;params.returnDay=old.returnDay;}
+ if(from&&wkJobForWorker(from)&&(screen==='photos'||screen==='cam')&&params&&params.jobId===old.jobId&&params.job===old.job){params.returnJob=from;params.returnDay=old.returnDay;}
  return _wkGo.call(this,screen,params);
 };
 var _wkRenderMore=render;
@@ -6859,6 +6855,89 @@ function adminSitesBind(){
 Object.assign(TR.en,{adHistoryLock:'This address has historical records. Keep it unchanged and add a new address for future visits. Notes and key details can still be updated.',adDelBlocked:'This address has {n} linked records. Historical records are retained; only unused addresses can be removed.',delSiteBlocked:'This address has {n} linked records. Remove only unused addresses.'});
 Object.assign(TR.nl,{adHistoryLock:'Dit adres heeft historische gegevens. Behoud dit adres en voeg een nieuw adres toe voor toekomstige bezoeken. Notities en sleutelgegevens blijven bewerkbaar.',adDelBlocked:'Dit adres heeft {n} gekoppelde gegevens. Alleen ongebruikte adressen kunnen worden verwijderd.',delSiteBlocked:'Dit adres heeft {n} gekoppelde gegevens. Verwijder alleen ongebruikte adressen.'});
 Object.assign(TR.fr,{adHistoryLock:'Cette adresse contient des données historiques. Conservez-la et créez une nouvelle adresse pour les prochaines visites. Les notes et clés restent modifiables.',adDelBlocked:'Cette adresse a {n} enregistrements liés. Seules les adresses inutilisées peuvent être supprimées.',delSiteBlocked:'Cette adresse a {n} enregistrements liés. Supprimer uniquement les adresses inutilisées.'});
+/* v1.19.1 worker gallery: exact visit identities; no automatic legacy reassignment. */
+Object.assign(TR.en,{wkAssigned:'Not started',wpChoose:'Choose a visit',wpActive:'Current visit',wpClosed:'Past visit',wpNotStarted:'Start this visit to add before or after photos.',wpNoCurrent:'Choose and start a visit before adding photos.',wpLegacy:'Photos without a verified visit link',wpLegacyHint:'These saved photos are kept here for review; they are not counted as evidence for another visit.',wpSeeLegacy:'Review unlinked photos',wpReturn:'Back to photo library',wpNeedVisit:'The active visit changed. Open the photo library again.',wpVisit:'Visit',wpSaveFailed:'Could not save this photo on this device. Try again.',wpUploadIssue:'Some photos could not be saved.',wpFileUnreadable:'Cannot read this image. Choose a valid photo.',wpSelectKind:'Photo type',wpNoPhotos:'No saved photos for this visit.',wpSavedOne:'Photo saved on this device',wpPrior:'Read-only visit',wpCheckinFirst:'Check in first',wpPhotoSaved:'Saved visit photos',wpPhotoMissing:'No photo saved',wpSelectVisit:'Select a visit',wpNoOwn:'No visits available',wpMoreBack:'Back to More',wpMissingJob:'Assignment no longer available — read only'});
+Object.assign(TR.nl,{wkAssigned:'Niet gestart',wpChoose:'Kies een bezoek',wpActive:'Huidig bezoek',wpClosed:'Eerder bezoek',wpNotStarted:'Start dit bezoek om voor- of na-foto’s toe te voegen.',wpNoCurrent:'Kies en start een bezoek voordat je foto’s toevoegt.',wpLegacy:'Foto’s zonder bevestigde bezoekkoppeling',wpLegacyHint:'Deze opgeslagen foto’s blijven hier ter controle en tellen niet mee als bewijs voor een ander bezoek.',wpSeeLegacy:'Bekijk ongekoppelde foto’s',wpReturn:'Terug naar fotobibliotheek',wpNeedVisit:'Het actieve bezoek is gewijzigd. Open de fotobibliotheek opnieuw.',wpVisit:'Bezoek',wpSaveFailed:'Foto niet opgeslagen op dit toestel. Probeer opnieuw.',wpUploadIssue:'Sommige foto’s konden niet worden opgeslagen.',wpFileUnreadable:'Deze afbeelding kan niet worden gelezen. Kies een geldige foto.',wpSelectKind:'Fototype',wpNoPhotos:'Geen opgeslagen foto’s voor dit bezoek.',wpSavedOne:'Foto op dit toestel opgeslagen',wpPrior:'Bezoek alleen bekijken',wpCheckinFirst:'Check eerst in',wpPhotoSaved:'Opgeslagen bezoekfoto’s',wpPhotoMissing:'Geen foto opgeslagen',wpSelectVisit:'Kies een bezoek',wpNoOwn:'Geen bezoeken beschikbaar',wpMoreBack:'Terug naar Meer',wpMissingJob:'Opdracht niet meer beschikbaar — alleen bekijken'});
+Object.assign(TR.fr,{wkAssigned:'Pas commencé',wpChoose:'Choisissez une visite',wpActive:'Visite en cours',wpClosed:'Visite précédente',wpNotStarted:'Commencez cette visite pour ajouter des photos avant ou après.',wpNoCurrent:'Choisissez et commencez une visite avant d’ajouter des photos.',wpLegacy:'Photos sans lien de visite vérifié',wpLegacyHint:'Ces photos restent disponibles à consulter ; elles ne servent pas de preuve pour une autre visite.',wpSeeLegacy:'Voir les photos non associées',wpReturn:'Retour à la photothèque',wpNeedVisit:'La visite en cours a changé. Rouvrez la photothèque.',wpVisit:'Visite',wpSaveFailed:'Photo non enregistrée sur cet appareil. Réessayez.',wpUploadIssue:'Certaines photos n’ont pas pu être enregistrées.',wpFileUnreadable:'Impossible de lire cette image. Choisissez une photo valide.',wpSelectKind:'Type de photo',wpNoPhotos:'Aucune photo enregistrée pour cette visite.',wpSavedOne:'Photo enregistrée sur cet appareil',wpPrior:'Visite en lecture seule',wpCheckinFirst:'Pointez d’abord',wpPhotoSaved:'Photos enregistrées de la visite',wpPhotoMissing:'Aucune photo enregistrée',wpSelectVisit:'Sélectionnez une visite',wpNoOwn:'Aucune visite disponible',wpMoreBack:'Retour à Plus',wpMissingJob:'Mission indisponible — lecture seule'});
+function wpOwnOpen(worker){
+ var rows=(DB.sessions||[]).filter(function(s){return s&&s.worker===worker&&!s.outTs&&isToday(s.inTs)&&typeof s.id==='string'&&s.id;});
+ return rows.length===1&&(DB.sessions||[]).filter(function(s){return s.id===rows[0].id;}).length===1?rows[0]:null;
+}
+function wpContextValid(ctx){
+ if(!ctx||!session||session.role!=='worker'||session.name!==ctx.worker)return false;
+ var os=wpOwnOpen(ctx.worker);
+ return !!(os&&os.id===ctx.sessionId&&(os.jobId||null)===ctx.jobId&&os.site===ctx.site&&os.inTs===ctx.inTs&&(!os.jobId||(DB.jobs||[]).filter(function(j){return j.id===os.jobId&&j.site===os.site;}).length===1&&(DB.jobs||[]).filter(function(j){return j.id===os.jobId;}).length===1));
+}
+function wpTargetRows(worker,params){
+ var jobs=(DB.jobs||[]), sessions=(DB.sessions||[]), open=wpOwnOpen(worker), td=todayStr(), rows=[];
+ var scoped=jobs.filter(function(j){return j.worker===worker&&(j.date===td||j.id===params.jobId||j.id===params.returnJob)&&jobs.filter(function(k){return k.id===j.id;}).length===1;});
+ function addSession(s){if(!s||s.worker!==worker||!s.id||sessions.filter(function(x){return x.id===s.id;}).length!==1)return;
+  if(rows.some(function(r){return r.key==='s:'+s.id;}))return;
+  var j=s.jobId&&jobs.find(function(x){return x.id===s.jobId&&x.site===s.site;});
+  var missing=!!s.jobId&&(!j||jobs.filter(function(x){return x.id===s.jobId;}).length!==1);if(missing)j=null;
+  rows.push({key:'s:'+s.id,site:s.site,jobId:s.jobId||null,session:s,worker:worker,missing:missing,active:!!(open&&open.id===s.id&&!missing),date:j?j.date:dstr(new Date(s.inTs)),time:j&&j.time||fmtTime(s.inTs),started:fmtTime(s.inTs)});
+ }
+ if(open)addSession(open);
+ scoped.forEach(function(j){var same=sessions.filter(function(s){return s.jobId===j.id&&s.site===j.site&&s.worker===worker;});same.forEach(addSession);if(!same.length)rows.push({key:'j:'+j.id,site:j.site,jobId:j.id,session:null,worker:worker,active:false,date:j.date,time:j.time||'',started:''});});
+ // Historical visits belonging to this worker remain accessible, including unplanned visits.
+ sessions.filter(function(s){return s.worker===worker&&s.outTs;}).sort(function(a,b){return b.inTs-a.inTs;}).forEach(addSession);
+ return rows.sort(function(a,b){return Number(b.active)-Number(a.active)||b.date.localeCompare(a.date)||String(a.time||'99').localeCompare(String(b.time||'99'))||a.key.localeCompare(b.key);});
+}
+function wpSelection(worker,params){var rows=wpTargetRows(worker,params),selected=null;
+ if(params.wpTarget){selected=rows.find(function(r){return r.key===params.wpTarget;})||null;}
+ else if(params.sessionId){selected=rows.find(function(r){return r.session&&r.session.id===params.sessionId&&(!params.jobId||r.jobId===params.jobId)&&(!params.job||r.site===params.job);})||null;}
+ else if(params.jobId){var exact=rows.filter(function(r){return r.jobId===params.jobId&&(!params.job||r.site===params.job);});selected=exact.find(function(r){return r.active;})||(exact.length===1?exact[0]:null);}
+ else if(params.job){var same=rows.filter(function(r){return r.site===params.job;});selected=same.find(function(r){return r.active;})||(same.length===1?same[0]:null);}
+ else selected=rows.find(function(r){return r.active;})||(rows.length===1?rows[0]:null);
+ var photos=selected&&selected.session?jobSessionPhotos(selected.session):[];
+ var kind=params.kind==='after'||params.kind==='before'?params.kind:photos.some(function(p){return p.kind==='before';})&&!photos.some(function(p){return p.kind==='after';})?'after':'before';
+ return {rows:rows,target:selected,kind:kind,photos:photos};
+}
+function wpLegacyPhotos(worker){var stored=persistedPhotos(),ss=new Map((DB.sessions||[]).filter(function(s){return s&&s.id;}).map(function(s){return [s.id,s];}));return (DB.photos||[]).filter(function(p){var visit=p&&p.sessionId&&ss.get(p.sessionId);return p&&p.worker===worker&&!(visit&&photoForSession(p,visit)&&committedPhoto(p,stored));}).sort(function(a,b){return b.ts-a.ts;});}
+function wpParams(target,kind,old){var out={kind:kind,wpTarget:target?target.key:'-'};if(target){out.job=target.site;out.jobId=target.jobId;if(target.session)out.sessionId=target.session.id;if(old.returnJob&&target.jobId===old.returnJob){out.returnJob=old.returnJob;out.returnDay=old.returnDay;}}return out;}
+function wpLabel(r){return r.site+' · '+fmtDay(r.date)+(r.time?' · '+r.time:'')+(r.session?' · '+t(r.missing?'wpMissingJob':r.active?'wpActive':'wpClosed')+' '+r.started:' · '+t('wkAssigned'));}
+function wpPhotoCard(p,editable,stored){var ok=committedPhoto(p,stored),data=imageData(p.dataUrl)?p.dataUrl:null;return '<article class="wp-photo">'+(data?'<img src="'+esc(data)+'" alt="'+esc(t(p.kind==='after'?'wkAfter':'wkBefore'))+'">':'<p class="wk-muted">'+esc(t('wpPhotoMissing'))+'</p>')+'<div><strong>'+esc(t(p.kind==='after'?'wkAfter':'wkBefore'))+'</strong><small>'+esc(p.job||'')+' · '+esc(fmtDT(p.ts))+'</small><small>'+esc(t(ok?'wkSaved':'wkNotSaved'))+'</small>'+(editable&&ok?'<button class="wk-btn wk-quiet wp-del" type="button" data-pid="'+esc(p.id)+'">'+esc(t('del'))+'</button>':'')+'</div></article>';}
+function wpDetailPhotos(photos){return '<section class="wp-detail-photos"><h3>'+esc(t('wpPhotoSaved'))+'</h3>'+['before','after'].map(function(k){var list=photos.filter(function(p){return p.kind===k;});return '<div class="wp-detail-kind"><strong>'+esc(t(k==='before'?'wkBefore':'wkAfter'))+' ('+list.length+')</strong>'+(list.length?wkPhotoThumbs(list,k):'<p class="wk-muted">'+esc(t('wpPhotoMissing'))+'</p>')+'</div>';}).join('')+'</section>';}
+function wpGalleryRender(){
+ if(!session||session.role!=='worker')return '';
+ var state=wpSelection(session.name,S.params||{}),target=state.target,kind=state.kind,legacy=!!S.params.wpLegacy,stored=persistedPhotos(),loose=wpLegacyPhotos(session.name),ps=legacy?loose:state.photos.filter(function(p){return p.kind===kind;}).sort(function(a,b){return b.ts-a.ts;});
+ var active=!!(target&&target.active),ret=S.params.returnJob&&wkJobForWorker(S.params.returnJob), back=ret?'':wkBtn('wp-back',t('wpMoreBack'),'back','wk-quiet');
+ var select='<label class="wp-select-label" for="wp-target">'+esc(t('wpChoose'))+'</label><select id="wp-target"><option value="-">'+esc(t('wpSelectVisit'))+'</option>'+state.rows.map(function(r){return '<option value="'+esc(r.key)+'" '+(target&&target.key===r.key?'selected':'')+'>'+esc(wpLabel(r))+'</option>';}).join('')+'</select>';
+ var kindButtons='<div class="wk-tabs wp-kinds" aria-label="'+esc(t('wpSelectKind'))+'"><button id="seg-before" type="button" class="'+(kind==='before'?'on':'')+'" aria-pressed="'+(kind==='before')+'">'+esc(t('wkBefore'))+'</button><button id="seg-after" type="button" class="'+(kind==='after'?'on':'')+'" aria-pressed="'+(kind==='after')+'">'+esc(t('wkAfter'))+'</button></div>';
+ var controls=active?'<label class="wk-btn wk-secondary wp-upload">'+ic('image',20)+' '+esc(t('wkLibrary'))+'<input type="file" id="ph-file" aria-label="'+esc(t('wkLibrary'))+'" accept="image/*" multiple></label>'+wkBtn('ph-cam',t(kind==='after'?'takeAfter':'takeBefore'),'camera','wk-primary')+'<p class="wk-muted" id="wp-state" role="status" aria-live="polite"></p>':'<p class="wk-muted">'+esc(t(target&&target.session?'wpPrior':target?'wpNotStarted':'wpNoCurrent'))+'</p>';
+ return page('',session.name,'<main class="wk-main wk-photo-gallery"><header class="wk-head">'+back+'<h1>'+esc(t('wkPhotos'))+'</h1></header>'+(legacy?'<section class="wk-card"><h2>'+esc(t('wpLegacy'))+'</h2><p class="wk-muted">'+esc(t('wpLegacyHint'))+'</p>'+wkBtn('wp-legacy-back',t('wpReturn'),null,'wk-secondary')+'</section>':'<section class="wk-card">'+select+(target?'<p class="wk-muted wp-selected" id="wp-selection">'+esc(wpLabel(target))+'</p>':'')+kindButtons+controls+'</section>')+'<section class="wk-card wp-list">'+(ps.length?ps.map(function(p){return wpPhotoCard(p,active&&!legacy,stored);}).join(''):'<p class="wk-muted">'+esc(t('wpNoPhotos'))+'</p>')+'</section>'+(!legacy&&loose.length?wkBtn('wp-legacy',t('wpSeeLegacy')+' ('+loose.length+')',null,'wk-quiet'):'')+wkLocal()+'</main>');
+}
+function wpCompress(file){return new Promise(function(resolve,reject){try{var url=URL.createObjectURL(file),img=new Image(),finished=false;var tm=setTimeout(function(){finish(null);},15000);function finish(result){if(finished)return;finished=true;clearTimeout(tm);URL.revokeObjectURL(url);if(result)resolve(result);else reject(new Error('image unreadable'));}img.onload=function(){try{var w=img.naturalWidth,h=img.naturalHeight,s=Math.min(1,PHOTO_MAX/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));c.getContext('2d').drawImage(img,0,0,c.width,c.height);finish(c.toDataURL('image/jpeg',PHOTO_Q));}catch(e){finish(null);}};img.onerror=function(){finish(null);};img.src=url;}catch(e){reject(e);}});}
+function wpCommitPhoto(ctx,kind,data){
+ if(!wpContextValid(ctx)||!imageData(data))return Promise.resolve(null);
+ var p=newJobPhoto(ctx,kind,data,Date.now());DB.photos.push(p);save();
+ return new Promise(function(resolve){var attempt=0;function test(){if(committedPhoto(p,persistedPhotos())){storeOK=true;resolve(p);return;}if(++attempt<24){setTimeout(test,250);return;}
+  // Only remove this failed new record. Existing metadata and other photos remain untouched.
+  DB.photos=DB.photos.filter(function(x){return x.id!==p.id;});try{if(IDBP.ok[p.id]){delete IDBP.ok[p.id];idbTx('readwrite').delete(p.id);}}catch(e){}resolve(null);
+ }test();});
+}
+function wpGalleryBind(){
+ var root=document.querySelector('.wk-photo-gallery');if(!root)return;
+ var owner=session.name,old=Object.assign({},S.params),state=wpSelection(owner,old),target=state.target,kind=state.kind;
+ var current=function(){return root.isConnected&&S.screen==='photos'&&session&&session.role==='worker'&&session.name===owner;};
+ function bind(id,fn){var b=root.querySelector('#'+id);if(b)b.onclick=fn;}
+ function nav(r,k){go('photos',wpParams(r,k,old));}
+ bind('wp-back',function(){go('more');});bind('wp-legacy',function(){go('photos',Object.assign({},wpParams(target,kind,old),{wpLegacy:true}));});bind('wp-legacy-back',function(){nav(target,kind);});
+ var sel=root.querySelector('#wp-target');if(sel)sel.onchange=function(){nav(state.rows.find(function(r){return r.key===sel.value;})||null,kind);};
+ bind('seg-before',function(){nav(target,'before');});bind('seg-after',function(){nav(target,'after');});
+ if(!target||!target.active||!target.session)return;
+ var ctx={worker:owner,site:target.site,jobId:target.jobId,sessionId:target.session.id,inTs:target.session.inTs};
+ bind('ph-cam',function(){if(!wpContextValid(ctx)){toast(t('wpNeedVisit'));return;}var a=wpParams(target,kind,old);go('cam',a);});
+ var file=root.querySelector('#ph-file'),status=root.querySelector('#wp-state');if(file)file.onchange=async function(ev){var files=Array.from(ev.target.files||[]);file.value='';if(!files.length)return;if(!wpContextValid(ctx)){status.textContent=t('wpNeedVisit');return;}file.disabled=true;var cam=root.querySelector('#ph-cam');if(cam)cam.disabled=true;var n=0,fail=0;status.textContent=t('wkPendingPhotos');
+  for(var f of files){if(!current()||!wpContextValid(ctx))break;try{var data=await wpCompress(f);if(!current()||!wpContextValid(ctx))break;if(await wpCommitPhoto(ctx,kind,data))n++;else fail++;}catch(e){fail++;}}
+  if(!current())return;file.disabled=false;if(cam)cam.disabled=false;if(!wpContextValid(ctx)){status.textContent=t('wpNeedVisit');return;}
+  var list=root.querySelector('.wp-list'),photos=jobSessionPhotos(target.session).filter(function(p){return p.kind===kind;}).sort(function(a,b){return b.ts-a.ts;});list.innerHTML=photos.length?photos.map(function(p){return wpPhotoCard(p,true,persistedPhotos());}).join(''):'<p class="wk-muted">'+esc(t('wpNoPhotos'))+'</p>';wpBindDeletes();status.textContent=(n?n+' · '+t('wkSaved'):'')+(fail?(n?' · ':'')+t('wpUploadIssue'):'');
+ };
+ function wpBindDeletes(){root.querySelectorAll('.wp-del').forEach(function(b){b.onclick=function(){if(!current()||!wpContextValid(ctx))return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=t('sureQ');setTimeout(function(){b.dataset.armed='';b.textContent=t('del');},2200);return;}var id=b.dataset.pid,p=DB.photos.find(function(p){return p.id===id&&photoForSession(p,target.session);});if(!p)return;var before=DB.photos.slice();DB.photos=DB.photos.filter(function(x){return x!==p;});try{var exp=serializeDB();localStorage.setItem(DB_KEY,exp);if(localStorage.getItem(DB_KEY)!==exp)throw Error('not confirmed');syncPhotos();nav(target,kind);}catch(e){DB.photos=before;status.textContent=t('wpSaveFailed');}};});}
+ wpBindDeletes();
+}
+rPhotos=wpGalleryRender;bPhotos=wpGalleryBind;
+
 parseDeep(location.hash);
 render();
 
